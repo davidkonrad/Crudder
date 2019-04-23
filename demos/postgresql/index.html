@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>crudder PostgreSQL Demo</title>
+<script src="../../client/crudder.es6.js"></script>
+<script src="../../lib/crypto-js-3.1.9/crypto-js.js"></script>
+<script>
+var $ = function(selector) {
+	return document.getElementById(selector)
+}
+
+//a small es5 stylish api
+var Api = (function() {
+	var crud = new crudder({
+		api_path: '../../server/',
+		readonly: false,
+		encrypt: true,
+		token: 'our little secret'
+	})
+
+	var _populate = function() {
+		var table = $('user-body');
+		crud.get('user').then(function(rows) {
+			table.innerHTML = ''		
+			rows.forEach(function(row) {
+				var tr = table.insertRow()
+				tr.insertCell().innerHTML = row.first_name
+				tr.insertCell().innerHTML = row.last_name
+				tr.insertCell().innerHTML = row.email
+				tr.insertCell().innerHTML = '<button type="button" onclick="deleteUser(&quot;'+row.first_name+'&quot;,'+row.id+');">&times;</button>'
+			})
+		})
+	}
+
+	var _createUser = function(first_name, last_name, email) {
+		crud.create('user', { first_name: first_name, last_name: last_name, email: email }).then(function() {
+			_populate()
+		})
+	}
+
+	var _deleteUser = function(id) {
+		crud.delete('user', { id: id }).then(function(r) {
+			_populate()
+		})
+	}
+
+	return {
+		populate: _populate,
+		createUser: _createUser,
+		deleteUser: _deleteUser
+	}
+
+})()
+
+window.deleteUser = function(name, id) {
+	if (confirm('Are you sure you want to delete '+name+'?')) {
+		Api.deleteUser(id) 
+	}
+}	
+
+window.onload = function() {
+	$('create').onclick = function() {
+		var input = prompt('Enter first_name, last_name and email separated by commas').split(',')
+		if (input.length && input.length>1) {
+			Api.createUser.apply(this, input)
+		}
+	}
+	Api.populate()
+}
+
+</script>
+</head>
+<body>
+
+<h1>crudder PostgreSQL Demo</h1>
+
+<button id="create">Create record</button>
+
+<hr>
+
+<table>
+	<thead>
+		<tr>
+			<th>First name</th>
+			<th>Last name</th>
+			<th>Email</th>
+			<th></th>
+		</tr>
+	</thead>
+	<tbody id="user-body"></tbody>
+</table>
+
+</body>
+</html>
+

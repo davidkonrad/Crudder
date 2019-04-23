@@ -1,0 +1,52 @@
+/**
+ * crudder test
+ *
+ * @copyright Copyright (c) 2019 David Konrad, davidkonrad at gmail com
+ * @license MIT (https://opensource.org/licenses/MIT)
+ *
+**/
+
+const chalk = require('chalk')
+const indent = '      '
+const b = (s) => ' '+s+' ' //beautify
+
+const old_log = console['log'].bind(console)
+console['log'] = function() {
+	if (arguments[0] === '') return
+	old_log.apply(console, arguments)
+}
+
+module.exports = {
+	indent: indent,
+	code: function(s) {
+		return process.show_code
+			? chalk.blue.bold( indent + '{} ') + chalk.yellow.bold(s)
+			: ''
+	},
+	sql: function(s) {
+		return process.show_sql 
+			? chalk.blue.bold( indent + '~~ ') + chalk.magenta.bold(s)
+			: ''
+	},
+	section: function(s) {
+		return chalk.white.bgBlue.bold( b(s) )
+	},
+	sectionExpr: function(s) {
+		return chalk.white.bgCyan.bold( b(s) )
+	},
+	sectionBasic: function(s) {
+		return chalk.white.bgBlue.bold( b(s) )
+	},
+	header: function(s) {
+		return chalk.white.bold(s)
+	},
+	text: function(s) {
+		return chalk.white(s)
+	},
+	error: function(s) {
+		return chalk.red( indent + s )
+	}
+
+}
+	
+

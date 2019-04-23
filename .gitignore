@@ -1,0 +1,9 @@
+server/settings.php
+server/log/
+doc-dev
+lib/enigma
+demos/datatables/test_db
+test/node_modules
+test/test_db
+test/node_modules
+

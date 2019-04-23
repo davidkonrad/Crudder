@@ -1,0 +1,196 @@
+<?php
+
+/**
+ * default Db provider using PDO
+ **/ 
+class DbProvider extends DbAbstract {
+	private $pdo;
+	private $last_affected;
+
+	public function __construct() { 
+		parent::__construct();
+
+		$dsn = 'mysql:host='.$this->hostname.';dbname='.$this->database.';';
+		if (isset($this->collate)) $dsn .= 'collation_server='.$this->collate.';';
+		if (isset($this->charset)) $dsn .= 'character_set_server='.$this->charset.';charset='.$this->charset.';';
+
+		try {
+			$this->pdo = new PDO($dsn, $this->username, $this->password);
+			/*
+				If you get no output, and no error messages:
+				$this->pdo->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
+			*/
+			$this->pdo->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
+
+			//set db_quote_char
+			$this->db_quote_char = $this->s('')[0];
+
+		} catch(PDOException $e) {
+			if ($this->LOG_ERR) Log::err($e->getMessage());
+			return array('error' => $e->getMessage());
+		}
+	}
+
+	protected function desc($table) {
+		return $this->queryJSON('describe '.$table);
+	}
+
+	protected function query($SQL) {
+		if ($this->LOG_QUERY) Log::query($SQL);
+		try {
+			$result = $this->pdo->query($SQL);
+			if (is_object($result)) $this->last_affected = $result->rowCount();
+			if (!$result instanceof PDOStatement) {
+				return array('error' => $this->pdo->errorInfo() );
+			}
+			return $result;
+		} catch(PDOException $e) {
+			if ($this->LOG_ERR) Log::err($e->getMessage());
+			return array('error' => $e->getMessage());
+		}
+	}
+
+	protected function exec($SQL) {
+		if ($this->LOG_QUERY) Log::query($SQL);
+		try {
+			$result = $this->pdo->query($SQL);
+			$this->last_affected = is_object($result) ? $result->rowCount() : -1;
+		} catch(PDOException $e) {
+			if ($this->LOG_ERR) Log::err($e->getMessage());
+			return array('error' => $e->getMessage());
+		}
+	}
+
+/**
+	* Any string value is quoted, and inside quotes is escaped. 
+	* Along with ATTR_EMULATE_PREPARES == false will this prevent SQL injection
+	* ;drop table user;-- as an evil attempt will insert ';drop table user;--' as field value
+	* Please report any mistakes with this approach
+	*/
+	protected function s($s) {
+		//return $this->pdo->quote($s);
+		//this could be used as a fallback?
+		$search = array("\\",  "\x00", "\n",  "\r",  "'",  '"', "\x1a");
+		$replace = array("\\\\","\\0","\\n", "\\r", "\'", '\"', "\\Z");
+		return '"'.str_replace($search, $replace, $s).'"';
+	}
+
+	protected function error() {
+		$err = $this->pdo->errorInfo();
+		$err = ($err && is_array($err) && $err[0] != '00000') ? implode(';', $err) : false;
+		return $err;
+	}
+
+	protected function affected($args = null) {
+		return $this->last_affected;
+	}
+
+	protected function lastInsertId($args = null) {
+		return $this->pdo->lastInsertId();
+	}
+
+	protected function fnAlias($fn, $p = array()) {
+		switch ($fn) {
+			case 'trim':
+				return count($p) === 2 
+					? 'trim(both '.$this->s($p[1]).' from '.$this->fieldOrStr($p[0]).')'
+					: 'trim('.$this->fieldOrStr($p[0]).')';
+				break;
+
+			case 'rtrim':
+				return count($p) === 2 
+					? 'trim(trailing '.$this->s($p[1]).' from '.$this->fieldOrStr($p[0]).')'
+					: 'rtrim('.$this->fieldOrStr($p[0]).')';
+				break;
+
+			case 'ltrim':
+				return count($p) === 2 
+					? 'trim(leading '.$this->s($p[1]).' from '.$this->fieldOrStr($p[0]).')'
+					: 'ltrim('.$this->fieldOrStr($p[0]).')';
+				break;
+
+			case 'date':
+				return $p[0] === 'now'
+					? 'curdate()'
+					: 'date('.$this->fieldOrStr($p[0]).')';
+				break;
+
+			case 'minute':
+			case 'hour':
+			case 'day':
+			case 'dayname':
+			case 'month':
+			case 'monthname':
+			case 'year':
+				return Symbols::isNull($p[0])
+					? $fn.'(localtimestamp())'
+					: false;
+				break;
+
+			case 'week':
+			case 'weekday':	
+				return Symbols::isNull($p[0])
+					? $fn.'(localtimestamp())+1'
+					: $fn.'('.$this->fieldOrStr($p[0]).')+1';
+				break;
+
+			case 'sign': 
+				return is_numeric($p[0]) ? false : 'forcerror(0)';
+				break;
+
+			/*
+				catch null or illegal string
+				MySQL fails (correctly, perhaps) when the passed values are illegal
+				while other DBMS'es in the below cases just return "", 0 etc
+			*/
+			case 'reverse':
+				$v = Symbols::isNull($p[0]) ? '""' : $this->fieldOrStr($p[0]);
+				return 'reverse('.$v.')';
+				break;
+			case 'ascii':
+				$v = Symbols::isNull($p[0]) ? '""' : $this->fieldOrStr($p[0]);
+				return 'ascii('.$v.')';
+				break;
+			case 'char':
+				//simply skip, , ("" as name) is as good as (char() as name)
+				if (Symbols::isNull($p[0])) {
+					return '""'; 
+					break;
+				}				
+				return false;
+				break;
+
+			default:
+				break;
+		}
+		return false;
+	}
+
+	protected function exprAlias($expr, $field, $value) {
+		switch ($expr) {
+			case 'not':
+				return Symbols::isNull($value) 
+					? $field.' is not null'
+					: $field.' <> '.$this->fieldOrStr($value);
+				break;
+		}	
+		return false;
+	}
+
+	protected function queryJSON($SQL) {
+		$result = $this->query($SQL);
+		if (!$result instanceof PDOStatement) {
+			return json_encode($result);
+		}
+	
+		$return = array();
+		while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
+			$return[] = $row;
+		}
+
+		return json_encode($return);
+	}
+
+}
+
+?>

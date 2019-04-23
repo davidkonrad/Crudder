@@ -1,0 +1,165 @@
+<?php
+
+/**
+ * Crudder
+ * @copyright Copyright (c) 2019 David Konrad, davidkonrad at gmail com
+ * @license Licensed under the MIT License; see LICENSE.md
+ */
+
+
+//PHP < 5.5.6 does not support array constants
+//That is the reason for the below setup
+//perhaps a potential performance killer
+
+define('Operators', serialize(array(
+	'eq' => array('|', ':'),
+	'not' => array('|', '|'),
+	'like' => array('{', '}'),
+	'notLike' => array('}', '{'),
+	'gte'=> array('*', '('),
+	'gt'=> array('*', ')'),
+	'lte'=> array(')', '*'),
+	'lt'=> array('(', '*'),
+	'regexp'=> array('(', ')'),
+	'between'=> array('^', '|'),
+	'notBetween'=> array('|', '^'),
+	'in'=> array('~', '|'),
+	'notIn'=> array('|', '~')
+)));
+
+define('Func', serialize(array(
+	'distinct' => array('$', '#'),
+	'having' => array('$', '&'),
+	'md5' => array('$', '='),
+	'count' => array('$', '*'),
+
+	'substr' => array('|', '*'),
+	'char' => array('|', '>'),
+	'ascii' => array('|', '%'),
+	'length' => array('|', '£'),
+	'char_length' => array('|', ')'),
+	'strcmp' => array('|', '('),
+	'concat' => array('|', '!'),
+	'rpad' => array('|', '-'),
+	'lpad' => array('|', '_'),
+	'trim' => array('|', ':'),
+	'rtrim' => array('|', '}'),
+	'ltrim' => array('|', '{'),
+	'left' => array('|', '¤'),
+	'right' => array('|', '@'),
+	'upper' => array('|', '+'),
+	'lower' => array('|', '&'),
+	'replace' => array('|', ']'),
+	'reverse' => array('|', '['),
+	'instr' => array('|', '<'),
+
+	'abs' => array('{', ':'),
+	'min' => array('{', ']'),
+	'max' => array('{', '['),
+	'round' => array('{', '~'),
+	'sum' => array('{', '='),
+	'floor' => array('{', '_'),
+	'ceiling' => array('{', '&'),
+	'mod' => array('{', '|'),
+	'avg' => array('{', '%'),
+	'power' => array('{', '!'),
+	'sqrt' => array('{', '\\'),
+	'truncate' => array('{', '*'),
+	'rand' => array('{', '<'),
+	'sign' => array('{', '¤'),
+
+	'curdate' => array('[', '-'),
+	'curtime' => array('[', ':'),
+	'now' => array('[', ')'),
+	'unix_timestamp' => array('[', '¤'),
+	'datediff' => array('[', '('),
+	'date_format' => array('[', '}'),
+	'date' => array('[', '{'),
+	'hour' => array('[', '&'),
+	'minute' => array('[', '#'),
+	'day' => array('[', '~'),
+	'year' => array('[', '.'),
+	'dayname' => array('[', '*'),
+	'month' => array('[', '='),
+	'monthname' => array('[', '_'),
+	'week' => array('[', '%'),
+	'weekday' => array('[', ';'),
+
+	'sql' => array('=', '='),
+)));
+
+$fu11d = unserialize(Func);
+define('Func_aliases', serialize(array(
+	'ceil' => $fu11d['ceiling'],
+	'substring' => $fu11d['substr'],
+	'character_length' => $fu11d['char_length'],
+	'lcase' => $fu11d['lower'],
+	'ucase' => $fu11d['upper'],
+	'random' => $fu11d['rand'],
+	'month_name' => $fu11d['monthname'],
+	'current_date' => $fu11d['curdate'],
+	'current_time' => $fu11d['curtime'],
+	'current_timestamp' => $fu11d['now'],
+	'position' => $fu11d['instr'],
+	'trunc' => $fu11d['truncate'],
+)));
+
+$OperatorsU11d = unserialize(Operators);
+$FuncU11d = array_merge( $fu11d, unserialize(Func_aliases) );
+
+class Symbols {
+
+	public static function operators() {
+		global $OperatorsU11d;
+		return $OperatorsU11d; 
+	}
+
+	public static function func() {
+		global $FuncU11d; 
+		return $FuncU11d; 
+	}
+
+	public static $_and = '£';
+	public static $_or = '$';
+	public static $_where = '!';
+
+	public static function andOrWhere() {
+		return array(self::$_and, self::$_or, self::$_where);
+	}
+
+	public static $fieldSep = ':=';
+	public static $fieldParamSep = '=:';
+	public static $fieldParamParamSep = '±';
+	public static $fieldIndicator = ':';
+	public static $clauseSep = '@';
+
+	public static function date_func() {
+		return array(
+			'now()', 'now', 
+			'current_timestamp()', 'current_timestamp',
+			'current_date()', 'current_date', 'curdate', 'curdate()',
+			'current_time()', 'current_time', 'curtime()',
+			'localtimestamp()', 'localtime()'
+		);
+	}
+
+	public static $NULL = 'NULL';
+	public static function isNull($s) {
+		return !isset($s) || strtolower($s) === 'null';
+	}
+
+	public static function isEmpty($s) {
+		return !isset($s) || $s == "''" || $s == '""' || $s == 'NULL';
+	}
+
+	public static function crlf($s) {
+		return preg_replace('/\s+/', ' ', trim($s));
+	}
+
+	public static function isField($s) {
+		return isset($s[0]) && $s[0] === self::$fieldIndicator;
+	}
+
+}
+
+?>
