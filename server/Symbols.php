@@ -2,7 +2,7 @@
 
 /**
  * Crudder
- * @copyright Copyright (c) 2019 David Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-20 David Konrad, davidkonrad at gmail com
  * @license Licensed under the MIT License; see LICENSE.md
  */
 
@@ -24,7 +24,9 @@ define('Operators', serialize(array(
 	'between'=> array('^', '|'),
 	'notBetween'=> array('|', '^'),
 	'in'=> array('~', '|'),
-	'notIn'=> array('|', '~')
+	'notIn'=> array('|', '~'),
+	'is'=> array('*', '}'),
+	'isNot'=> array('*', '{')
 )));
 
 define('Func', serialize(array(

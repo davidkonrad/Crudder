@@ -1,7 +1,7 @@
 /**
  * crudder test
  *
- * @copyright Copyright (c) 2019 David Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-20 David Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -100,6 +100,8 @@ const expr_tests = {
 	between: require('./expr/between'),
 	in: require('./expr/in'),
 	notin: require('./expr/notin'),
+	is: require('./expr/is'),
+	isnot: require('./expr/isnot'),
 	regexp: require('./expr/regexp'),
 	$multiple: require('./expr/$multiple'),
 }
@@ -115,7 +117,7 @@ const crud = new crudder({
 	console: console
 })
 
-console.log(chalk.underline.bold(' Crudder test 0.0.1 '));
+console.log(chalk.underline.bold(' Crudder test 0.0.2 '));
 
 for (let test in basic_tests) {
 	basic_tests[test](crud)

@@ -73,6 +73,7 @@ class Log {
 		if (is_string($s)) return $s;
 		return json_encode($s);
 	}
+/*
 	static public function query($s) {
 		file_put_contents('log/query.log', self::ts().$s."\n", FILE_APPEND | LOCK_EX);		
 	}
@@ -82,6 +83,17 @@ class Log {
 	static public function debug($s) {
 		file_put_contents('log/debug.txt', self::f($s)."\n", FILE_APPEND | LOCK_EX);		
 	}
+*/
+	static public function query($s) {
+		file_put_contents( dirname(__FILE__).'/log/query.log', self::ts().$s."\n", FILE_APPEND | LOCK_EX);		
+	}
+	static public function err($s) {
+		file_put_contents( dirname(__FILE__).'/log/error.log', self::ts().$s."\n", FILE_APPEND | LOCK_EX);		
+	}
+	static public function debug($s) {
+		file_put_contents( dirname(__FILE__).'/log/debug.txt', self::f($s)."\n", FILE_APPEND | LOCK_EX);		
+	}
+
 }
 
 //load DbProvider

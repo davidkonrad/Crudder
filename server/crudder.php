@@ -1,7 +1,7 @@
 <?php
 /**
  * crudder
- * @copyright Copyright (c) 2019 David Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-20 David Konrad, davidkonrad at gmail com
  * @license Licensed under the MIT License; see LICENSE
  */
 
@@ -202,6 +202,15 @@ class Crudder extends DbProvider {
 						$v = $this->toArray($value, $this->collate);
 						return $field.' not in '.$v;
 						break;
+
+					case 'is':
+						return $field.' is '.$value;
+						break;
+
+					case 'isNot':
+						return $field.' is not '.$value;
+						break;
+
 				}
 			}
 		}

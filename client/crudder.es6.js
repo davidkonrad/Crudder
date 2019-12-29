@@ -161,6 +161,8 @@ let Crudder = function(p) {
 		notBetween: ['|', '^'],
 		in: ['~', '|'],
 		notIn: ['|', '~'],
+		is: ['*', '}'],
+		isNot: ['*', '{'],
 	}
 
 	const funcMatcherA = Object.keys(funcMatcher)
