@@ -91,6 +91,10 @@ between | BETWEEN "a" AND "b" |  `first_name:  { between: ['a',  'b'] }`
 notBetween | NOT BETWEEN "a" AND "b" |  `first_name:  { notBetween: ['a',  'b'] }`
 in | IN ["a", "b"] |  `first_name:  { in: ['a',  'b'] }`
 notIn | NOT IN ["a", "b"] |  `first_name:  { notIn: ['a',  'b'] }`
+is<sup>*</sup> | IS |  `date:  { is: 'null' }`
+isNot<sup>*</sup> | IS NOT  |  `date:  { isNot: 'null' }`
+
+<sup><small>* `is` and `isNot` are speciel expressions targeting `null` only.</small></sup>
 
 Add a `or` or `and` section as array of `field_name: value` or operator literals, if you want additional `or` or `and` statements :
 

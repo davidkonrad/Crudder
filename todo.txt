@@ -1,6 +1,0 @@
-der skal implementeres 
-
-is null
-is not null
-
-fordi eq, not osv ikke fungerer med null
