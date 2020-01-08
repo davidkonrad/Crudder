@@ -30,7 +30,7 @@ abstract class DbAbstract {
 	abstract protected function exprAlias($expr, $field, $value); //return expr alias
 
 	public function __construct() {
-		global $local, $server, $collate, $charset, $token, $LOG_QUERY, $LOG_ERR;
+		global $local, $server, $collate, $charset, $token, $LOG_QUERY, $LOG_ERR, $useUnicode;
 
 		$target = $this->isLocalhost() ? $local : $server;
 		if (isset($target['port'])) $this->port = $target['port'];
@@ -44,6 +44,7 @@ abstract class DbAbstract {
 		$this->collate = isset($collate) ? ' COLLATE '.$collate : '';
 		$this->LOG_QUERY = $LOG_QUERY;
 		$this->LOG_ERR = $LOG_ERR;
+		$this->useUnicode = $useUnicode ? $useUnicode : null;
 	}
 
 	protected function isLocalhost() {
@@ -73,23 +74,13 @@ class Log {
 		if (is_string($s)) return $s;
 		return json_encode($s);
 	}
-/*
-	static public function query($s) {
-		file_put_contents('log/query.log', self::ts().$s."\n", FILE_APPEND | LOCK_EX);		
-	}
-	static public function err($s) {
-		file_put_contents('log/error.log', self::ts().$s."\n", FILE_APPEND | LOCK_EX);		
-	}
-	static public function debug($s) {
-		file_put_contents('log/debug.txt', self::f($s)."\n", FILE_APPEND | LOCK_EX);		
-	}
-*/
 	static public function query($s) {
 		file_put_contents( dirname(__FILE__).'/log/query.log', self::ts().$s."\n", FILE_APPEND | LOCK_EX);		
 	}
 	static public function err($s) {
 		file_put_contents( dirname(__FILE__).'/log/error.log', self::ts().$s."\n", FILE_APPEND | LOCK_EX);		
 	}
+	//use $this->debug() in Db_*, Prepared or crudder to output developer info
 	static public function debug($s) {
 		file_put_contents( dirname(__FILE__).'/log/debug.txt', self::f($s)."\n", FILE_APPEND | LOCK_EX);		
 	}

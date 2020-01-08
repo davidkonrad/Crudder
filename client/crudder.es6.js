@@ -1,7 +1,7 @@
 /**
  * Crudder es6 client
  *
- * @copyright Copyright (c) 2019 David Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-20 David Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -181,7 +181,7 @@ let Crudder = function(p) {
 	const sanitizeFieldValue = function(v) {
 		switch (toType(v)) {
 			case 'string':
-				return v.replace(/,/g, '±')
+				return v.replace(/,/g, separator.paramParam)
 				break
 			case 'array':
 				return v.join(separator.noob)
@@ -289,7 +289,6 @@ let Crudder = function(p) {
 		if (selectParams) {
 			if (selectParams.limit) data.__limit = selectParams.limit
 			if (selectParams.offset) data.__offset = selectParams.offset
-			//{ orderBy: { field: , order: }}
 			if (selectParams.orderBy) {
 				if (typeof selectParams.orderBy === 'object') {
 					data.__orderBy = selectParams.orderBy.field;

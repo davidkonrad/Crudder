@@ -123,7 +123,7 @@ selectParams is used for SQL specific instructions. For now `limit`, `order` and
  offset: 10,
  fields: ['first_name', 'last_name' ]
 }
-```javascript
+```
 `orderBy` can also take a string, i.e `orderBy: 'last_name'`.  The same goes for `fields` which can be expressed as `fields: 'first_name, last_name'`.
 
 #### Shorthand for `fields` definition

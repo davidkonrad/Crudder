@@ -72,5 +72,5 @@ create table `test_table` (
 
 Truncate
 ```
-mysql> truncate table test_table;;
+mysql> truncate table test_table;
 ```

@@ -654,7 +654,7 @@ class Crudder extends DbProvider {
 		$update = '';
 		foreach($updateArray as $key => $value) {
 			if ($update != '') $update.=', ';
-			$updateValue = in_array(strtolower($value), Symbols::date_func())
+			$updateValue = in_array(strtolower($value), Symbols::date_func()) || Symbols::isNull($value)
 				? $value
 				: $this->s($value);
 
