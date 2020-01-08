@@ -14,11 +14,24 @@ host | Server host.  Seldom needed | | 'https<k>://exa</k>mple&#46;com/'
 encrypt| Enable encryption | false | true
 token | Encryption key | | 'my secret key'
 readonly | Only getter methods is exposed in the API | false | true
+insert | Insert methods are exposed to the API | false | true
+update | The update method is exposed to the API | false | true
+delete | Delete methods methods are exposed to the API | false | true
+
+Read later about security and pitfalls. After all, by using Crudder you are daring with exposing an API to evil people. The crudder instance will expose the desired methods only. A default crudder instance will only expose getter methods. A typical crudder implementation that need to retrieve some data and eventually update some records would be like 
+
+```javascript
+const crud = new Crudder({
+   api_path: 'crudder/server/',
+   insert: true,
+   update: true,
+})
+```
 
 <br>
 ### API Methods
 
-An crudder instance provide the following methods :
+A crudder instance provide - according to the initialisation - the following methods :
 
 Name |Description| Example| Readonly 
 :------------ | :-------------| :-------------| :-------------
@@ -123,7 +136,7 @@ selectParams is used for SQL specific instructions. For now `limit`, `order` and
  offset: 10,
  fields: ['first_name', 'last_name' ]
 }
-```
+```javascript
 `orderBy` can also take a string, i.e `orderBy: 'last_name'`.  The same goes for `fields` which can be expressed as `fields: 'first_name, last_name'`.
 
 #### Shorthand for `fields` definition
@@ -131,6 +144,35 @@ An alternative way to specify the field list can be done in the function header.
 
 ```javascript
 crud.get({ user:['first_name', 'last_name'] }, { first_name: { like: 'a%' } }).then(function(res) { ... })
+```
+## update()
+
+If a table have an id field, updates are very simple 
+
+```javascript
+crud.update('table', { id: 42, endOfUniverseDate: null })
+```
+
+Crudder looks for an id reference and construct the SQL according to that. If you not have an id field you must use a where-clause :
+
+```javascript
+crud.update('table', { endOfUniverseDate: 'null', where: { myid: 42 }})
+```
+
+Look elsewhere in the documentation for how to construct where-or-and clauses. As you may have figured out, you can use the native javascript type ```null``` to update a field to ```NULL```.  You can also use ```'null'```. Updating is straight forward and can intuitively be figured out :
+
+```javascript
+function test() {
+   const update_object = {
+      first_name: 'Arthur',
+      last_name: 'Dent',
+      id: 42
+   }
+   return crud.update('test_table', update_object) 
+}
+test().then(function(result) {
+  //should return the literal { recordsUpdated: 1 }
+})
 ```
 ## remove(), delete()
 
