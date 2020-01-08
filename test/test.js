@@ -106,6 +106,10 @@ const expr_tests = {
 	$multiple: require('./expr/$multiple'),
 }
 
+const other_tests = {
+	nullupdate: require('./other/nullupdate'),
+}
+
 const crudder = require('../client/crudder.es6') 
 const crud = new crudder({ 
 	host: 'http://localhost/crudder',
@@ -117,20 +121,19 @@ const crud = new crudder({
 	console: console
 })
 
-console.log(chalk.underline.bold(' Crudder test 0.0.2 '));
+console.log(chalk.underline.bold(' Crudder test v0.0.2 '));
 
 for (let test in basic_tests) {
 	basic_tests[test](crud)
 }
-
-//expr_tests['regexp'](crud)
-//func_tests['sign'](crud)
-//func_tests['concat'](crud)
 for (let test in func_tests) {
 	func_tests[test](crud)
 }
-
 for (let test in expr_tests) {
 	expr_tests[test](crud)
 }
+for (let test in other_tests) {
+	other_tests[test](crud)
+}
+
 
