@@ -80,7 +80,7 @@ class Log {
 	static public function err($s) {
 		file_put_contents( dirname(__FILE__).'/log/error.log', self::ts().$s."\n", FILE_APPEND | LOCK_EX);		
 	}
-	//use $this->debug() in Db_*, Prepared or crudder to output developer info
+	//use $this->debug('foo') in Db_*, Prepared or crudder to output developer info
 	static public function debug($s) {
 		file_put_contents( dirname(__FILE__).'/log/debug.txt', self::f($s)."\n", FILE_APPEND | LOCK_EX);		
 	}
