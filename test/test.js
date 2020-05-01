@@ -27,7 +27,11 @@ const basic_tests = {
 	delete : require('./basic/delete'), //or remove
 	prepared : require('./basic/prepared'), 
 	field_defs: require('./basic/field_defs'), 
-	sqlinj : require('./basic/sql-injection'), 
+	sqlinj : require('./basic/sql-injection'),
+}
+
+const join_tests = {
+	leftjoin: require('./join/leftjoin'),  
 }
 
 const func_tests = {
@@ -126,6 +130,11 @@ console.log(chalk.underline.bold(' Crudder test v0.0.2 '));
 for (let test in basic_tests) {
 	basic_tests[test](crud)
 }
+for (let test in join_tests) {
+	join_tests[test](crud)
+}
+
+/*
 for (let test in func_tests) {
 	func_tests[test](crud)
 }
@@ -135,5 +144,6 @@ for (let test in expr_tests) {
 for (let test in other_tests) {
 	other_tests[test](crud)
 }
+*/
 
 

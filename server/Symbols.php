@@ -134,6 +134,7 @@ class Symbols {
 	public static $fieldParamParamSep = '±';
 	public static $fieldIndicator = ':';
 	public static $clauseSep = '@';
+	public static $leftjoinSep = '^';
 
 	public static function date_func() {
 		return array(

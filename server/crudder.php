@@ -34,12 +34,14 @@ class Crudder extends DbProvider {
 		$this->token = isset($array['__token']) ? $array['__token'] : false;
 		$this->crypt = isset($array['__crypt']) ? $array['__crypt'] : false;
 		$this->primary = isset($array['__primary']) ? $array['__primary'] : 'id';
+		$this->join = isset($array['__join']) ? $array['__join'] : false;
 
 		unset($array['__table']);
 		unset($array['__action']);
 		unset($array['__token']);
 		unset($array['__crypt']);
 		unset($array['__primary']);
+		unset($array['__join']);
 
 		unset($array['_']); //jQuery cache bs
 
@@ -215,6 +217,42 @@ class Crudder extends DbProvider {
 			}
 		}
 		return false;
+	}
+
+	private function getLeftJoinParams() {
+		$joins = false;
+		if ($this->join) {
+			$joins = array();
+			//$pattern = "/(\^lj\d+:=)/";
+			$pattern = "/(\^.*\d+:=)/";
+			$ljs = preg_split($pattern, $this->join, -1, PREG_SPLIT_NO_EMPTY | PREG_SPLIT_DELIM_CAPTURE);
+			$x = '';
+			foreach($ljs as $lj) {
+				if ($lj[0] == '^') {
+					$class = new StdClass();
+					$class->id = str_replace(array('^', ':', '='), '', $lj );
+				} else {
+					$params = explode(':=', $lj);
+					foreach($params as $p) {
+						$kv = explode('=:', $p);
+						$x.='<'.$kv[0].' '.$kv[1].'>';
+						if ($kv[0] == 't') $class->table = $kv[1];
+						if ($kv[0] == 'o') $class->on = explode(',', $kv[1]);
+						if ($kv[0] == 'f') $class->fields = $kv[1];
+					}
+					if (isset($class->fields)) {
+						$f = explode(',', $class->fields);
+						$class->fields = ', '.$class->id.'.'.implode(', '.$class->id.'.', $f);
+					} else {
+						$class->fields = ', '.$class->id.'.*';
+					}
+					$class->SQL = "\n".'left join '.$class->table.' as '.$class->id.' on '.$class->id.'.'.$class->on[0].'=main.'.$class->on[1].'  ';
+					$joins[] = $class;
+				}
+			}
+			Log::debug($joins);
+		}
+		return $joins;
 	}
 
 	private function getWhereParams($array) {
@@ -688,6 +726,7 @@ class Crudder extends DbProvider {
 		$offset = '';
 		$orderBy = '';
 		$having = '';
+		$joins = $this->getLeftJoinParams();
 
 		if (isset($array['__limit'])) {
 			$limit = ' limit '.$array['__limit'];
@@ -718,9 +757,13 @@ class Crudder extends DbProvider {
 			if (isset($array['__fields'])) {
 				$fields = $array['__fields'];
 				unset($array['__fields']);		
-				$fields = implode(',', $this->getFields($fields));
+				if ($joins) {
+					$fields = 'main.'.implode(', main.', $this->getFields($fields));
+				} else {
+					$fields = implode(',', $this->getFields($fields));
+				}
 			} else {
-				$fields = '*';
+				$fields = !!$joins ? 'main.*' : '*';
 			}
 		} else {
 			unset($array['__fields']);
@@ -732,18 +775,35 @@ class Crudder extends DbProvider {
 			if ($params !== '') $params .= ' and ';
 			$params .= $where;
 		}
-		if ($params != '') {
-			$params = ' where '.$params;
-			$SQL = 'select '.$fields.' from '.$this->table.$params;
+		
+		//-------------------
+		if (!$joins) {
+			if ($params != '') {
+				$params = ' where '.$params;
+				$SQL = 'select '.$fields.' from '.$this->table.$params;
+			} else {
+				$SQL = 'select '.$fields.' from '.$this->table;
+			}
 		} else {
-			$SQL = 'select '.$fields.' from '.$this->table;
+			$SQL = 'select '.$fields;
+			$SQL_join = '';
+			foreach($joins as $j) {
+				$SQL.= $j->fields;
+				$SQL_join .= $j->SQL;
+			}
+			$SQL.=' from '.$this->table.' as main ';
+			$SQL.= $SQL_join;
+			if ($params != '') $SQL.= ' where '.$params;
+
+			Log::debug($SQL);
 		}
+		//--------------
 
 		if ($count == false) {
 			$SQL .= $orderBy;
 			$SQL .= $limit.$offset;
 		}
-		
+	
 		$result = $this->queryJSON($SQL);
 		if (is_array($result)) {
 			echo json_encode($result);

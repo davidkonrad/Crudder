@@ -25,8 +25,6 @@ let Crudder = function(p) {
 	if (typeof fetch === 'undefined') window.fetch = p.fetch || fetch
 	if (typeof console === 'undefined') window.console = p.console || console  
 
-	//well, template strings still not work in my version of chromium (65.0.x, Ubuntu 14.04) [yes, 2019]
-	//and we need error strings to be somehow pluggable for future experiments anyway
   const Err = {
 		ALREADY_INSTANTIATED: 'Crudder can only be instantiated once!',
     BAD_FIELD_DEF: (e) => Err.lit('Bad field definition: {${s}} '+Err.SKIP, e),
@@ -144,7 +142,8 @@ let Crudder = function(p) {
 		and: '£',
 		or: '$',
 		where: '!',
-		noob: '/¤/'
+		noob: '/¤/',
+		join: '^'
 	}
 
 	const exprMatcher = {
@@ -305,6 +304,99 @@ let Crudder = function(p) {
 					data.__fields = selectParams.fields.split(',').map(s => s.trim()).join(',')
 				}
 			}
+
+			/*
+			get('table', {}, { leftJoin:  [ table: , field, on 'id' } })
+
+ truncate table rel_table;
+
+create table `rel_table` (
+  `id` int(11) AUTO_INCREMENT,
+  `table_id` int(11),
+  `text_value` varchar(30) NOT NULL,
+	PRIMARY KEY (id)
+) DEFAULT CHARSET=utf8;
+
+insert into rel_table (table_id, text_value) values(1, 'Related to test_table id #1');
+insert into rel_table (table_id, text_value) values(2, 'Related to test_table id #2');
+insert into rel_table (table_id, text_value) values(2, 'Related to test_table id #2');
+insert into rel_table (table_id, text_value) values(null, '#4, related to nothing');
+
+			*/
+			const joinParam = function(id, table, on, fields) {
+				const f = fields ? separator.field + 'f' + separator.param + fields.join(',') : ''
+				return separator.join + id
+					+ separator.field + 't'  
+					+ separator.param + table 
+ 					+ separator.field + 'o' 
+					+ separator.param + on
+					+ f			
+			}
+
+			const parseJoin = function(join, prefix) {
+				data.__join = data.__join  || ''
+				if (typeof join === 'object') {
+					if (Array.isArray(join)) {
+						let count = 1
+						for (var o in join) {
+							const j = join[o]
+							data.__join += joinParam( prefix+count, j.table, j.on.join(','), j.fields )
+							count++
+						}
+					} else {
+						data.__join = joinParam( prefix+'1', join.table, join.on.join(','), join.fields )
+					}
+				} 
+			}
+			if (selectParams.leftJoin) parseJoin(selectParams.leftJoin, 'YY')
+/*
+			if (selectParams.leftJoin) {
+				data.__join = data.__join  || ''
+				if (typeof selectParams.leftJoin === 'object') {
+					if (Array.isArray(selectParams.leftJoin)) {
+						let count = 1
+						for (var o in selectParams.leftJoin) {
+							const lj = selectParams.leftJoin[o]
+							data.__join += joinParam( 'lj'+count, lj.table, lj.on.join(','), lj.fields )
+							count++
+						}
+					} else {
+						data.__join = joinParam( 'lj1', selectParams.leftJoin.table, selectParams.leftJoin.on.join(','), selectParams.leftJoin.fields )
+					}
+				} 
+			}
+*/
+
+/*else if (Array.isArray(selectParams.leftJoin)) {
+					data.__join = 'ssssssssssssssssss'
+					let count = 1
+					for (var o in selectParams.leftJoin) {
+						const lj = selectParams.leftJoin[o]
+						data.__join += joinParam( 'lj'+count, lj.table, lj.on.join(',') )						
+						count++
+					}
+				} else {
+					data.__join = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+				}
+			}
+*/
+
+/*
+	const separator = {
+		field: ':=',
+		param: '=:',
+		paramParam: '±',
+		clause: '@',
+		and: '£',
+		or: '$',
+		where: '!',
+		noob: '/¤/',
+		leftJoin: '^'
+	}
+	*/			
+			//
+
+
 			if (selectParams.having) data.__having = parseParams( selectParams.having )
 			if (selectParams.primaryKey) data.__primary = selectParams.primaryKey
 		}			

@@ -92,7 +92,6 @@ module.exports = function(crud) {
 				return crud.getOne('test_table', {}, param).then(function(res) {
 					//mysql return null
 					if (res && res.test === null && !res.error) res.error = 'something'
-
 					if (res && res.failed) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.error ).to.be.exist
 				})

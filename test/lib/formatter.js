@@ -37,6 +37,9 @@ module.exports = {
 	sectionBasic: function(s) {
 		return chalk.white.bgBlue.bold( b(s) )
 	},
+	sectionJoin: function(s) {
+		return chalk.bgMagenta.bold( b(s) )
+	},
 	header: function(s) {
 		return chalk.white.bold(s)
 	},
