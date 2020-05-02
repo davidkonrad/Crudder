@@ -14,9 +14,11 @@ process.show_sql = false
 process.show_code = false
 process.host = 'http://localhost/crudder'
 process.api_path = '/server/'
+process.db_provider = 'postgresql'
 
 const args = JSON.parse(process.env.npm_config_argv).original
 args.forEach(function(arg) {
+	if (~['-sqlite', '-postgresql', '-mysql'].indexOf(arg)) process.db_provider = arg
 	if (arg === '-sql') process.show_sql = true
 	if (arg === '-code') process.show_code = true
 })
@@ -134,7 +136,7 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 	basic_tests,
 	//join_tests,
 	func_tests,
-	expr_tests,
+	//expr_tests,
 	//other_tests,
 ].forEach(function(tests) {
 	for (let test in tests) {

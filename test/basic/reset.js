@@ -10,7 +10,7 @@ const expect = require('chai').expect
 const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
 
-module.exports = function(crud) {
+module.exports = function(crud, process) {
 
 	describe( f.sectionBasic('reset test tables'), function() {
 
@@ -22,6 +22,7 @@ module.exports = function(crud) {
 	    })
  	    it( f.text('Should return { success: true, ... }'), function(){
 				return crud.prepared('ResetTestTables', {} ).then(function(res) {
+					process.db_provider = res.db_provider || process.db_provider
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.success ).to.equal(true)
 				})
