@@ -1,0 +1,943 @@
+
+> crudder-test@0.0.2 test /var/www/html/crudder/test
+> mocha
+
+ Crudder test 0.0.2
+
+
+   Reset test tables 
+    Truncate tables and restart autoincrement
+      {} crud.prepared('ResetTestTables', {} )
+      ~~ Various, see prepared.php for details
+      ✓ Should return { success: true, ... } (252ms)
+
+   describe 
+    describe() table exists 
+      {} crud.describe('test_table')
+      ~~ [desc] test_table
+      ✓ Should return 6 rows
+    describe() none existing table
+      {} crud.describe('imaginary_table')
+      ~~ [desc] imaginary_table
+      ✓ Should return object with describeError == message
+
+   populate test data 
+    create() #1
+      {} crud.create('test_table', { first_name: 'Arthur', last_name: 'Dent', date_value: '1942-12-12' }  )
+      ~~ insert into test_table (first_name, last_name, date_value) values("Arthur", "Dent", "1942-12-12")
+      ✓ Should return 1 object with insertRecord == 1 (75ms)
+    create() #2
+      {} crud.insert('test_table', { first_name: 'John', last_name: 'Doe', int_value: 13, float_value: 3.14 }  )
+      ~~ insert into test_table (first_name,last_name,int_value,float_value) values("John", "Doe", 13, 3.14)
+      ✓ Should return 1 object with insertRecord == 2 (165ms)
+    create() #3
+      {} crud.insert('test_table', { first_name: 'Arthur   ', last_name: '    Dent', int_value: 105, float_value: null })
+      ~~ insert into test_table (first_name,last_name,int_value) values("Arthur   ", "     Dent", 105, null)
+      ✓ Should return 1 object with insertRecord == 3 (77ms)
+    update()
+      {} crud.update('test_table', { id: 1, int_value: 42, float_value: -42.42 } )
+      ~~ update test_table set int_value = 42, float_value = -42.42 where id = 1
+      ✓ Should return recordsUpdated == 1 (77ms)
+    read()
+      {} crud.read('test_table')
+      ~~ select * from test_table
+      ✓ Should return 2 rows
+    getOne()
+      {} crud.getOne('test_table', { id: 1 } )
+      ~~ select * from test_table where id = 1 limit 1
+      ✓ Should return 1 object with last_name == Dent
+    count()
+      {} crud.count('test_table')
+      ~~ select count(*) from test_table
+      ✓ Should return 1 object with count == 3
+
+   delete 
+    delete()
+      {} crud.insert('test_table', { first_name: 'delete', last_name: 'me' } ) === #4
+      {} crud.delete('test_table', { id: 4 })
+      ~~ delete from test_table where id = 4
+      ✓ Should return 1 object with recordsDeleted == 1 (77ms)
+
+   delete, catch all positive 
+    delete() no params
+      {} crud.delete('test_table', {} )
+      ~~ delete from test_table
+      ✓ Should return 1 object with { failed: "deleteError"} 
+    delete() 1=1
+      {} crud.delete('test_table', { where: [ { 1: 1 } ]})
+      ~~ delete from test_table where 1 = 1
+      ✓ Should return 1 object with { failed: "deleteError"} 
+    delete() 1=2
+      {} crud.delete('test_table', { where: [ { 1: 2 } ]})
+      ~~ delete from test_table where 1 = 2
+      ✓ Should return 1 object { recordsDeleted: 0 } 
+    delete() a=true
+      {} crud.delete('test_table', { where: [ { a: true } ]})
+      ~~ delete from test_table where "a" = true
+      ✓ Should return 1 object with { failed: "deleteError"} 
+    delete() 1=true
+      {} crud.delete('test_table', { where: [ { 1: true } ]})
+      ~~ delete from test_table where 1 = true
+      ✓ Should return 1 object with { failed: "deleteError"} 
+    delete() false=false
+      {} crud.delete('test_table', { where: [ { false: false } ]})
+      ~~ delete from test_table where false = false
+      ✓ Should return 1 object with { failed: "deleteError"} 
+    delete() null = null
+      {} crud.delete('test_table', { where: [ { null: null } ]})
+      ~~ delete from test_table where null = null
+      ✓ Should return 1 object { failed: "deleteError"} 
+
+   prepared 
+    prepared() TestHello()
+      {} crud.prepared('TestHello')
+      ✓ Should return object { "hello": "world" } 
+    prepared() none existing function
+      {} crud.prepared('echo', { int: 42 )
+      ✓ Should return object { failed: prepared } 
+    prepared() TestParam()
+      {} crud.prepared('TestParam', { id: 42 } )
+      ✓ Should return object { "id": "42" } 
+    prepared() TestParam() with missing / bad param
+      {} crud.prepared('TestParam', { a: 'param' } )
+      ✓ Should return object with id = false 
+    prepared() TestAPIa(), return SQL statement
+      {} crud.prepared('TestAPIa', { id: 1 } )
+      ✓ Should return row with { "first_name": "Arthur", "last_name": "Dent" }
+    prepared() TestAPIb(), return SQL API result
+      {} crud.prepared('TestAPIb', { id: 1 } )
+      ✓ Should return row with { "first_name": "Arthur", "last_name": "Dent" }
+
+   bad or odd field definitions 
+    use imaginary "echo()" func in field def
+      {} crud.readOne('test_table', {}, { fields: [ first_name, { test: { echo: null }} ]} })
+      ~~ select first_name, echo() as test from test_table limit 1
+      ✓ Should return object { error: message } 
+    legal field def with really odd alias name
+      {} crud.readOne('test_table', {}, { fields: [ first_name, { '%¤! _ ': { sqrt: 4 }} ]} })
+      ~~ select first_name, sqrt(4) as "%&! _ " from test_table limit 1
+      {"first_name":"Arthur","%¤! _ ":"2"}
+      ✓ Should return object { error: message } 
+    legal field def with number as alias name
+      {} crud.readOne('test_table', {}, { fields: [ first_name, { 42: { sqrt: 4 }} ]} })
+      ~~ select first_name, sqrt(4) as 42 from test_table limit 1
+      {"42":"2","first_name":"Arthur"}
+      ✓ Should return object { error: message } 
+    legal field def with typical reserved words as alias name
+      {} crud.readOne('test_table', {}, { fields: [ first_name, { 'SELECT': { sqrt: 4 }} ]} })
+      ~~ select first_name, sqrt(4) as "SELECT" from test_table limit 1
+      {"first_name":"Arthur","SELECT":"2"}
+      ✓ Should return object { error: message } 
+    legal field def, use an alias in unicode format
+      {} crud.readOne('test_table', {}, { fields: [ first_name, { '字段名称': { sqrt: 4 }} ]} })
+      ~~ select first_name, sqrt(4) as "字段名称" from test_table limit 1
+      {"first_name":"Arthur","字段名称":"2"}
+      ✓ Should return object { error: message } 
+
+   try test some SQL injection attempts 
+    drop table in where
+      {} crud.getOne('test_table', { id: '1; DROP TABLE test_table; --;' })
+      {} crud.get('test_table', { id: 1 })
+      ✓ Should return 1 row
+    drop table in where
+      {} crud.getOne('test_table', { id: ';DROP TABLE test_table;' })
+      {} crud.get('test_table', { id: 1 })
+      ✓ Should return 1 row
+    drop table in where
+      {} crud.getOne('test_table', { id: ''; DROP TABLE test_table; --;' })
+      {} crud.get('test_table', { id: 1 })
+      ✓ Should return 1 row
+
+   substr 
+    substr() string
+      {} crud.getOne('test_table', {}, { fields: ['first_name', { test: { substr: ['abcdefghi', 1, 5] }})
+      ~~ select first_name, substr("abcbdefghi", 1, 5) as test from test_table limit 1
+      ✓ Should return 1 object with test == abcde
+    substr() field
+      {} crud.getOne('test_table', { id: 1 }, { fields: ['last_name', { test: { substr: [':first_name', 2, 4] }})
+      ~~ select last_name, substr(first_name, 2, 4) as test from test_table where id = 1 limit 1
+      ✓ Should return 1 object with test == Art
+    substr() field 1 param
+      {} crud.getOne('test_table', { id: 1 }, { fields: ['last_name', { test: { substr: [':first_name', 2] }})
+      ~~ select last_name, substr(first_name, 2) as test from test_table where id = 1 limit 1
+      ✓ Should return 1 object with test == Art
+    substring() alias field
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { substring: [':first_name', 1, 3] }})
+      ~~ select last_name, substr(first_name, 1, 3) as test from test_table where id = 1 limit 1
+      ✓ Should return 1 object with test == Art
+    substr() in where clause
+      {} crud.getOne('test_table', { where: [{ substr: [':first_name', 1, 2], not: 'Jo' }] }, fields: 'first_name, last_name' })
+      ~~ select first_name, last_name from test_table where substr(first_name) <> "Jo"
+      ✓ Should return 2 rows
+
+   instr 
+    instr() string, search
+      {} crud.readOne('test_table', {}, { fields: [{ test: { instr: 'crudder', 'der'] } }] )
+      ~~ select instr("crudder", "CRUD") as test from test_table limit 1
+      ✓ Should return 1 object with test == 5
+    instr() field, search
+      {} crud.readOne('test_table', { id: 1 }, { fields: [{ test: { instr: ':first_name', 'ur'] } }] )
+      ~~ select instr(first_name, "ur") as test from test_table where id = 1
+      ✓ Should return 1 object with test == 4
+    position() alias, field, search
+      {} crud.readOne('test_table', { id: 1 }, { fields: [{ test: { position: ':first_name', 'hur'] } }] )
+      ~~ select position(first_name, "hur") as test from test_table where id = 1
+      ✓ Should return 1 object with test == 4
+
+   ascii 
+    ascii() value
+      {} crud.readOne('test_table', {}, { fields: [{ test: { ascii: 'abc' }} ]} )
+      ~~ select ascii("abc") as test from test_table limit 1
+      ✓ Should return 1 object with test == 97
+    ascii() field
+      {} crud.readOne('test_table', { id: 1 }, { fields: [{ test: { ascii: ':first_name' }} ]} )
+      ~~ select ascii(first_name) as test from test_table limit 1
+      ✓ Should return 1 object with test == 65
+    ascii() null
+      {} crud.readOne('test_table', { id: 1 }, { fields: [{ test: { ascii: null }} ]} )
+      ~~ select ascii(first_name) as test from test_table limit 1
+      ✓ Should return 1 object with test == 0
+
+   char 
+    char() value
+      {} crud.readOne('test_table', {}, { fields: [{ test: { char: 65 }} ]} )
+      ~~ select char(65) as test from test_table limit 1
+      ✓ Should return 1 object with test == A
+    char() field
+      {} crud.readOne('test_table', { id: 2 }, { fields: [{ test: { char: ':int_value' }} ]} )
+      ~~ select char(int_value) as test from test_table where id = 2
+      ✓ Should return 1 object with test == *
+    char() null
+      {} crud.readOne('test_table', { id: 1 }, { fields: [{ test: { char: null }} ]} )
+      ~~ select char(null) as test from test_table limit 1
+      ✓ Should return 1 object with test == ""
+
+   char_length 
+    char_length() string
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { char_length: 'abcdefghi' } }} )
+      ~~ select last_name, char_length("abcbdefghi") as test from test_table limit 1
+      ✓ Should return 1 object with test == 9
+    char_length() field
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { char_length: ':last_name' } }} )
+      ~~ select last_name, char_length(last_name) as test from test_table where id = 1
+      ✓ Should return 1 object with test == 4
+    character_length() alias field
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { character_length: ':last_name' } }} )
+      ~~ select last_name, character_length(last_name) as test from test_table where id = 1
+      ✓ Should return 1 object with test == 4
+
+   length 
+    length() string
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { length: 'abcdefghi' } }} )
+      ~~ select last_name, length("abcbdefghi") as test from test_table limit 1
+      ✓ Should return 1 object with test == 9
+    length() field
+      {} crud.getOne('test_table', { id: 1 }, { fields: ['last_name', { test: { length: ':first_name' } }])
+      ~~ select last_name, length(first_name) as test from test_table where id = 1 limit 1
+      ✓ Should return 1 object with test == 6 
+
+   concat 
+    concat() strings
+      {} crud.getOne('test_table', {}, { fields: ['LastName', { test: { concat : ['a', 'b', 'c'] }}] })
+      ~~ select last_name, concat("a", "b", "c") as test from test_table limit 1
+      ✓ Should return 1 object with test == abc
+    concat() field and string
+      {} crud.getOne('test_table', { id: 1 }, { fields: ['last_name', { test: { concat: ['Mr.', ':first_name'] } }] })
+      ~~ select last_name, concat("Mr. ", first_name) as test from test_table where id = 1
+      ✓ Should return 1 object with test == Mr. Arthur
+    concat() illegal field and string
+      {} crud.getOne('test_table', { id: 1 }, { fields: ['last_name', { test: { concat: ['Mr.', ':illegal_field'] } }] })
+      ~~ select last_name, concat("Mr. ", illegal_field) as test from test_table where id = 1
+      ✓ Should return 1 object with { error: msg }
+    concat() multiple fields and strings
+      {} crud.readOne('test_table', { id: 1 }, { fields: [
+           { test: { concat: ['Mr. ', ':first_name', ' ', ':last_name', ' is ', 'a', ' ', 'hitchhiker'] } }
+         ]}
+      ~~ select	
+           concat("Mr. ", first_name, " ", last_name, " is ", "a", " ", "hitchiker") as test 
+         from 
+           test_table 
+         where 
+           id = 1
+      ✓ Should return 1 object with test == Mr. Arthur Dent is a hitchhiker
+
+   trim 
+    trim() string
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { trim: '  abc  ' } }} )
+      ~~ select last_name, trim("  abc  ") as test from test_table limit 1
+      ✓ Should return 1 object with test == abc
+    trim() with pattern
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { trim: ['@@@abc@@@', '@'] } }] })
+      ~~ select last_name, trim("@@@abc@@@", "@") as test from test_table limit 1
+      ✓ Should return 1 object with test == abc
+    trim() field
+      {} crud.getOne('test_table', { id: 3 }, { fields: [{ test: { trim: ':last_name' }} ] })
+      ~~ select trim(last_name) as test from test_table where id = 3
+      ✓ Should return 1 object with test == Dent
+
+   upper 
+    upper() string
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { upper: 'abc' } }} )
+      ~~ select last_name, upper("abc") as test from test_table limit 1
+      ✓ Should return 1 object with test == "ABC"
+    upper() on field
+      {} crud.getOne('test_table', { id: 1 }, { fields: ['last_name', { test: { upper: ':last_name' }} ]} )
+      ~~ select last_name, upper(last_name) as test from test_table where id = 1 limit 1
+      ✓ Should return 1 object with test == DENT
+    ucase() alias on field
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { ucase: ':last_name' }} ]} )
+      ~~ select ucase(last_name) as test from test_table where id = 1
+      ✓ Should return 1 object with test == DENT
+
+   lower 
+    lower() string
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { lower: 'ABC' } }} )
+      ~~ select last_name, lower("ABC") as test from test_table limit 1
+      ✓ Should return 1 object with test == "abc"
+    lower() on field
+      {} crud.getOne('test_table', { id: 1 }, { fields: ['first_name', { test: { lower: ':last_name' } }} )
+      ~~ select last_name, lower(first_name) as test from test_table where id = 1
+      ✓ Should return 1 object with test == dent
+    lcase() alias on field
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { lcase: ':last_name' } }} )
+      ~~ select last_name, lcase(last_name) as test from test_table where id = 1
+      ✓ Should return 1 object with test == dent
+
+   ltrim 
+    ltrim() string
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { ltrim: '   abc  ' } }} )
+      ~~ select last_name, ltrim("   abc  ") as test from test_table limit 1
+      ✓ Should return 1 object with test == abc
+    ltrim() with pattern
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { ltrim: ['@@@abc', '@'] }} ]} )
+      ~~ select last_name, ltrim("@@@abc", "@") as test from test_table limit 1
+      ✓ Should return 1 object with test == abc
+
+   rtrim 
+    rtrim() string
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { rtrim: 'abc  ' } }} )
+      ~~ select last_name, ltrim("abc  ") as test from test_table limit 1
+      ✓ Should return 1 object with test == abc
+    rtrim() with pattern
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { rtrim: ['abc@@@', '@'] } }} )
+      ~~ select last_name, rtrim("abc@@@", "@") as test from test_table limit 1
+      ✓ Should return 1 object with test == abc
+
+   replace 
+    replace() string
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { replace: ['replace', 'replace', 'done']} ]} )
+      ~~ select last_name, replace("replace", "replace", "done") as test from test_table limit 1
+      ✓ Should return 1 object with test == done
+    replace() on field
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { replace: [':first_name', 'Arthur', '𝐀𝐫𝐭𝐡𝐮𝐫'}] } ]} )
+      ~~ select last_name, replace(last_name, "Arthur", "𝐀𝐫𝐭𝐡𝐮𝐫") as test from test_table limit 1
+      ✓ Should return 1 object with test == 𝐀𝐫𝐭𝐡𝐮𝐫
+
+   rpad 
+    rpad() field
+      {} crud.getOne('test_table', { id: 1 }, { fields: ['first_name', { test: { rpad: [':last_name', 10, '.'] }}] })
+      ~~ select first_name, rpad(last_name, 10, ".") as test from test_table where id = 1
+      ✓ Should return 1 object with test == Dent......
+
+   lpad 
+    lpad() string
+      {} crud.getOne('test_table', { id: 1 }, { fields: ['first_name', { test: { lpad: ['ABC', 10, '.'] }}] })
+      ~~ select first_name, lpad(last_name, 10, ".") as test from test_table where id = 1
+      ✓ Should return 1 object with test == .......ABC
+    lpad() field
+      {} crud.getOne('test_table', { id: 1 }, { fields: ['first_name', { test: { lpad: [':last_name', 10, '.'] }}] })
+      ~~ select first_name, lpad(last_name, 10, ".") as test from test_table where id = 1
+      ✓ Should return 1 object with test == ......Dent
+    lpad() null
+      {} crud.getOne('test_table', { id: 1 }, { fields: ['first_name', { test: { lpad: null }}] })
+      ~~ select first_name, lpad(last_name, 10, ".") as test from test_table where id = 1
+      ✓ Should return 1 object with { failed : msg }
+
+   reverse 
+    reverse() string
+      {} crud.getOne('test_table', {}, { fields: [{ test: { reverse: 'abc' } }] })
+      ~~ select reverse("abc") as test from test_table limit 1
+      ✓ Should return 1 object with test == cba
+    reverse() field
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { reverse: ':first_name' } }] })
+      ~~ select reverse(first_name) as test from test_table where id = 1
+      ✓ Should return 1 object with test == ruhtrA
+    reverse() null value
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { reverse: null } }] })
+      ~~ select reverse(null) as test from test_table where id = 1
+      ✓ Should return 1 object with test == ""
+
+   left 
+    left() string
+      {} crud.getOne('test_table', {}, { fields: [{ test: { left: ['abcdefghij', 3] } }} )
+      ~~ select left("abcdefgjij", 3) as test from test_table limit 1
+      ✓ Should return 1 object with test == abc
+
+   right 
+    right() string
+      {} crud.getOne('test_table', {}, { fields: [{ test: { right: ['abcdefghij', 3] } }} )
+      ~~ select right("abcdefgjij", 3) as test from test_table limit 1
+      ✓ Should return 1 object with test == hij
+
+   curdate 
+    curdate()
+      {} crud.getOne('test_table', {}, { fields: ['first_name', { test: { curdate: null } }] )
+      ~~ select first_name, curdate() as test from test_table limit 1
+      ✓ Should return 1 object with test == 2020-05-02
+    current_date() alias
+      {} crud.getOne('test_table', {}, { fields: [{ test: { current_date: null } }] )
+      ~~ select first_name, curdate() as test from test_table limit 1
+      ✓ Should return 1 object with test == 2020-05-02
+
+   curtime 
+    curtime()
+      {} crud.getOne('test_table', {}, { fields: ['first_name', { test: { curtime: null } }] )
+      ~~ select first_name, curtime() as test from test_table limit 1
+      ✓ Should return 1 object with test == 23:47:38
+    current_time() alias
+      {} crud.getOne('test_table', {}, { fields: [{ test: { current_time: null } }] )
+      ~~ select current_time() as test from test_table limit 1
+      ✓ Should return 1 object with test == 23:47:38
+
+   now 
+    now()
+      {} crud.getOne('test_table', {}, { fields: ['first_name', { test: { now: null } }] )
+      ~~ select first_name, now() as test from test_table limit 1
+      ✓ Should return 1 object with test == a timestamp
+    current_timestamp() alias
+      {} crud.getOne('test_table', {}, { fields: [{ test: { current_timestamp: null } }] )
+      ~~ select currrent_timestamp() as test from test_table limit 1
+      ✓ Should return 1 object with test == a timestamp
+
+   unix_timestamp 
+    unix_timestamp()
+      {} crud.getOne('test_table', {}, { fields: [{ test: { unix_timestamp: null } }] )
+      ~~ select unix_timestamp() as test from test_table limit 1
+      ✓ Should return 1 object with test == a timestamp
+
+   date 
+    date() value
+      {} crud.getOne('test_table', {}, { fields: ['first_name', { test: { date: '1913-03-13 03:03:03' } }] )
+      ~~ select first_name, date("1913-03-13 03:03:03") as test from test_table limit 1
+      ✓ Should return 1 object with test == 1913-03-13
+    date("now")
+      {} crud.getOne('test_table', {}, { fields: ['first_name', { test: { date: 'now' } }] )
+      ~~ select first_name, date("now") as test from test_table limit 1
+      ✓ Should return 1 object with test == 2020-05-02
+    date() field
+      {} crud.getOne('test_table', { id: 1 }, { fields: ['first_name', { test: { date: ':date_value' } }] })
+      ~~ select first_name, date(date_value) as test from test_table where id = 1
+      ✓ Should return 1 object with test == 1942-12-12
+
+   date_format 
+    date_format() string
+      {} crud.getOne('test_table', { fields: ['last_name', { test: { date_format: ['2019-10-04 22:23:00', '%Y/%m/%d'] } }} )
+      ~~ select last_name, date_format("2019-10-04 22:23:00", "%Y/%m/%d") as test from test_table limit 1
+      ✓ Should return 1 object with test == 2019/10/04
+    date_format() field
+      {} crud.getOne('test_table', { id: 1 }, { fields: ['last_name', { test: { date_format: [':date_value', '%d %c %Y'] } ]} )
+      ~~ select last_name, date_format(date_value, '%d %c %Y') as test from test_table where id = 1
+      1) Should return 1 object with test == 12 12 1942
+
+   datediff 
+    datediff() from, to
+      {} crud.getOne('test_table', {}, { fields: [{ test: { datediff: ['2017-01-01', '2016-12-24'] } }} )
+      ~~ select datediff("2017-01-01", "2016-12-24") as test from test_table limit 1
+      ✓ Should return 1 object with test == 8
+
+   minute 
+    minute()
+      {} crud.getOne('test_table', {}, { fields: [{ test: { minute: null } }] )
+      ~~ select minute() as test from test_table limit 1
+      ✓ Should return 1 object with test == 47
+    minute() value
+      {} crud.getOne('test_table', {}, { fields: [{ test: { minute: '2019-10-04 22:23:00' } }] )
+      ~~ select minute() as test from test_table limit 1
+      ✓ Should return 1 object with test == 23
+
+   hour 
+    hour()
+      {} crud.getOne('test_table', {}, { fields: [{ test: { hour: null } }] )
+      ~~ select hour() as test from test_table limit 1
+      ✓ Should return 1 object with test == 23
+    hour() value
+      {} crud.getOne('test_table', {}, { fields: [{ test: { hour: '2019-10-04 22:23:00' } }] )
+      ~~ select hour() as test from test_table limit 1
+      ✓ Should return 1 object with test == 22
+
+   year 
+    year()
+      {} crud.getOne('test_table', {}, { fields: [{ test: { year: null } }] )
+      ~~ select year() as test from test_table limit 1
+      ✓ Should return 1 object with test == 2020
+    year() value
+      {} crud.getOne('test_table', {}, { fields: [{ test: { year: '2019-10-04 22:23:00' } }] )
+      ~~ select year() as test from test_table limit 1
+      ✓ Should return 1 object with test == 2019
+    year() field
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { year: ':date_value' } }] )
+      ~~ select year(date_value) as test from test_table where id = 1
+      ✓ Should return 1 object with test == 1942
+    year() illegal value
+      {} crud.getOne('test_table', {}, { fields: [{ test: { year: 'abc' } }] )
+      ~~ select year("abc") as test from test_table limit 1
+      ✓ Should return 1 object with test == null
+
+   dayname 
+    dayname()
+      {} crud.getOne('test_table', {}, { fields: [{ test: { dayname: null } }] )
+      ~~ select dayname() as test from test_table limit 1
+      ✓ Should return 1 object with test == Saturday
+    dayname() field
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { dayname: ':date_value' } }] )
+      ~~ select dayname(date_value) as test from test_table where id = 1
+      ✓ Should return 1 object with test == Saturday
+    dayname() invalid date
+      {} crud.getOne('test_table', {}, { fields: [{ test: { dayname: 'abc' } }] )
+      ~~ select dayname("abc") as test from test_table limit 1
+      ✓ Should return res.error
+
+   day 
+    day()
+      {} crud.getOne('test_table', {}, { fields: [{ test: { day: null } }] )
+      ~~ select day() as test from test_table limit 1
+      2) Should return 1 object with test == 2
+    dayname() value
+      {} crud.getOne('test_table', {}, { fields: [{ test: { day: '2019-10-04 22:23:00' } }] )
+      ~~ select day("2019-10-04 22:23:00") as test from test_table limit 1
+      ✓ Should return 1 object with test == 4
+    day() field
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { day: ':date_value' } }] )
+      ~~ select day(date_value) as test from test_table where id = 1 
+      ✓ Should return 1 object with test == 12
+    day() invalid date
+      {} crud.getOne('test_table', {}, { fields: [{ test: { day: 'abc' } }] )
+      ~~ select day("abc") as test from test_table limit 1
+      ✓ Should return res.error
+
+   month 
+    month()
+      {} crud.getOne('test_table', {}, { fields: [{ test: { month: null } }] )
+      ~~ select month() as test from test_table limit 1
+      ✓ Should return 1 object with test == 5
+    month() value
+      {} crud.getOne('test_table', {}, { fields: [{ test: { month: '2019-10-04 22:23:00' } }] )
+      ~~ select month() as test from test_table limit 1
+      ✓ Should return 1 object with test == 10
+
+   monthname 
+    monthname()
+      {} crud.getOne('test_table', {}, { fields: [{ test: { monthname: null } }] )
+      ~~ select monthname() as test from test_table limit 1
+      ✓ Should return 1 object with test == May
+    monthname() value
+      {} crud.getOne('test_table', {}, { fields: [{ test: { monthname: '2019-10-04 22:23:00' } }] )
+      ~~ select monthname("2019-10-04 22:23:00") as test from test_table limit 1
+      ✓ Should return 1 object with test == October
+    monthname() illegal value
+      {} crud.getOne('test_table', {}, { fields: [{ test: { monthname: 'abc' } }] )
+      ~~ select monthname("abc") as test from test_table limit 1
+      ✓ Should return 1 object with { error: msg }
+    monthname() field
+      {} crud.getOne('test_table', { id:1 }, { fields: [{ test: { monthname: ':date_value' } }] )
+      ~~ select monthname(date_value) as test from test_table limit 1
+      ✓ Should return 1 object test == December
+    month_name() alias on field
+      {} crud.getOne('test_table', { id:1 }, { fields: [{ test: { month_name: ':date_value' } }] )
+      ~~ select month_name(date_value) as test from test_table limit 1
+      ✓ Should return 1 object test == December
+
+   week 
+    week()
+      {} crud.getOne('test_table', {}, { fields: [{ test: { week: null } }] )
+      ~~ select week() as test from test_table limit 1
+      3) Should return 1 object with test == 18
+    week() value
+      {} crud.getOne('test_table', {}, { fields: [{ test: { week: '2019-10-04 22:23:00' } }] )
+      ~~ select week() as test from test_table limit 1
+      ✓ Should return 1 object with test == 40
+
+   weekday 
+    weekday()
+      {} crud.getOne('test_table', {}, { fields: [{ test: { weekday: null } }] )
+      ~~ select weekday() as test from test_table limit 1
+      {"test":"6"}
+      ✓ Should return 1 object with test == 6
+    weekday() value
+      {} crud.getOne('test_table', {}, { fields: [{ test: { weekday: '2019-10-04 22:23:00' } }] )
+      ~~ select weekday() as test from test_table limit 1
+      ✓ Should return 1 object with test == 5
+    weekday() field
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { weekday: ':date_value' } }] )
+      ~~ select weekday(date_value) as test from test_table where id = 1
+      ✓ Should return 1 object with test == 6
+    weekday() illegal value
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { weekday: 'abc' } }] )
+      ~~ select weekday("abc") as test from test_table limit 1
+      ✓ Should return object with { error: msg }
+
+   abs 
+    abs() value
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { abs: '-42' } }} )
+      ~~ select last_name, abs("-42") as test from test_table limit 1
+      ✓ Should return 1 object with test == 42
+    abs() field
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { abs: ':float_value }} ] })
+      ~~ select abs(float_value) as test from test_table where id = 1
+      ✓ Should return 1 object with test == 42.42 
+
+   avg 
+    avg() on field
+      {} crud.getOne('test_table', {}, { fields: ['first_name', { test: { avg: ':int_value' } }} )
+      ~~ select first_name, avg(int_value) as test from test_table limit 1
+      ✓ Should return 1 object with test > 53.3 and < 53.4
+
+   sum 
+    sum() field
+      {} crud.getOne('test_table', {}, { fields: [{ test: { sum: ':int_value' } }} )
+      ~~ select sum(int_value) as test from test_table limit 1
+      ✓ Should return 1 object with test == 55
+
+   round 
+    round() value
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { round: 42.42 } }} )
+      ~~ select last_name, round(42.42) as test from test_table limit 1
+      ✓ Should return 1 object with test == 42
+    round() with precision
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { round: [42.42424242, 3] } }} )
+      ~~ select last_name, round("42.42424242", "3") as test from test_table limit 1
+      ✓ Should return 1 object with test == 42.424
+    round() a field with precision
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { round: [':float_value', 1] } }} )
+      ~~ select round(float_value, 1) as test from test_table where id = 1
+      ✓ Should return 1 object with test == -42.4
+    round() null
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { round: null }} ]})
+      ~~ select round(null) as test from test_table where id = 1
+      ✓ Should return 1 object with test == 0
+    round() string value
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { round: 'abc' }} ]})
+      ~~ select round("abc") as test from test_table where id = 1
+      ✓ Should return 1 object with test == 0
+
+   ceiling 
+    ceiling() number
+      {} crud.getOne('test_table', {}, { fields: [{ test: { ceiling: 42.42 } }] })
+      ~~ select celing(42.42) as test from test_table limit 1
+      ✓ Should return 1 object with test == 43
+    ceiling() illegal string
+      {} crud.getOne('test_table', {}, { fields: [{ test: { ceiling: 'abc' } }] })
+      ~~ select ceiling("abc") as test from test_table limit 1
+      ✓ Should return 1 object with test == { error: msg } 
+    ceiling() field
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { ceiling: ':float_value' } }] })
+      ~~ select ceiling(float_value) as test from test_table limit 1
+      ✓ Should return 1 object with test == -42
+    ceiling() illegal field
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { ceiling: ':illegal_field' } }] })
+      ~~ select ceiling(illegal_field) as test from test_table limit 1
+      ✓ Should return object with { error: msg }
+    ceiling() null value
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { ceiling: null } }] })
+      ~~ select ceiling(null) as test from test_table limit 1
+      ✓ Should return object with { error: msg }
+    ceil() alias field
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { ceil: ':float_value' } }] })
+      ~~ select ceil(float_value) as test from test_table limit 1
+      ✓ Should return 1 object with test == -42
+
+   floor 
+    floor() number
+      {} crud.getOne('test_table', {}, { fields: [{ test: { floor: 42.42 } }] })
+      ~~ select floor(42.42) as test from test_table limit 1
+      ✓ Should return 1 object with test == 42
+    floor() illegal string
+      {} crud.getOne('test_table', {}, { fields: [{ test: { floor: 'abc' } }] })
+      ~~ select floor("abc") as test from test_table limit 1
+      ✓ Should return 1 object with test == 0
+    floor() field
+      {} crud.getOne('test_table', { id: 1 }, { fields: [{ test: { floor: ':float_value' } }] })
+      ~~ select floor(float_value) as test from test_table limit 1
+      ✓ Should return 1 object with test == -43
+
+   mod 
+    mod() value, divisor
+      {} crud.getOne('test_table', { id: 1 }, { fields: ['first_name', { test: { mod: [100, 42] }}] })
+      ~~ select first_name, mod(100, 42) as test from test_table where id = 1 limit 1 
+      ✓ Should return 1 object with test == 16
+    mod() field, divisor
+      {} crud.getOne('test_table', { id: 1 }, { fields: ['first_name', { test: { mod: [':int_value', 5] }}] })
+      ~~ select first_name, mod(int_value, 42) as test from test_table where id = 1 limit 1 
+      ✓ Should return 1 object with test == 2
+
+   min 
+    min() field
+      {} crud.getOne('test_table', {}, { fields: [{ test: { min: ':int_value' } }] })
+      ~~ select min(int_value) as test from test_table limit 1
+      ✓ Should return 1 object with test == 13
+    min() null
+      {} crud.getOne('test_table', {}, { fields: [{ test: { min: null } }] })
+      ~~ select min(null) as test from test_table limit 1
+      ✓ Should return 1 object with { error: msg }
+
+   max 
+    max() field
+      {} crud.getOne('test_table', {}, { fields: [{ test: { max: ':int_value' } }] })
+      ~~ select max(int_value) as test from test_table limit 1
+      ✓ Should return 1 object with test == 105
+
+   rand 
+    rand()
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { rand: null }} ]} )
+      ~~ select last_name, rand() as test from test_table limit 1
+      ✓ Should return 1 object with test = float > 0
+    rand() with seed
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { rand: 0.5 } }] })
+      ~~ select last_name, rand(0.5) as test from test_table limit 1
+      ✓ Should return 1 object with test = float > 0
+
+   sign 
+    sign() value
+      {} crud.getOne('test_table', {}, { fields: [{ test: { sign: -42.42 } }} )
+      ~~ select sign(-42.42) as test from test_table limit 1
+      ✓ Should return 1 object with test == -1
+    sign() illegal value
+      {} crud.getOne('test_table', {}, { fields: [{ test: { sign: 'abc' } }} )
+      ~~ select sugn(-42-42) as test from test_table limit 1
+      ✓ Should return 1 object with { error: msg }
+
+   count 
+    count() field
+      {} crud.getOne('test_table', {}, { fields: ['first_name', { test: { count: ':float_value' } }] )
+      ~~ select first_name, count(float_value) as test from test_table limit 1
+      ✓ Should return 1 object with test == 2
+    count() *
+      {} crud.getOne('test_table', {}, { fields: ['first_name', { test: { count: '*' } }] )
+      ~~ select first_name, count(*) as test from test_table limit 1
+      ✓ Should return 1 object with test == 3
+
+   power 
+    power() value, exponent
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { power: [3, 3] }} ]} )
+      ~~ select last_name, power(3,3) as test from test_table limit 1
+      ✓ Should return 1 object with test == 27
+    power() field, exponent
+      {} crud.getOne('test_table', { id: 2 }, { fields: [{ test: { power: [':int_value', 3] }} ]} )
+      ~~ select last_name, power(int_value,3) as test from test_table where id = 2
+      ✓ Should return 1 object with test == 2197
+    power() "field", no exponent
+      {} crud.getOne('test_table', { id: 2 }, { fields: [{ test: { power: ':int_value' }} ]} )
+      ~~ select last_name, power(int_value) as test from test_table where id = 2
+      ✓ Should return 1 object with { error: msg }
+    power() [field], no exponent
+      {} crud.getOne('test_table', { id: 2 }, { fields: [{ test: { power: [':int_value'] }} ]} )
+      ~~ select last_name, power(int_value) as test from test_table where id = 2
+      ✓ Should return 1 object with { error: msg }
+    power() null
+      {} crud.getOne('test_table', { id: 2 }, { fields: [{ test: { power: null }} ]} )
+      ~~ select last_name, power(int_value) as test from test_table where id = 2
+      ✓ Should return 1 object with { error: msg }
+
+   sqrt 
+    sqrt() value
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { sqrt: 16 } }} )
+      ~~ select last_name, sqrt(16) as test from test_table limit 1
+      ✓ Should return 1 object with test == 4
+    sqrt() field
+      {} crud.readOne('test_table', { id: 3 }, { fields: [{ test: { sqrt: ':int_value' } }} )
+      ~~ select sqrt(int_value) as test from test_table where id = 3
+      ✓ Should return 1 object with test ~~ 10
+
+   truncate 
+    truncate() value, decimal
+      {} crud.getOne('test_table', {}, { fields: [ last_name, { test: { truncate: [3.141592653589793238413, 3] }} ]} )
+      ~~ select last_name, truncate(3.141592653589793238413, 3) as test from test_table limit 1
+      ✓ Should return 1 object with test == 3.141
+    truncate() null
+      {} crud.getOne('test_table', {}, { last_name, fields: [{ test: { truncate: null ]} )
+      ~~ select last_name, truncate(null) as test from test_table limit 1
+      ✓ Should return 1 object with { error: message }
+    trunc() alias value, decimal
+      {} crud.getOne('test_table', {}, { fields: [{ test: { truncate: [1.23456789, 1] }} ]} )
+      ~~ select last_name, trunc(1.23456789, 1) as test from test_table limit 1
+      ✓ Should return 1 object with test == 1.2
+
+   md5 
+    md5() string
+      {} crud.getOne('test_table', {}, { fields: ['last_name', { test: { md5: 'ABC' } }} )
+      ~~ select last_name, md5("ABC") as test from test_table limit 1
+      ✓ Should return 1 object with test == 902fbdd2b1df0c4f70b4a5d23525e932
+    md5() field
+      {} crud.getOne('test_table', { id: 1 }, { fields: ['first_name', { test: { md5: ':last_name' } }} )
+      ~~ select first_name, md5(last_name) as test from test_table where id = 1
+      ✓ Should return 1 object with test == 1e6b6bee897669371aace9d2c81fad3a
+
+   Structured meaninglessness 
+    celing, floor, abs, substr, field, reverse
+      {} crud.readOne('test_table', { id: 1 }, 
+           { fields: [
+             { a: { ceiling: 42.42 }}, 
+             { b: { floor: 42.42 }},
+             { c: { abs: -99.99 }},
+             { d: { substr: ['abcdefghij', 1, 3] }}, 
+             'first_name',
+             { e: { reverse: ':last_name' }}
+           ]}
+         })
+      ~~ select  
+           ceiling(42.42) as a,
+           floor(42.42) as b,
+           abs(-99.99) as c,
+           substr("abcdefghi", 1, 3) as d,
+           first_name,
+           reverse(last_name) as e
+         from 
+           test_table
+         where 
+           id = 1
+      ✓ Should return object as {a:"43", b:"42", c:"99.99", d:"abc", first_name:"Arthur", e:"tneD" }
+
+   eq 
+    eq =
+      {} crud.get('test_table', { first_name: { eq: 'John' } } )
+      ~~ select * from test_table where first_name = "John"
+      ✓ Should return 1 row
+
+   not 
+    not <> value
+      {} crud.get('test_table', { first_name: { not: 'John' } })
+      ~~ select * from test_table where first_name <> "John"
+      ✓ Should return 1 row
+    not <> null
+      {} crud.get('test_table', { float_value: { not: null } })
+      ~~ select * from test_table where float_value <> null
+      ✓ Should return 2 rows
+
+   like 
+    like value
+      {} crud.get('test_table', { first_name: { like: 'j%' } })
+      ~~ select * from test_table where first_name like "j%"
+      ✓ Should return 1 row
+
+   not like 
+    not like
+      {} crud.get('test_table', { float_value: { notLike: 'j%' } })
+      ~~ select * from test_table where first_name not like "j%"
+      ✓ Should return 2 rows
+
+   gte 
+    gte >=
+      {} crud.get('test_table', { float_value: { gte: -42.42 } })
+      ~~ select * from test_table where float_value >= -42.42
+      ✓ Should return 2 rows
+
+   gt 
+    gt >
+      {} crud.get('test_table', { float_value: { gt: 3 } })
+      ~~ select * from test_table where float_value > 3
+      ✓ Should return 1 row
+
+   lte 
+    lte <=
+      {} crud.get('test_table', { float_value: { lte: -1 } } )
+      ~~ select * from test_table where float_value <= -1
+      ✓ Should return 1 row
+
+   lt 
+    lt <
+      {} crud.get('test_table', { float_value: { lt: 10 } })
+      ~~ select * from test_table where float_value < 10
+      ✓ Should return 2 rows
+
+   between 
+    between and
+      {} crud.get('test_table', { float_value: { between: [-100, 0] } })
+      ~~ select * from test_table where float_value between -100 and 0
+      ✓ Should return 1 row
+    between and (bad reverse)
+      {} crud.get('test_table', { float_value: { between: [0, -100] } })
+      ~~ select * from test_table where float_value between 0 and -100
+      ✓ Should return 0 rows
+    between in where clause
+      {} crud.get('test_table', { where: [ { year: ':date_value', between: [1941, 1943] } ]})
+      ~~ select * from test_table where year(date_value) between 1941 and 1943
+      ✓ Should return 1 row
+
+   in 
+    in
+      {} crud.get('test_table', { last_name: { in: ['Dent', 'Doe'] } })
+      ~~ select * from test_table where last_name in ("Dent", "Doe")
+      ✓ Should return 2 rows
+
+   not in 
+    not in
+      {} crud.get('test_table', { first_name: { notIn: ['John', 'David'] } })
+      ~~ select * from test_table where first_name not in ("John", "David")
+      ✓ Should return 2 rows
+
+   is 
+    is
+      {} crud.get('test_table', { date_value: { is: 'null' } })
+      ~~ select * from test_table where date_value is null
+      ✓ Should return 2 rows
+
+   is not 
+    is not
+      {} crud.get('test_table', { date_value: { isNot: 'null' } })
+      ~~ select * from test_table where date_value is not null
+      ✓ Should return 1 row
+
+   regexp 
+    regexp pattern
+      {} crud.getOne('test_table', { last_name: { regexp: 'e$' }} )
+      ~~ select * from test_table where last_name regexp "e$" limit 1
+      ✓ Should return 1 row
+
+   multiple exprs 
+    like, gt
+      {} crud.get('test_table', { first_name: { like: '%Arthur%' }, int_value: { gt: 50 } })
+      ~~ select * from test_table where first_name like "j%"
+      ✓ Should return 1 row
+
+
+  177 passing (2s)
+  3 failing
+
+  1)  date_format 
+       date_format() field
+         Should return 1 object with test == 12 12 1942:
+     AssertionError: expected null to equal '12 12 1942'
+      at /var/www/html/crudder/test/func/date_format.js:63:28
+      at <anonymous>
+      at process._tickCallback (internal/process/next_tick.js:189:7)
+
+  2)  day 
+       day()
+         Should return 1 object with test == 2:
+
+      AssertionError: expected '02' to equal '2'
+      + expected - actual
+
+      -02
+      +2
+      
+      at /var/www/html/crudder/test/func/day.js:34:28
+      at <anonymous>
+      at process._tickCallback (internal/process/next_tick.js:189:7)
+
+  3)  week 
+       week()
+         Should return 1 object with test == 18:
+
+      AssertionError: expected 19 to equal 18
+      + expected - actual
+
+      -19
+      +18
+      
+      at /var/www/html/crudder/test/func/week.js:34:38
+      at <anonymous>
+      at process._tickCallback (internal/process/next_tick.js:189:7)
+
+
+

@@ -1,6 +1,6 @@
 {
-  "name": "test",
-  "version": "0.0.1",
+  "name": "crudder-test",
+  "version": "0.0.2",
   "description": "crudder tests",
   "main": "test.js",
   "scripts": {

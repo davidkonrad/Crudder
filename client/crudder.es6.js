@@ -173,6 +173,9 @@ let Crudder = function(p) {
 
 	const getKey = (o) => Object.keys(o)[0]
 	const getValue = (o) => Object.values(o)[0]
+	const fieldNameReg = new RegExp(/^[a-zA-Z_][a-zA-Z0-9_]*$/)
+	const isValidFieldName = (s) => fieldNameReg.test(s)
+
 
 	//https://javascriptweblog.wordpress.com/2011/08/08/fixing-the-javascript-typeof-operator/
 	const toType = (o) => ({}).toString.call(o).match(/\s([a-zA-Z]+)/)[1].toLowerCase()
@@ -310,12 +313,14 @@ let Crudder = function(p) {
 
  truncate table rel_table;
 
-create table `rel_table` (
-  `id` int(11) AUTO_INCREMENT,
-  `table_id` int(11),
-  `text_value` varchar(30) NOT NULL,
+create table rel_table (
+  id int(11) AUTO_INCREMENT,
+  table_id int(11),
+  text_value varchar(30) NOT NULL,
 	PRIMARY KEY (id)
-) DEFAULT CHARSET=utf8;
+)
+
+ DEFAULT CHARSET=utf8;
 
 insert into rel_table (table_id, text_value) values(1, 'Related to test_table id #1');
 insert into rel_table (table_id, text_value) values(2, 'Related to test_table id #2');
@@ -323,32 +328,35 @@ insert into rel_table (table_id, text_value) values(2, 'Related to test_table id
 insert into rel_table (table_id, text_value) values(null, '#4, related to nothing');
 
 			*/
-			const joinParam = function(id, table, on, fields) {
-				const f = fields ? separator.field + 'f' + separator.param + fields.join(',') : ''
-				return separator.join + id
-					+ separator.field + 't'  
-					+ separator.param + table 
- 					+ separator.field + 'o' 
-					+ separator.param + on
-					+ f			
-			}
-
-			const parseJoin = function(join, prefix) {
+			//if (selectParams.join) {
 				data.__join = data.__join  || ''
-				if (typeof join === 'object') {
-					if (Array.isArray(join)) {
-						let count = 1
-						for (var o in join) {
-							const j = join[o]
-							data.__join += joinParam( prefix+count, j.table, j.on.join(','), j.fields )
-							count++
+
+				const joinParam = function(id, table, on, fields) {
+					const f = fields ? separator.field + 'f' + separator.param + fields.join(',') : ''
+					return separator.join + id
+						+ separator.field + 't'  
+						+ separator.param + table 
+	 					+ separator.field + 'o' 
+						+ separator.param + on
+						+ f			
+				}
+
+				const parseJoin = function(join, prefix) {
+					if (typeof join === 'object') {
+						if (Array.isArray(join)) {
+							let count = 1
+							for (var o in join) {
+								const j = join[o]
+								data.__join += joinParam( prefix+count, j.table, j.on.join(','), j.fields )
+								count++
+							}
+						} else {
+							data.__join = joinParam( prefix+'1', join.table, join.on.join(','), join.fields )
 						}
-					} else {
-						data.__join = joinParam( prefix+'1', join.table, join.on.join(','), join.fields )
-					}
-				} 
-			}
-			if (selectParams.leftJoin) parseJoin(selectParams.leftJoin, 'YY')
+					} 
+				}
+				if (selectParams.leftJoin) parseJoin(selectParams.leftJoin, 'lj')
+				if (selectParams.rightJoin) parseJoin(selectParams.rightJoin, 'rl')
 /*
 			if (selectParams.leftJoin) {
 				data.__join = data.__join  || ''

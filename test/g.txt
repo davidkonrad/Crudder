@@ -1,0 +1,263 @@
+
+> test@0.0.1 test /var/www/html/crudder/test
+> mocha
+
+ Crudder test v0.0.2 
+
+
+   Reset test tables 
+    delete existing records from test_table
+      ✓ Should return 0 records after deleting any existing one by one
+    delete existing records from rel_table
+      ✓ Should return 0 records after deleting any existing one by one
+
+   describe 
+    describe() table exists 
+      ✓ Should return 6 rows (113ms)
+    describe() none existing table
+      ✓ Should return object with describeError == message
+
+   populate test data 
+    create() #1
+      1) Should return 1 object with insertRecord == 1
+    create() #2
+      2) Should return 1 object with insertRecord == 2
+    create() #3
+      3) Should return 1 object with insertRecord == 3
+    update()
+      4) Should return recordsUpdated == 1
+    read()
+      5) Should return 2 rows
+    getOne()
+      6) Should return 1 object with last_name == Dent
+    count()
+      7) Should return 1 object with count == 3
+
+   delete 
+    delete()
+      8) Should return 1 object with recordsDeleted == 1
+
+   delete, catch all positive 
+    delete() no params
+      ✓ Should return 1 object with { failed: "deleteError"} 
+    delete() 1=1
+      ✓ Should return 1 object with { failed: "deleteError"} 
+    delete() 1=2
+      ✓ Should return 1 object { recordsDeleted: 0 } 
+    delete() a=true
+      ✓ Should return 1 object with { failed: "deleteError"} 
+    delete() 1=true
+      ✓ Should return 1 object with { failed: "deleteError"} 
+    delete() false=false
+      ✓ Should return 1 object with { failed: "deleteError"} 
+    delete() null = null
+      ✓ Should return 1 object { failed: "deleteError"} 
+
+   prepared 
+    prepared() TestHello()
+      ✓ Should return object { "hello": "world" } 
+    prepared() none existing function
+      ✓ Should return object { failed: prepared } 
+    prepared() TestParam()
+      ✓ Should return object { "id": "42" } 
+    prepared() TestParam() with missing / bad param
+      ✓ Should return object with id = false 
+    prepared() TestAPIa(), return SQL statement
+      9) Should return row with { "first_name": "Arthur", "last_name": "Dent" }
+    prepared() TestAPIb(), return SQL API result
+      10) Should return row with { "first_name": "Arthur", "last_name": "Dent" }
+
+   bad or odd field definitions 
+    use imaginary "echo()" func in field def
+      ✓ Should return object { error: message } 
+    legal field def with really odd alias name
+      {"first_name":"John","%¤! _ ":"2"}
+      ✓ Should return object { error: message } 
+    legal field def with number as alias name
+      {"42":"2","first_name":"John"}
+      ✓ Should return object { error: message } 
+    legal field def with typical reserved words as alias name
+      {"first_name":"Arthur     ","SELECT":"2"}
+      ✓ Should return object { error: message }  (132ms)
+    legal field def, use an alias in unicode format
+      {"first_name":"Arthur     ","字段名称":"2"}
+      ✓ Should return object { error: message } 
+
+   try test some SQL injection attempts 
+    drop table in where
+      11) Should return 1 row
+    drop table in where
+      12) Should return 1 row
+    drop table in where
+      13) Should return 1 row
+
+
+  20 passing (975ms)
+  13 failing
+
+  1)  populate test data 
+       create() #1
+         Should return 1 object with insertRecord == 1:
+
+      AssertionError: expected '5' to equal '1'
+      + expected - actual
+
+      -5
+      +1
+      
+      at /var/www/html/crudder/test/basic/populate.js:26:36
+      at <anonymous>
+      at process._tickCallback (internal/process/next_tick.js:189:7)
+
+  2)  populate test data 
+       create() #2
+         Should return 1 object with insertRecord == 2:
+
+      AssertionError: expected '6' to equal '2'
+      + expected - actual
+
+      -6
+      +2
+      
+      at /var/www/html/crudder/test/basic/populate.js:40:36
+      at <anonymous>
+      at process._tickCallback (internal/process/next_tick.js:189:7)
+
+  3)  populate test data 
+       create() #3
+         Should return 1 object with insertRecord == 3:
+
+      AssertionError: expected '7' to equal '3'
+      + expected - actual
+
+      -7
+      +3
+      
+      at /var/www/html/crudder/test/basic/populate.js:54:36
+      at <anonymous>
+      at process._tickCallback (internal/process/next_tick.js:189:7)
+
+  4)  populate test data 
+       update()
+         Should return recordsUpdated == 1:
+
+      AssertionError: expected 0 to equal 1
+      + expected - actual
+
+      -0
+      +1
+      
+      at /var/www/html/crudder/test/basic/populate.js:68:38
+      at <anonymous>
+      at process._tickCallback (internal/process/next_tick.js:189:7)
+
+  5)  populate test data 
+       read()
+         Should return 2 rows:
+
+      AssertionError: expected 5 to equal 3
+      + expected - actual
+
+      -5
+      +3
+      
+      at /var/www/html/crudder/test/basic/populate.js:82:30
+      at <anonymous>
+      at process._tickCallback (internal/process/next_tick.js:189:7)
+
+  6)  populate test data 
+       getOne()
+         Should return 1 object with last_name == Dent:
+     TypeError: Cannot read property 'error' of undefined
+      at /var/www/html/crudder/test/basic/populate.js:95:35
+      at <anonymous>
+      at process._tickCallback (internal/process/next_tick.js:189:7)
+
+  7)  populate test data 
+       count()
+         Should return 1 object with count == 3:
+
+      AssertionError: expected 5 to equal 3
+      + expected - actual
+
+      -5
+      +3
+      
+      at /var/www/html/crudder/test/basic/populate.js:110:39
+      at <anonymous>
+      at process._tickCallback (internal/process/next_tick.js:189:7)
+
+  8)  delete 
+       delete()
+         Should return 1 object with recordsDeleted == 1:
+
+      AssertionError: expected 0 to equal 1
+      + expected - actual
+
+      -0
+      +1
+      
+      at /var/www/html/crudder/test/basic/delete.js:28:48
+      at <anonymous>
+      at process._tickCallback (internal/process/next_tick.js:189:7)
+
+  9)  prepared 
+       prepared() TestAPIa(), return SQL statement
+         Should return row with { "first_name": "Arthur", "last_name": "Dent" }:
+     AssertionError: expected undefined to deeply equal { Object (first_name, last_name) }
+      at /var/www/html/crudder/test/basic/prepared.js:77:26
+      at <anonymous>
+      at process._tickCallback (internal/process/next_tick.js:189:7)
+
+  10)  prepared 
+       prepared() TestAPIb(), return SQL API result
+         Should return row with { "first_name": "Arthur", "last_name": "Dent" }:
+     AssertionError: expected undefined to deeply equal { Object (first_name, last_name) }
+      at /var/www/html/crudder/test/basic/prepared.js:90:26
+      at <anonymous>
+      at process._tickCallback (internal/process/next_tick.js:189:7)
+
+  11)  try test some SQL injection attempts 
+       drop table in where
+         Should return 1 row:
+
+      AssertionError: expected 0 to equal 1
+      + expected - actual
+
+      -0
+      +1
+      
+      at /var/www/html/crudder/test/basic/sql-injection.js:30:30
+      at <anonymous>
+      at process._tickCallback (internal/process/next_tick.js:189:7)
+
+  12)  try test some SQL injection attempts 
+       drop table in where
+         Should return 1 row:
+
+      AssertionError: expected 0 to equal 1
+      + expected - actual
+
+      -0
+      +1
+      
+      at /var/www/html/crudder/test/basic/sql-injection.js:48:30
+      at <anonymous>
+      at process._tickCallback (internal/process/next_tick.js:189:7)
+
+  13)  try test some SQL injection attempts 
+       drop table in where
+         Should return 1 row:
+
+      AssertionError: expected 0 to equal 1
+      + expected - actual
+
+      -0
+      +1
+      
+      at /var/www/html/crudder/test/basic/sql-injection.js:66:30
+      at <anonymous>
+      at process._tickCallback (internal/process/next_tick.js:189:7)
+
+
+

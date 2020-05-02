@@ -12,16 +12,17 @@ const fetch = require('node-fetch')
 //defaults
 process.show_sql = false
 process.show_code = false
-process.DbProvider = 'sqlite'
+process.host = 'http://localhost/crudder'
+process.api_path = '/server/'
 
 const args = JSON.parse(process.env.npm_config_argv).original
-args.forEach(function(a) {
-	if (~['-mysql','-postgre','-sqlite'].indexOf(a)) process.DbProvider = a.substr(1)
-	if (a === '-sql') process.show_sql = true
-	if (a === '-code') process.show_code = true
+args.forEach(function(arg) {
+	if (arg === '-sql') process.show_sql = true
+	if (arg === '-code') process.show_code = true
 })
 
 const basic_tests = {
+	reset: require('./basic/reset'),
 	describe : require('./basic/describe'),
 	populate : require('./basic/populate'),
 	delete : require('./basic/delete'), //or remove
@@ -116,8 +117,8 @@ const other_tests = {
 
 const crudder = require('../client/crudder.es6') 
 const crud = new crudder({ 
-	host: 'http://localhost/crudder',
-	api_path:'/server/',
+	host: process.host,
+	api_path: process.api_path,
 	insert: true,
 	delete: true,
 	update: true,
@@ -125,14 +126,31 @@ const crud = new crudder({
 	console: console
 })
 
-console.log(chalk.underline.bold(' Crudder test v0.0.2 '));
+//console.log(process)
+console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_version))
 
+//if you not want to run all test, comment out test-groups from the array below
+;[
+	basic_tests,
+	//join_tests,
+	func_tests,
+	expr_tests,
+	//other_tests,
+].forEach(function(tests) {
+	for (let test in tests) {
+		tests[test](crud, process)
+	}
+})
+
+
+/*
 for (let test in basic_tests) {
 	basic_tests[test](crud)
 }
 for (let test in join_tests) {
 	join_tests[test](crud)
 }
+*/
 
 /*
 for (let test in func_tests) {

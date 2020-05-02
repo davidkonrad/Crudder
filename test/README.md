@@ -1,71 +1,39 @@
-# Test
+# crudder tests
 
-A [Rube Goldberg machine](https://upload.wikimedia.org/wikipedia/commons/a/a9/Rube_Goldberg%27s_%22Self-Operating_Napkin%22_%28cropped%29.gif) like Crudder could not be made without some thoroughly testing.  Everything you do with Crudder involves 
+crudder is a kind of [Rube Goldberg machine](https://upload.wikimedia.org/wikipedia/commons/a/a9/Rube_Goldberg%27s_%22Self-Operating_Napkin%22_%28cropped%29.gif) and could not be made without some thoroughly testing.  
 
-* DBMS
-* Middleware port to DBMS
-* Http server
-* Serverside scripting that 
-    * responds to http requests 
-    * translates those requests to database requests 
-* Clientside scripting that translates object literals to http requests
-
-Therefore the only sort of test that makes sense is testing the entire food chain as a whole, i.e the client exactly the same way as it was used in an webapp. 
-
-The test suite is a `nodejs` / `npm` app using [**Mocha**](https://mochajs.org/) and [**Chai**](https://www.chaijs.com/). It creates a Crudder instance connected to a test database and executes a range of CRUD operations that is compared with predefined expected results.  The test also cover all supported [SQL functions](../functions.md) and expressions in various combinations (huge task, still in progress). 
+The test is a `nodejs` script using [**`Mocha`**](https://mochajs.org/) and [**`Chai`**](https://www.chaijs.com/). It creates a crudder instance connected to a test database and executes a range of CRUD operations that is compared with predefined expected results.  The test also cover all supported `SQL functions](../functions.md) and expressions in various combinations (huge task, still in progress). 
 
 By doing this test every bit of Crudder is examinated. Also it is a good way to test up against different databases. 
 
-### Run the test
+### Prepare the test
 
-You must create / setup a test database.  See [restart.md](restart.md) for SQL scripts and "cheatsheet" for truncating the test table.  You can start with the "fresh" demo SQLite test database in `db/test.sample.db`, copy that to `db/test.db`:
+Go to ```test/```, install dependencies 
+```
+$  npm install 
+```
+#### Create test database
+You need to create a database and two small tables.  
+- [Setup a SQLite test database](sqlite.md)  (same as default test below)
+- [Setup a PostgreSQL test database](postgresql.md) 
+- [Setup a MySQL test database](mysql.md) 
+
+#### Run the default SQLite test
+A SQLite test database is located in `/test/db/`. Ensure there is read/write privileges to `crudder_test_sqlite.db `
 
 ```
-$ cd test
-$ cp db/test.sample.db db/test.db
+.../test$ sudo chmod 777 db/crudder_test_sqlite.db
 ```
-Alter server/settings.php :
-
-```php
-<?php
-/**
- * Add this file to your .gitignore !!
- */
-$db_provider = 'sqlite';
-$pw_local = array(
-   'database' => '../test/db/test.db'
-);
-?>
+By default `server/settings.php` has `useSetting('sqlite_test');` so run by
 ```
-
-Maximize your console, perhaps `$ reset` as well
-
+$  reset
+$  npm test
 ```
-$ npm install
-$ npm test -sqlite
-```
-Scroll to the top of the console and you should see something like this :
+Hopefully you see something like this if you scroll to top of the terminals output
+<img align="left" src="media/first-time.png" style="width:100%;">
 
+ggggggggggg
 
-
-
-
-<img align="left" src="../media/test-no-permissions.png" style="width:100%;">
-<br>
-You cannot run the test becuase the test database is write protected. Fix this, for example with 
-
-```
-$ sudo chmod -R 777 db/
-```
-Run the test again
-
-```
-$ reset
-$ npm test -sqlite
-```
-And the test should go through; currently 184 "handwritten" tests, each with a specific purpose and an unambiguous expected result. 
-
-<img align="left" src="../media/test-ok-first-time.png" style="width:100%;">
 
 The test is built up as a list of tasks (the bg-colored labels) and some tests below each task. 
 
