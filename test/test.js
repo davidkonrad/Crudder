@@ -14,7 +14,7 @@ process.show_sql = false
 process.show_code = false
 process.host = 'http://localhost/crudder'
 process.api_path = '/server/'
-process.db_provider = 'postgresql'
+process.db_provider = 'sqlite'
 
 const args = JSON.parse(process.env.npm_config_argv).original
 args.forEach(function(arg) {
@@ -27,6 +27,7 @@ const basic_tests = {
 	reset: require('./basic/reset'),
 	describe : require('./basic/describe'),
 	populate : require('./basic/populate'),
+	populate_rel : require('./basic/populate_rel'),
 	delete : require('./basic/delete'), //or remove
 	prepared : require('./basic/prepared'), 
 	field_defs: require('./basic/field_defs'), 
@@ -34,7 +35,8 @@ const basic_tests = {
 }
 
 const join_tests = {
-	leftjoin: require('./join/leftjoin'),  
+	left: require('./join/left'),
+	right: require('./join/right'),    
 }
 
 const func_tests = {
@@ -89,9 +91,7 @@ const func_tests = {
 	power: require('./func/power'),
 	sqrt: require('./func/sqrt'),
 	truncate: require('./func/truncate'),
-
 	md5: require('./func/md5'),
-
 	$func: require('./func/$func.js'),
 }
 
@@ -134,8 +134,8 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 //if you not want to run all test, comment out test-groups from the array below
 ;[
 	basic_tests,
-	//join_tests,
-	func_tests,
+	join_tests,
+	//func_tests,
 	//expr_tests,
 	//other_tests,
 ].forEach(function(tests) {
@@ -143,27 +143,5 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 		tests[test](crud, process)
 	}
 })
-
-
-/*
-for (let test in basic_tests) {
-	basic_tests[test](crud)
-}
-for (let test in join_tests) {
-	join_tests[test](crud)
-}
-*/
-
-/*
-for (let test in func_tests) {
-	func_tests[test](crud)
-}
-for (let test in expr_tests) {
-	expr_tests[test](crud)
-}
-for (let test in other_tests) {
-	other_tests[test](crud)
-}
-*/
 
 

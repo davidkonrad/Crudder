@@ -1,11 +1,17 @@
 <?php
 /**
  * crudder
- * @copyright Copyright (c) 2019-20 David Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-20  D.Konrad, davidkonrad at gmail com
  * @license Licensed under the MIT License; see LICENSE
  */
 
 header('Access-Control-Allow-Origin: *');
+
+/*
+$id = 'lj45';
+$type = preg_replace('/\d+/', '', $id);
+print_r($type);
+*/
 
 error_reporting(E_ALL);
 
@@ -219,11 +225,10 @@ class Crudder extends DbProvider {
 		return false;
 	}
 
-	private function getLeftJoinParams() {
+	private function getJoinParams() {
 		$joins = false;
 		if ($this->join) {
 			$joins = array();
-			//$pattern = "/(\^lj\d+:=)/";
 			$pattern = "/(\^.*\d+:=)/";
 			$ljs = preg_split($pattern, $this->join, -1, PREG_SPLIT_NO_EMPTY | PREG_SPLIT_DELIM_CAPTURE);
 			$x = '';
@@ -246,11 +251,22 @@ class Crudder extends DbProvider {
 					} else {
 						$class->fields = ', '.$class->id.'.*';
 					}
-					$class->SQL = "\n".'left join '.$class->table.' as '.$class->id.' on '.$class->id.'.'.$class->on[0].'=main.'.$class->on[1].'  ';
+					//$class->SQL = "\n".'left join '.$class->table.' as '.$class->id.' on '.$class->id.'.'.$class->on[0].'=main.'.$class->on[1].'  ';
+					//$type = preg_match('/w+/', $class->id);
+					$type = preg_replace('/\d+/', '', $class->id);
+					switch($type) {
+						case 'lj': $j = 'left join'; break;
+						case 'rj': $j = 'right join'; break;
+						case 'oj': $j = 'outer join'; break;
+						case 'ij': $j = 'inner join'; break;
+						case 'fj': $j = 'full join'; break;
+						default : $j = 'left join'; break;	//error; shuold never happen
+					}
+					$class->SQL = "\n".$j.' '.$class->table.' as '.$class->id.' on main.'.$class->on[1].'='.$class->id.'.'.$class->on[0].'  ';
 					$joins[] = $class;
 				}
 			}
-			Log::debug($joins);
+			//Log::debug($joins);
 		}
 		return $joins;
 	}
@@ -726,7 +742,7 @@ class Crudder extends DbProvider {
 		$offset = '';
 		$orderBy = '';
 		$having = '';
-		$joins = $this->getLeftJoinParams();
+		$joins = $this->getJoinParams();
 
 		if (isset($array['__limit'])) {
 			$limit = ' limit '.$array['__limit'];

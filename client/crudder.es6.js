@@ -309,26 +309,10 @@ let Crudder = function(p) {
 			}
 
 			/*
-			get('table', {}, { leftJoin:  [ table: , field, on 'id' } })
-
- truncate table rel_table;
-
-create table rel_table (
-  id int(11) AUTO_INCREMENT,
-  table_id int(11),
-  text_value varchar(30) NOT NULL,
-	PRIMARY KEY (id)
-)
-
- DEFAULT CHARSET=utf8;
-
-insert into rel_table (table_id, text_value) values(1, 'Related to test_table id #1');
-insert into rel_table (table_id, text_value) values(2, 'Related to test_table id #2');
-insert into rel_table (table_id, text_value) values(2, 'Related to test_table id #2');
-insert into rel_table (table_id, text_value) values(null, '#4, related to nothing');
-
 			*/
 			//if (selectParams.join) {
+			//let joins = selectParams.join || {}
+
 				data.__join = data.__join  || ''
 
 				const joinParam = function(id, table, on, fields) {
@@ -356,52 +340,9 @@ insert into rel_table (table_id, text_value) values(null, '#4, related to nothin
 					} 
 				}
 				if (selectParams.leftJoin) parseJoin(selectParams.leftJoin, 'lj')
-				if (selectParams.rightJoin) parseJoin(selectParams.rightJoin, 'rl')
-/*
-			if (selectParams.leftJoin) {
-				data.__join = data.__join  || ''
-				if (typeof selectParams.leftJoin === 'object') {
-					if (Array.isArray(selectParams.leftJoin)) {
-						let count = 1
-						for (var o in selectParams.leftJoin) {
-							const lj = selectParams.leftJoin[o]
-							data.__join += joinParam( 'lj'+count, lj.table, lj.on.join(','), lj.fields )
-							count++
-						}
-					} else {
-						data.__join = joinParam( 'lj1', selectParams.leftJoin.table, selectParams.leftJoin.on.join(','), selectParams.leftJoin.fields )
-					}
-				} 
-			}
-*/
-
-/*else if (Array.isArray(selectParams.leftJoin)) {
-					data.__join = 'ssssssssssssssssss'
-					let count = 1
-					for (var o in selectParams.leftJoin) {
-						const lj = selectParams.leftJoin[o]
-						data.__join += joinParam( 'lj'+count, lj.table, lj.on.join(',') )						
-						count++
-					}
-				} else {
-					data.__join = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
-				}
-			}
-*/
-
-/*
-	const separator = {
-		field: ':=',
-		param: '=:',
-		paramParam: '±',
-		clause: '@',
-		and: '£',
-		or: '$',
-		where: '!',
-		noob: '/¤/',
-		leftJoin: '^'
-	}
-	*/			
+				if (selectParams.rightJoin) parseJoin(selectParams.rightJoin, 'rj')
+				if (selectParams.innerJoin) parseJoin(selectParams.innerJoin, 'ij')
+				if (selectParams.fullJoin) parseJoin(selectParams.fullJoin, 'fj')
 			//
 
 
