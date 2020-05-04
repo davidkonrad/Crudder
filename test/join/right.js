@@ -34,15 +34,24 @@ module.exports = function(crud) {
 			})
 	  })
 
-// right join with params
-var code = `crud.get('test_table', { last_name: 'Doe' }, { 
+// right join with where clause
+	  describe( f.header('right join with where clause'), function() {
+let code = `crud.get('test_table', { last_name: 'Doe' }, { 
      join: { right: { table: 'rel_table', on: ['table_id', 'id' ] }}
    })`
-	  describe( f.header('right join with where clause'), function() {
-			const sql = 'select main.*, rj1.* from test_table main right join rel_table lj1 on lj1.table_id = main.id where main.last_name = "Doe"'
+
+let sql = `select 
+           main.*, rj1.* 
+         from 
+           test_table main 
+         right join rel_table lj1 on lj1.table_id = main.id 
+         where 
+           main.last_name = "Doe"`
+
+			//const sql = 'select main.*, rj1.* from test_table main right join rel_table lj1 on lj1.table_id = main.id where main.last_name = "Doe"'
 			before(function() {
 				console.log( f.code( code ))
-				console.log( f.sql(sql) )
+				console.log( f.sql( sql ))
 	    })
 	    it( f.text('Should return 2 rows'), function(){
 				const selectParams = {

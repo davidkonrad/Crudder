@@ -36,13 +36,22 @@ module.exports = function(crud) {
 
 // left join with field definitions
 	  describe( f.header('left join with field definitions'), function() {
+
       let code = `crud.get('test_table', {}, { 
      fields: ['first_name', 'last_name'], 
      join: { 
        left: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] }
      }
    })`
-			const sql = 'select main.first_name, main.last_name, lj1.text_value from test_table main left join rel_table lj1 on lj1.table_id = main.id '
+
+      let sql = `select 
+           main.first_name, 
+           main.last_name, 
+           lj1.text_value 
+         from 
+           test_table main 
+         left join rel_table lj1 on lj1.table_id = main.id `
+
 			before(function() {
 				console.log( f.code(code) )
 				console.log( f.sql(sql) )
@@ -62,16 +71,27 @@ module.exports = function(crud) {
 
 // left join with where clause and field definitions
 	  describe( f.header('left join with where clause and field definitions'), function() {
+
       let code = `crud.get('test_table', { last_name: 'Doe' },
      fields: ['first_name', 'last_name'], 
      join: { 
        left: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] }
      }
    })`
-			const sql = 'select main.first_name, main.last_name, lj1.text_value from test_table main left join rel_table lj1 on lj1.table_id = main.id '
+
+      let sql = `select 
+           main.first_name, 
+           main.last_name, 
+           lj1.text_value 
+         from 
+           test_table main 
+         left join rel_table lj1 on lj1.table_id = main.id 
+         where
+           main.last_name = 'Doe'`
+
 			before(function() {
-				console.log( f.code(code) )
-				console.log( f.sql(sql) )
+				console.log( f.code( code ))
+				console.log( f.sql( sql ))
 	    })
 	    it( f.text('Should return 2 rows'), function(){
 				const selectParams = {

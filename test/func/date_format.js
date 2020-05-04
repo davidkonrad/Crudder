@@ -15,6 +15,7 @@ module.exports = function(crud, process) {
 
 	describe( f.section('date_format'), function() {
 
+//date_format string
 	  describe( f.header('date_format() string'), function() {
 			const day_month_year_syntax = {
 				mysql : '%Y/%m/%d',

@@ -134,10 +134,10 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 //if you not want to run all test, comment out test-groups from the array below
 ;[
 	basic_tests,
-	//join_tests,
+	join_tests,
 	//func_tests,
-	expr_tests,
-	other_tests,
+	//expr_tests,
+	//other_tests,
 ].forEach(function(tests) {
 	for (let test in tests) {
 		tests[test](crud, process)

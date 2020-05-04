@@ -27,7 +27,8 @@ module.exports = {
 	},
 	sql: function(s) {
 		return process.show_sql 
-			? chalk.blue.bold( indent + '~~ ') + chalk.magenta.bold(s)
+			//? chalk.blue.bold( indent + '~~ ') + chalk.magenta.bold(s)
+			? chalk.blue.bold( indent + '~~ ') + chalk.magentaBright.bold(s)
 			: ''
 	},
 	section: function(s) {
