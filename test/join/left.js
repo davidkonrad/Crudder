@@ -18,14 +18,14 @@ module.exports = function(crud) {
 	  describe( f.header('Basic left join '), function() {
 
 			const sql = 'select main.*, lj1.* from test_table main left join rel_table lj1 on lj1.table_id = main.id '
-			const code =  "crud.get('test_table', {}, { leftJoin: { table: 'rel_table', on: ['table_id', 'id' ] } }"
+			const code =  "crud.get('test_table', {}, { join: { left: { table: 'rel_table', on: ['table_id', 'id' ] }}}"
 			before(function() {
 				console.log( f.code(code) )
 				console.log( f.sql(sql) )
 	    })
 	    it( f.text('Should return 4 rows'), function(){
 				const selectParams = {
-					leftJoin: { table: 'rel_table', on: ['table_id', 'id' ] }
+					join: { left: { table: 'rel_table', on: ['table_id', 'id' ] }}
 				}
 				return crud.get('test_table', {}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
@@ -38,7 +38,7 @@ module.exports = function(crud) {
 	  describe( f.header('left join with field definitions'), function() {
 
 			const sql = 'select main.first_name, main.last_name, lj1.text_value from test_table main left join rel_table lj1 on lj1.table_id = main.id '
-			const code =  "crud.get('test_table', {}, { fields: ['first_name', 'last_name'], leftJoin: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] } }"
+			const code =  "crud.get('test_table', {}, { fields: ['first_name', 'last_name'], join: { left: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] }}}"
 
 			before(function() {
 				console.log( f.code(code) )
@@ -47,7 +47,7 @@ module.exports = function(crud) {
 	    it( f.text('Should return 4 rows'), function(){
 				const selectParams = {
 					fields: ['first_name', 'last_name'],
-					leftJoin: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['table_id', 'text_value'] }
+					join: { left: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['table_id', 'text_value'] }}
 				}
 				return crud.get('test_table', {}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
@@ -60,7 +60,7 @@ module.exports = function(crud) {
 	  describe( f.header('left join with where clause and field definitions'), function() {
 
 			const sql = 'select main.first_name, main.last_name, lj1.text_value from test_table main left join rel_table lj1 on lj1.table_id = main.id '
-			const code =  "crud.get('test_table', {}, { fields: ['first_name', 'last_name'], leftJoin: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] } }"
+			const code =  "crud.get('test_table', {}, { fields: ['first_name', 'last_name'], join: { left: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] }}}"
 
 			before(function() {
 				console.log( f.code(code) )
@@ -69,7 +69,7 @@ module.exports = function(crud) {
 	    it( f.text('Should return 2 rows'), function(){
 				const selectParams = {
 					fields: ['first_name', 'last_name'],
-					leftJoin: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['table_id', 'text_value'] },
+					join: { left: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['table_id', 'text_value'] } }
 				}
 				return crud.get('test_table', { last_name: 'Doe' }, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )

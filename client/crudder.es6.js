@@ -308,43 +308,36 @@ let Crudder = function(p) {
 				}
 			}
 
-			/*
-			*/
-			//if (selectParams.join) {
-			//let joins = selectParams.join || {}
-
-				data.__join = data.__join  || ''
-
-				const joinParam = function(id, table, on, fields) {
-					const f = fields ? separator.field + 'f' + separator.param + fields.join(',') : ''
-					return separator.join + id
-						+ separator.field + 't'  
-						+ separator.param + table 
-	 					+ separator.field + 'o' 
-						+ separator.param + on
-						+ f			
-				}
-
-				const parseJoin = function(join, prefix) {
-					if (typeof join === 'object') {
-						if (Array.isArray(join)) {
-							let count = 1
-							for (var o in join) {
-								const j = join[o]
-								data.__join += joinParam( prefix+count, j.table, j.on.join(','), j.fields )
-								count++
-							}
-						} else {
-							data.__join = joinParam( prefix+'1', join.table, join.on.join(','), join.fields )
+			//joins
+			const joinParam = function(id, table, on, fields) {
+				const f = fields ? separator.field + 'f' + separator.param + fields.join(',') : ''
+				return separator.join + id
+					+ separator.field + 't'  
+					+ separator.param + table 
+ 					+ separator.field + 'o' 
+					+ separator.param + on
+					+ f			
+			}
+			const parseJoin = function(join, prefix) {
+				if (typeof join === 'object') {
+					if (Array.isArray(join)) {
+						let count = 1
+						for (var o in join) {
+							const j = join[o]
+							data.__join += joinParam( prefix+count, j.table, j.on.join(','), j.fields )
+							count++
 						}
-					} 
-				}
-				if (selectParams.leftJoin) parseJoin(selectParams.leftJoin, 'lj')
-				if (selectParams.rightJoin) parseJoin(selectParams.rightJoin, 'rj')
-				if (selectParams.innerJoin) parseJoin(selectParams.innerJoin, 'ij')
-				if (selectParams.fullJoin) parseJoin(selectParams.fullJoin, 'fj')
-			//
+					} else {
+						data.__join = joinParam( prefix+'1', join.table, join.on.join(','), join.fields )
+					}
+				} 
+			}
 
+			if (selectParams.join) {
+				data.__join = data.__join  || ''
+				if (selectParams.join.left) parseJoin(selectParams.join.left, 'lj')
+				if (selectParams.join.right) parseJoin(selectParams.join.right, 'rj')
+			}				
 
 			if (selectParams.having) data.__having = parseParams( selectParams.having )
 			if (selectParams.primaryKey) data.__primary = selectParams.primaryKey
