@@ -12,7 +12,7 @@ const Promise = require('es6-promise').Promise
 const moment = require('moment')
 const f = require('../lib/formatter')
 
-module.exports = function(crud) {
+module.exports = function(crud, process) {
 
 	describe( f.section('week'), function() {
 
@@ -30,9 +30,9 @@ module.exports = function(crud) {
 					]
 				}
 				return crud.getOne('test_table', {}, param).then(function(res) {
-					console.log(res)
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( parseInt(res.test) ).to.equal(week)
+					//take care of sqlite return 1 based weeks, week+1
+					expect( parseInt(res.test) ).to.equal( process.db_provider == 'sqlite' ? week+1 : week )
 				})
 			})
 	  })
