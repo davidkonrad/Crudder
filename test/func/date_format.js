@@ -1,7 +1,7 @@
 /**
  * crudder test
  *
- * @copyright Copyright (c) 2019-20  D.Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-  D.Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -22,8 +22,14 @@ module.exports = function(crud, process) {
 				sqlite: '%Y/%m/%d'
 			}
 			const day_month_year = day_month_year_syntax[process.db_provider] || day_month_year_syntax.sqlite
+      let code = `crud.getOne('test_table', {},
+     fields: [
+       'last_name', 
+       { test: { date_format: ['2019-10-04 22:23:00', '${day_month_year}'] } }
+     ]
+   })`
 			before(function() {
-				console.log( f.code("crud.getOne('test_table', { fields: ['last_name', { test: { date_format: ['2019-10-04 22:23:00', '"+day_month_year+"'] } }} )") )
+				console.log( f.code( code ))
 				console.log( f.sql('select last_name, date_format("2019-10-04 22:23:00", "'+day_month_year+'") as test from test_table limit 1' ) )
 	    })
 	    it( f.text('Should return 1 object with test == 2019/10/04'), function() {
@@ -47,8 +53,15 @@ module.exports = function(crud, process) {
 				sqlite: '%m %d %Y'
 			}
 			const month_day_year = month_day_year_syntax[process.db_provider] || month_day_year_syntax.sqlite
+			//code
+      let code = `crud.getOne('test_table', { id: 1 }, { 
+     fields: [
+       'last_name', 
+       { test: { date_format: [':date_value', '${month_day_year}'] } }
+     ]
+   })`
 			before(function() {
-				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: ['last_name', { test: { date_format: [':date_value', '"+month_day_year+"'] } ]} )") )
+				console.log( f.code( code ))
 				console.log( f.sql("select last_name, date_format(date_value, '"+month_day_year+"') as test from test_table where id = 1" ) )
 	    })
 	    it( f.text('Should return 1 object with test == 12 12 1942'), function() {

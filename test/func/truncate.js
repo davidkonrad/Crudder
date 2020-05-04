@@ -1,7 +1,7 @@
 /**
  * crudder test
  *
- * @copyright Copyright (c) 2019 David Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-  D.Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -17,8 +17,15 @@ module.exports = function(crud) {
 
 		// truncate() value, dec
 	  describe( f.header('truncate() value, decimal'), function() {
+			//code
+      let code = `crud.getOne('test_table', {}, { 
+     fields: [
+       { test: { truncate: [3.141592653589793238413, 3] } }
+     ]
+   })`
 			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [ last_name, { test: { truncate: [3.141592653589793238413, 3] }} ]} )") )
+				//console.log( f.code("crud.getOne('test_table', {}, { fields: [ last_name, { test: { truncate: [3.141592653589793238413, 3] }} ]} )") )
+				console.log( f.code( code ))
 				console.log( f.sql('select last_name, truncate(3.141592653589793238413, 3) as test from test_table limit 1' ) )
 	    })
 	    it( f.text('Should return 1 object with test == 3.141'), function() {

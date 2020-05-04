@@ -14,10 +14,15 @@ module.exports = function(crud) {
 
 	describe( f.sectionBasic('populate test data'), function() {
 
-		// create() #1
+//insert #1
 	  describe( f.header('create() #1'), function() {
+			let code = `crud.insert('test_table', { 
+     first_name: 'Arthur', 
+     last_name: 'Dent', 
+     date_value: '1942-12-12' 
+   })`
 			before(function() {
-				console.log( f.code("crud.create('test_table', { first_name: 'Arthur', last_name: 'Dent', date_value: '1942-12-12' }  )" ) )
+				console.log( f.code( code ))
 				console.log( f.sql('insert into test_table (first_name, last_name, date_value) values("Arthur", "Dent", "1942-12-12")' ) )
 	    })
 	    it( f.text('Should return 1 object with insertRecord == 1'), function(){
@@ -28,10 +33,16 @@ module.exports = function(crud) {
 			})
 	  })
 
-		// create() #2
+//insert #2
 	  describe( f.header('create() #2'), function() {
+      let code = `crud.insert('test_table', { 
+     first_name: 'John', 
+     last_name: 'Doe', 
+     int_value: 13, 
+     float_value: 3.14 
+   })`
 			before(function() {
-				console.log( f.code("crud.insert('test_table', { first_name: 'John', last_name: 'Doe', int_value: 13, float_value: 3.14 }  )" ) )
+				console.log( f.code( code ))
 				console.log( f.sql('insert into test_table (first_name,last_name,int_value,float_value) values("John", "Doe", 13, 3.14)' ) )
 	    })
 	    it( f.text('Should return 1 object with insertRecord == 2'), function(){
@@ -42,10 +53,16 @@ module.exports = function(crud) {
 			})
 	  })
 
-		// create() #3
+//insert #3
 	  describe( f.header('create() #3'), function() {
+      let code = `crud.insert('test_table', { 
+     first_name: 'Arthur   ', 
+     last_name: '    Dent', 
+     int_value: 105, 
+     float_value: null 
+   })`
 			before(function() {
-				console.log( f.code("crud.insert('test_table', { first_name: 'Arthur   ', last_name: '    Dent', int_value: 105, float_value: null })" ) )
+				console.log( f.code( code ))
 				console.log( f.sql('insert into test_table (first_name,last_name,int_value) values("Arthur   ", "     Dent", 105, null)' ) )
 	    })
 	    it( f.text('Should return 1 object with insertRecord == 3'), function(){

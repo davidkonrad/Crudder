@@ -1,7 +1,7 @@
 /**
  * crudder test
  *
- * @copyright Copyright (c) 2019 David Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019- D.Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -37,8 +37,13 @@ module.exports = function(crud) {
 
 		// substr() field
 	  describe( f.header('substr() field'), function() {
+      let code = `crud.getOne('test_table', { id: 1 }, { 
+     fields: ['last_name', { test: { substr: [':first_name', 2, 4] }}
+   })`
+
 			before(function() {
-				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: ['last_name', { test: { substr: [':first_name', 2, 4] }})") )
+				//console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: ['last_name', { test: { substr: [':first_name', 2, 4] }})") )
+				console.log( f.code( code ))
 				console.log( f.sql('select last_name, substr(first_name, 2, 4) as test from test_table where id = 1 limit 1' ) )
 	    })
 	    it( f.text('Should return 1 object with test == Art'), function() {
@@ -96,8 +101,14 @@ module.exports = function(crud) {
 
 		// substr() in where clause
 	  describe( f.header('substr() in where clause'), function() {
+			//code
+      let code = `crud.getOne('test_table', 
+     { where: [{ substr: [':first_name', 1, 2], not: 'Jo' }] },
+     { fields: 'first_name, last_name' }
+   })`
+
 			before(function() {
-				console.log( f.code("crud.getOne('test_table', { where: [{ substr: [':first_name', 1, 2], not: 'Jo' }] }, fields: 'first_name, last_name' })") )
+				console.log( f.code( code ))
 				console.log( f.sql('select first_name, last_name from test_table where substr(first_name) <> "Jo"' ) )
 	    })
 	    it( f.text('Should return 2 rows'), function() {

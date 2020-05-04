@@ -1,7 +1,7 @@
 /**
  * crudder test
  *
- * @copyright Copyright (c) 2019 David Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019- D.Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -37,8 +37,16 @@ module.exports = function(crud) {
 
 		// replace() on field
 	  describe( f.header('replace() on field'), function() {
+			//code
+      let code = `crud.getOne('test_table', { id: 1 }, {
+     fields: [
+       'last_name', 
+       { test: { replace: [':first_name', 'Arthur', '𝐀𝐫𝐭𝐡𝐮𝐫'] }} 
+     ]
+   })`
 			before(function() {
-				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { replace: [':first_name', 'Arthur', '𝐀𝐫𝐭𝐡𝐮𝐫'}] } ]} )") )
+				//console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { replace: [':first_name', 'Arthur', '𝐀𝐫𝐭𝐡𝐮𝐫'}] } ]} )") )
+				console.log( f.code( code ))
 				console.log( f.sql('select last_name, replace(last_name, "Arthur", "𝐀𝐫𝐭𝐡𝐮𝐫") as test from test_table limit 1' ) )
 	    })
 	    it( f.text('Should return 1 object with test == 𝐀𝐫𝐭𝐡𝐮𝐫'), function() {

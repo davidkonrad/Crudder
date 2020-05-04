@@ -1,7 +1,7 @@
 /**
  * crudder test
  *
- * @copyright Copyright (c) 2019 David Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-  D.Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -15,16 +15,17 @@ module.exports = function(crud) {
 
 	describe( f.section('Structured meaninglessness'), function() {
 
-		const code = `crud.readOne('test_table', { id: 1 }, 
-           { fields: [
-             { a: { ceiling: 42.42 }}, 
-             { b: { floor: 42.42 }},
-             { c: { abs: -99.99 }},
-             { d: { substr: ['abcdefghij', 1, 3] }}, 
-             'first_name',
-             { e: { reverse: ':last_name' }}
-           ]}
-         })`
+			//code
+		let code = `crud.readOne('test_table', { id: 1 }, {
+     fields: [
+       { a: { ceiling: 42.42 }}, 
+       { b: { floor: 42.42 }},
+       { c: { abs: -99.99 }},
+       { d: { substr: ['abcdefghij', 1, 3] }}, 
+       'first_name',
+       { e: { reverse: ':last_name' }}
+     ]
+   })`
 
 		const sql = `select  
            ceiling(42.42) as a,

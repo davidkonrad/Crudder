@@ -1,7 +1,7 @@
 /**
  * crudder test
  *
- * @copyright Copyright (c) 2020 David Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2020-  D.Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -16,7 +16,6 @@ module.exports = function(crud) {
 
 		// basic 
 	  describe( f.header('Basic left join '), function() {
-
 			const sql = 'select main.*, lj1.* from test_table main left join rel_table lj1 on lj1.table_id = main.id '
 			const code =  "crud.get('test_table', {}, { join: { left: { table: 'rel_table', on: ['table_id', 'id' ] }}}"
 			before(function() {
@@ -34,12 +33,16 @@ module.exports = function(crud) {
 			})
 	  })
 
-		// left join with field definitions
+
+// left join with field definitions
 	  describe( f.header('left join with field definitions'), function() {
-
+      let code = `crud.get('test_table', {}, { 
+     fields: ['first_name', 'last_name'], 
+     join: { 
+       left: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] }
+     }
+   })`
 			const sql = 'select main.first_name, main.last_name, lj1.text_value from test_table main left join rel_table lj1 on lj1.table_id = main.id '
-			const code =  "crud.get('test_table', {}, { fields: ['first_name', 'last_name'], join: { left: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] }}}"
-
 			before(function() {
 				console.log( f.code(code) )
 				console.log( f.sql(sql) )
@@ -56,12 +59,16 @@ module.exports = function(crud) {
 			})
 	  })
 
-		// left join with where clause and field definitions
+
+// left join with where clause and field definitions
 	  describe( f.header('left join with where clause and field definitions'), function() {
-
+      let code = `crud.get('test_table', { last_name: 'Doe' },
+     fields: ['first_name', 'last_name'], 
+     join: { 
+       left: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] }
+     }
+   })`
 			const sql = 'select main.first_name, main.last_name, lj1.text_value from test_table main left join rel_table lj1 on lj1.table_id = main.id '
-			const code =  "crud.get('test_table', {}, { fields: ['first_name', 'last_name'], join: { left: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] }}}"
-
 			before(function() {
 				console.log( f.code(code) )
 				console.log( f.sql(sql) )

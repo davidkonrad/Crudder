@@ -19,6 +19,8 @@ console['log'] = function() {
 module.exports = {
 	indent: indent,
 	code: function(s) {
+		s = s.split(/\n/)
+		s = s.join("\r\n"+indent)
 		return process.show_code
 			? chalk.blue.bold( indent + '{} ') + chalk.yellow.bold(s)
 			: ''

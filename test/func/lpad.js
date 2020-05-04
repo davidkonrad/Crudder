@@ -1,7 +1,7 @@
 /**
  * crudder test
  *
- * @copyright Copyright (c) 2019 David Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-  D.Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -36,8 +36,17 @@ module.exports = function(crud) {
 
 		// lpad() field
 	  describe( f.header('lpad() field'), function() {
+			//code
+      let code = `crud.getOne('test_table', { id: 1 }, 
+     fields: [
+       'first_name', 
+       { test: { lpad: [':last_name', 10, '.'] } }
+     ]
+   })`
+
 			before(function() {
-				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: ['first_name', { test: { lpad: [':last_name', 10, '.'] }}] })") )
+				//console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: ['first_name', { test: { lpad: [':last_name', 10, '.'] }}] })") )
+				console.log( f.code( code ))
 				console.log( f.sql('select first_name, lpad(last_name, 10, ".") as test from test_table where id = 1' ) )
 	    })
 	    it( f.text('Should return 1 object with test == ......Dent'), function() {
