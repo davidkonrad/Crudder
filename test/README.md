@@ -27,7 +27,7 @@ A SQLite test database is located in `/test/db/`. Ensure there is read/write pri
 By default `server/settings.php` has `useSetting('sqlite_test');` so run by
 ```
 $  reset
-$  npm test
+$  npm test -sqlite
 ```
 Hopefully you see something like this if you scroll to top of the terminals output
 <img align="left" src="media/first-time.png" style="width:100%;">
