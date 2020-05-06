@@ -1,7 +1,7 @@
 /**
  * crudder test
  *
- * @copyright Copyright (c) 2020 David Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2020-  D.Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/

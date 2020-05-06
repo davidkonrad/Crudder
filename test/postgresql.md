@@ -28,7 +28,7 @@ create table test_table (
 create table rel_table (
   id serial primary key,
   table_id integer,
-  text_value varchar(30)
+  text_value varchar(40)
 );
 ```
 The tables can be resetted by hand this way

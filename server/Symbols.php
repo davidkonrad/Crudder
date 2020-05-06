@@ -2,7 +2,7 @@
 
 /**
  * Crudder
- * @copyright Copyright (c) 2019-20 David Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-  D.Konrad, davidkonrad at gmail com
  * @license Licensed under the MIT License; see LICENSE.md
  */
 
@@ -135,6 +135,20 @@ class Symbols {
 	public static $fieldIndicator = ':';
 	public static $clauseSep = '@';
 	public static $leftjoinSep = '^';
+
+	public static function joinType($type) {
+		$joinTypes = array(
+			'j' => 'join',
+			'lj' => 'left join',
+			'loj' => 'left outer join',
+			'rj' => 'right join',
+			'roj' => 'right outer join',
+			'ij' => 'inner join',
+			'fj' => 'full join',
+			'foj' => 'full outer join'
+		);
+		return isset($joinTypes[$type]) ? $joinTypes[$type] : false;
+	}
 
 	public static function date_func() {
 		return array(

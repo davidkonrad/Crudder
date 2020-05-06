@@ -9,7 +9,7 @@
 (function(window) {
 'use strict';
 
-let Crudder = function(p) {
+const Crudder = function(p) {
 	p = p || {}
 	const _host = p.host || ''
 	const _api_path = p.api_path || 'server/'
@@ -28,6 +28,7 @@ let Crudder = function(p) {
   const Err = {
 		ALREADY_INSTANTIATED: 'Crudder can only be instantiated once!',
     BAD_FIELD_DEF: (e) => Err.lit('Bad field definition: {${s}} '+Err.SKIP, e),
+		BAD_JOIN_DEF: (e) => Err.lit('Bad join definition: {${s}} '+Err.SKIP, e),
     BAD_PARAM_EXPR: (e) => Err.lit('Unknown expression or operator: {${s}} '+Err.SKIP, e),
 		SKIP: ' [..skip]',
 		arr: (a, b) => a + ' ► '+ b,
@@ -163,6 +164,17 @@ let Crudder = function(p) {
 		is: ['*', '}'],
 		isNot: ['*', '{'],
 	}
+
+	const joinTypes = [ 
+		{ join: 'j' }, 
+		{ leftJoin: 'lj' },
+		{ leftOuterJoin: 'loj' },
+		{ rightJoin: 'rj' },
+		{ rightOuterJoin: 'roj' },
+		{ innerJoin: 'ij' },
+		{ fullJoin: 'fj' },
+		{ fullOuterJoin: 'foj' }
+	]
 
 	const funcMatcherA = Object.keys(funcMatcher)
 	const exprMatcherA = Object.keys(exprMatcher)
@@ -319,25 +331,38 @@ let Crudder = function(p) {
 					+ f			
 			}
 			const parseJoin = function(join, prefix) {
+				const check = function(j) {
+					if (!j.table) {
+						Err.warn( Err.BAD_JOIN_DEF('Missing table definition') )
+						return false
+					}
+					if (!j.on || !Array.isArray(j.on)) {
+						Err.warn( Err.BAD_JOIN_DEF('Missing or bad "on" definition') )
+						return false
+					}
+					return true
+				}
 				if (typeof join === 'object') {
 					if (Array.isArray(join)) {
 						let count = 1
 						for (var o in join) {
 							const j = join[o]
-							data.__join += joinParam( prefix+count, j.table, j.on.join(','), j.fields )
+							if (check(j)) data.__join += joinParam( prefix+count, j.table, j.on.join(','), j.fields )
 							count++
 						}
 					} else {
-						data.__join = joinParam( prefix+'1', join.table, join.on.join(','), join.fields )
+						if (check(join)) data.__join = joinParam( prefix+'1', join.table, join.on.join(','), join.fields )
 					}
 				} 
 			}
 
-			if (selectParams.join) {
-				data.__join = data.__join  || ''
-				if (selectParams.join.left) parseJoin(selectParams.join.left, 'lj')
-				if (selectParams.join.right) parseJoin(selectParams.join.right, 'rj')
-			}				
+			joinTypes.forEach(function(j) {
+				const key = getKey(j)
+				if (selectParams[key]) {
+					data.__join = data.__join  || ''
+					parseJoin(selectParams[key], getValue(j))
+				}
+			})
 
 			if (selectParams.having) data.__having = parseParams( selectParams.having )
 			if (selectParams.primaryKey) data.__primary = selectParams.primaryKey
@@ -465,7 +490,7 @@ let Crudder = function(p) {
 	}
 
 	//redeclare self into below exception
-	Crudder = function() {
+	window.Crudder = function() {
 		throw new Error(Err.ALREADY_INSTANTIATED)
 		return false
 	} 

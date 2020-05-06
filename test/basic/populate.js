@@ -27,6 +27,7 @@ module.exports = function(crud) {
 	    })
 	    it( f.text('Should return 1 object with insertRecord == 1'), function(){
 				return crud.create('test_table', { first_name: 'Arthur', last_name: 'Dent', date_value: '1942-12-12' } ).then(function(res) {
+					console.log(res)
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.insertRecord ).to.equal('1')
 				})

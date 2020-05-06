@@ -1,7 +1,7 @@
 <?php
 /**
  * crudder database abstraction
- * @copyright Copyright (c) 2019 david konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-  D.Konrad davidkonrad at gmail com
  * @license Licensed under the MIT License; see LICENSE.md
  */
 
@@ -16,6 +16,7 @@ abstract class DbAbstract {
 	protected $charset = 'utf8';
 	protected $quote_char = '`';
 	protected $db_quote_char = '';
+	protected $insert_return_records = false;
 	protected $LOG_QUERY = false;
 	protected $LOG_ERR = false;
 	abstract protected function desc($table);									//describe a table
@@ -30,7 +31,7 @@ abstract class DbAbstract {
 	abstract protected function exprAlias($expr, $field, $value); //return expr alias
 
 	public function __construct() {
-		global $local, $server, $collate, $charset, $token, $LOG_QUERY, $LOG_ERR, $useUnicode;
+		global $local, $server, $collate, $charset, $token, $LOG_QUERY, $LOG_ERR, $useUnicode, $insert_return_records;
 
 		$target = $this->isLocalhost() ? $local : $server;
 		if (isset($target['port'])) $this->port = $target['port'];
@@ -44,7 +45,8 @@ abstract class DbAbstract {
 		$this->collate = isset($collate) ? ' COLLATE '.$collate : '';
 		$this->LOG_QUERY = $LOG_QUERY;
 		$this->LOG_ERR = $LOG_ERR;
-		$this->useUnicode = $useUnicode ? $useUnicode : null;
+		$this->insert_return_records = isset($insert_return_records) ? $insert_return_records : false;
+		$this->useUnicode = isset($useUnicode) ? $useUnicode : null;
 	}
 
 	protected function isLocalhost() {

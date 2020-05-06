@@ -14,17 +14,17 @@ module.exports = function(crud) {
 
 	describe( f.sectionJoin('left join'), function() {
 
-		// basic 
+// basic 
 	  describe( f.header('Basic left join '), function() {
 			const sql = 'select main.*, lj1.* from test_table main left join rel_table lj1 on lj1.table_id = main.id '
-			const code =  "crud.get('test_table', {}, { join: { left: { table: 'rel_table', on: ['table_id', 'id' ] }}}"
+			const code =  "crud.get('test_table', {}, { leftJoin: { table: 'rel_table', on: ['table_id', 'id' ] }}"
 			before(function() {
 				console.log( f.code(code) )
 				console.log( f.sql(sql) )
 	    })
 	    it( f.text('Should return 4 rows'), function(){
 				const selectParams = {
-					join: { left: { table: 'rel_table', on: ['table_id', 'id' ] }}
+					leftJoin: { table: 'rel_table', on: ['table_id', 'id' ] }
 				}
 				return crud.get('test_table', {}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
@@ -39,9 +39,7 @@ module.exports = function(crud) {
 
       let code = `crud.get('test_table', {}, { 
      fields: ['first_name', 'last_name'], 
-     join: { 
-       left: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] }
-     }
+     leftJoin: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] }
    })`
 
       let sql = `select 
@@ -59,7 +57,7 @@ module.exports = function(crud) {
 	    it( f.text('Should return 4 rows'), function(){
 				const selectParams = {
 					fields: ['first_name', 'last_name'],
-					join: { left: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['table_id', 'text_value'] }}
+					leftJoin: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['table_id', 'text_value'] }
 				}
 				return crud.get('test_table', {}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
@@ -74,9 +72,7 @@ module.exports = function(crud) {
 
       let code = `crud.get('test_table', { last_name: 'Doe' },
      fields: ['first_name', 'last_name'], 
-     join: { 
-       left: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] }
-     }
+     leftJoin: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] }
    })`
 
       let sql = `select 
@@ -96,7 +92,9 @@ module.exports = function(crud) {
 	    it( f.text('Should return 2 rows'), function(){
 				const selectParams = {
 					fields: ['first_name', 'last_name'],
-					join: { left: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['table_id', 'text_value'] } }
+					leftJoin: { 
+						table: 'rel_table', on: ['table_id', 'id' ], fields: ['table_id', 'text_value'] 
+					} 
 				}
 				return crud.get('test_table', { last_name: 'Doe' }, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
@@ -105,6 +103,41 @@ module.exports = function(crud) {
 			})
 	  })
 
+// left outer join with where clause
+	  describe( f.header('left outer join with where clause'), function() {
+
+      let code = `crud.get('test_table', { last_name: { like: 'D%' } },
+     fields: ['first_name', 'last_name'], 
+     leftOuterJoin: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] }
+   })`
+
+      let sql = `select 
+           main.first_name, 
+           main.last_name, 
+           lj1.text_value 
+         from 
+           test_table main 
+         left outer join rel_table lj1 on lj1.table_id = main.id 
+         where
+           main.last_name like 'D%'`
+
+			before(function() {
+				console.log( f.code( code ))
+				console.log( f.sql( sql ))
+	    })
+	    it( f.text('Should return 3 rows'), function(){
+				const selectParams = {
+					fields: ['first_name', 'last_name'],
+					leftOuterJoin: { 
+						table: 'rel_table', on: ['table_id', 'id' ], fields: ['table_id', 'text_value'] 
+					} 
+				}
+				return crud.get('test_table', { last_name: { like: 'D%' }}, selectParams).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( res.length ).to.equal(3)
+				})
+			})
+	  })
 
 	})
 

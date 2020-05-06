@@ -35,11 +35,12 @@ const basic_tests = {
 }
 
 const join_tests = {
+	join: require('./join/join'),
 	left: require('./join/left'),
 	right: require('./join/right'),    
 }
 
-const func_tests = {
+const string_tests = {
 	substr: require('./func/substr'),
 	instr: require('./func/instr'),
 	ascii: require('./func/ascii'),
@@ -58,7 +59,9 @@ const func_tests = {
 	reverse: require('./func/reverse'),
 	left: require('./func/left'),
 	right: require('./func/right'),
-	
+}	
+
+const datetime_tests = {
 	curdate: require('./func/curdate'),
 	curtime: require('./func/curtime'),
 	now: require('./func/now'),
@@ -75,7 +78,9 @@ const func_tests = {
 	monthname: require('./func/monthname'),
 	week: require('./func/week'),
 	weekday: require('./func/weekday'),
+}
 
+const math_tests = {
 	abs: require('./func/abs'),
 	avg: require('./func/avg'),
 	sum: require('./func/sum'),
@@ -90,6 +95,9 @@ const func_tests = {
 	count: require('./func/count'),
 	power: require('./func/power'),
 	sqrt: require('./func/sqrt'),
+}
+
+const func_tests = {
 	truncate: require('./func/truncate'),
 	md5: require('./func/md5'),
 	$func: require('./func/$func.js'),
@@ -131,11 +139,14 @@ const crud = new crudder({
 //console.log(process)
 console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_version))
 
-//if you not want to run all test, comment out test-groups from the array below
+//if you not want to run all test, comment out test groups from the array below
 ;[
 	basic_tests,
-	//join_tests,
-	func_tests,
+	join_tests,
+	//string_tests,
+	//datetime_tests,
+	//math_tests,
+	//func_tests,
 	//expr_tests,
 	//other_tests,
 ].forEach(function(tests) {

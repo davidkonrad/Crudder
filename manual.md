@@ -145,7 +145,57 @@ An alternative way to specify the field list can be done in the function header.
 ```javascript
 crud.get({ user:['first_name', 'last_name'] }, { first_name: { like: 'a%' } }).then(function(res) { ... })
 ```
-## update()
+
+## Joins
+Join clauses is defined in selectParams.  Unlike SQL functions crudder does not try to simulate joins when they are not supported. PostgreSQL have more complex join capabilities than MySQL, and SQLite does not support right joins at all. 
+
+#### Join two tables 
+Imagine you have a user table and an address table with a user_id relation to user:
+
+```javascript
+crud.get('user', {}, {
+  join: { 
+     left: { table: 'address', on: ['user_id', 'id'] }
+  }      
+}).then(function(res) {
+  console.log(res)
+})   
+```
+This will select all users and their address combined (if a address exists).  Use ```fields``` to specify field selection on both sides 
+
+```javascript
+crud.get('user', {}, {
+  fields: ['first_name', 'last_name'],
+  join: { 
+    left: { 
+      table: 'address', 
+        on: ['user_id', 'id'],
+        fields: [ 'street_name', 'zip_code']
+      }
+   } 
+})
+```
+You can have multiple joins of the same type if you pass them as array
+```javascript
+crud.get('user', {}, {
+  fields: ['first_name', 'last_name'],
+  join: { 
+     left: [
+       { table: 'address',  on: ['user_id', 'id'],  fields: [ 'street_name', 'zip_code'] },
+       { table: 'images',  on: ['id', 'image_id'],  fields: [ 'image_path'] },     
+     ] 
+  } 
+})
+```
+
+
+
+All fields from both tables will be included. 
+
+
+
+
+if they exists their adresses. ## update()
 
 If a table have an id field, updates are very simple 
 

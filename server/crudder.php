@@ -1,17 +1,11 @@
 <?php
 /**
  * crudder
- * @copyright Copyright (c) 2019-20  D.Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-  D.Konrad, davidkonrad at gmail com
  * @license Licensed under the MIT License; see LICENSE
  */
 
 header('Access-Control-Allow-Origin: *');
-
-/*
-$id = 'lj45';
-$type = preg_replace('/\d+/', '', $id);
-print_r($type);
-*/
 
 error_reporting(E_ALL);
 
@@ -253,7 +247,9 @@ class Crudder extends DbProvider {
 					}
 					//$class->SQL = "\n".'left join '.$class->table.' as '.$class->id.' on '.$class->id.'.'.$class->on[0].'=main.'.$class->on[1].'  ';
 					//$type = preg_match('/w+/', $class->id);
+
 					$type = preg_replace('/\d+/', '', $class->id);
+						/*
 					switch($type) {
 						case 'lj': $j = 'left join'; break;
 						case 'rj': $j = 'right join'; break;
@@ -262,6 +258,8 @@ class Crudder extends DbProvider {
 						case 'fj': $j = 'full join'; break;
 						default : $j = 'left join'; break;	//error; shuold never happen
 					}
+					*/
+					$j = Symbols::joinType($type);
 					$class->SQL = "\n".$j.' '.$class->table.' as '.$class->id.' on main.'.$class->on[1].'='.$class->id.'.'.$class->on[0].'  ';
 					$joins[] = $class;
 				}
@@ -684,7 +682,9 @@ class Crudder extends DbProvider {
 		} elseif (!$id) {
 			$this->err('insertError', $this->error() );
 		} else {
-			echo json_encode( array( 'insertRecord' => $id ));
+			echo !$this->insert_return_records
+				? json_encode( array( 'insertRecord' => $id ))
+				: $this->queryJSON('select * from '.$this->table.' where '.$this->primary.' = '.$id );
 		}
 	}
 

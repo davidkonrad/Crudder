@@ -18,14 +18,14 @@ module.exports = function(crud) {
 	  describe( f.header('generic right join '), function() {
 
 			const sql = 'select main.*, lj1.* from test_table main right join rel_table lj1 on lj1.table_id = main.id '
-			const code =  "crud.get('test_table', {}, { join: { right: { table: 'rel_table', on: ['table_id', 'id' ] }}}"
+			const code =  "crud.get('test_table', {}, { rightJoin:: { table: 'rel_table', on: ['table_id', 'id' ] }} )"
 			before(function() {
 				console.log( f.code(code) )
 				console.log( f.sql(sql) )
 	    })
 	    it( f.text('Should return 4 rows'), function(){
 				const selectParams = {
-					join: { right: { table: 'rel_table', on: ['table_id', 'id' ] }}
+					rightJoin: { table: 'rel_table', on: ['table_id', 'id' ] }
 				}
 				return crud.get('test_table', {}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
@@ -37,7 +37,7 @@ module.exports = function(crud) {
 // right join with where clause
 	  describe( f.header('right join with where clause'), function() {
 let code = `crud.get('test_table', { last_name: 'Doe' }, { 
-     join: { right: { table: 'rel_table', on: ['table_id', 'id' ] }}
+     rightJoin: { table: 'rel_table', on: ['table_id', 'id' ] }
    })`
 
 let sql = `select 
@@ -48,14 +48,13 @@ let sql = `select
          where 
            main.last_name = "Doe"`
 
-			//const sql = 'select main.*, rj1.* from test_table main right join rel_table lj1 on lj1.table_id = main.id where main.last_name = "Doe"'
 			before(function() {
 				console.log( f.code( code ))
 				console.log( f.sql( sql ))
 	    })
 	    it( f.text('Should return 2 rows'), function(){
 				const selectParams = {
-					join: { right: { table: 'rel_table', on: ['table_id', 'id' ] }}
+					rightJoin: { table: 'rel_table', on: ['table_id', 'id' ] }
 				}
 				return crud.get('test_table', { last_name: 'Doe' }, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
