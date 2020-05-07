@@ -13,7 +13,7 @@ const f = require('../lib/formatter')
 
 module.exports = function(crud, process) {
 
-	describe( f.sectionBasic('bad or odd field definitions'), function() {
+	describe( f.sectionBasic('good, bad and ugly field definitions'), function() {
 
 	  describe( f.header('use imaginary "echo()" func in field def'), function() {
 			const code = "crud.readOne('test_table', {}, { fields: [ first_name, { test: { echo: null }} ]} })"
@@ -77,6 +77,7 @@ module.exports = function(crud, process) {
 				return crud.readOne('test_table', {}, param).then(function(res) {
 					if (res && res.failed) console.log( f.error( JSON.stringify(res) ) )
 					switch (process.db_provider) {
+						case 'mysql':
 						case 'sqlite':
 							expect( res['42'] ).to.be.exist
 							break
@@ -103,6 +104,7 @@ module.exports = function(crud, process) {
 				return crud.readOne('test_table', {}, param).then(function(res) {
 					if (res && res.failed) console.log( f.error( JSON.stringify(res) ) )
 					switch (process.db_provider) {
+						case 'mysql':
 						case 'sqlite':
 							expect( res.SELECT ).to.be.exist
 							break
@@ -118,9 +120,11 @@ module.exports = function(crud, process) {
 	  })
 
 //unicode test
-	  describe( f.header('field alias in unicode, i.e table.字段名称'), function() {
-			const code = "crud.readOne('test_table', {}, { fields: [ first_name, { '字段名称': { sqrt: 4 }} ]} })"
-			const sql = 'select first_name, sqrt(4) as "字段名称" from test_table limit 1'
+//アーサー
+//字段名称
+	  describe( f.header('field alias in unicode, i.e table.アーサー'), function() {
+			const code = "crud.readOne('test_table', {}, { fields: [ first_name, { 'アーサー': { sqrt: 4 }} ]} })"
+			const sql = 'select first_name, sqrt(4) as "アーサー" from test_table limit 1'
 			before(function() {
 				console.log( f.code( code ))
 				console.log( f.sql( sql ))
@@ -128,11 +132,30 @@ module.exports = function(crud, process) {
 	    it( f.text('Should return object { error: message } '), function(){
 				const param = { fields: [
 					'first_name', 
-					{ '字段名称': { sqrt: 4 }}
+					{ 'アーサー': { sqrt: 4 }}
 				]} 
 				return crud.readOne('test_table', {}, param).then(function(res) {
 					if (res && res.failed) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.字段名称 ).to.be.exist
+					expect( res.アーサー ).to.be.exist
+				})
+			})
+	  })
+
+//basic field alias
+	  describe( f.header('basic field alias, a as b'), function() {
+			const code = "crud.readOne('test_table', {}, { fields: [ { test: ':first_name' }, last_name ]} )"
+			const sql = 'select first_name as test, last_name from test_table limit 1'
+			before(function() {
+				console.log( f.code( code ))
+				console.log( f.sql( sql ))
+	    })
+	    it( f.text('Should return object with property test'), function(){
+				const selectParams = { fields: [ 
+					'last_name', { test: ':first_name' } ] 
+				}
+				return crud.readOne('test_table', {}, selectParams).then(function(res) {
+					if (res && res.failed) console.log( f.error( JSON.stringify(res) ) )
+					expect( res.test ).to.be.exist
 				})
 			})
 	  })

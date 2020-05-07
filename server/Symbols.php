@@ -30,18 +30,14 @@ define('Operators', serialize(array(
 )));
 
 define('Func', serialize(array(
-	'distinct' => array('$', '#'),
-	'having' => array('$', '&'),
-	'md5' => array('$', '='),
-	'count' => array('$', '*'),
-
-	'substr' => array('|', '*'),
-	'char' => array('|', '>'),
 	'ascii' => array('|', '%'),
-	'length' => array('|', '£'),
+	'char' => array('|', '>'),
 	'char_length' => array('|', ')'),
-	'strcmp' => array('|', '('),
 	'concat' => array('|', '!'),
+	'instr' => array('|', '<'),
+	'substr' => array('|', '*'),
+	'length' => array('|', '£'),
+	'strcmp' => array('|', '('),
 	'rpad' => array('|', '-'),
 	'lpad' => array('|', '_'),
 	'trim' => array('|', ':'),
@@ -53,7 +49,7 @@ define('Func', serialize(array(
 	'lower' => array('|', '&'),
 	'replace' => array('|', ']'),
 	'reverse' => array('|', '['),
-	'instr' => array('|', '<'),
+	'md5' => array('$', '='),
 
 	'abs' => array('{', ':'),
 	'min' => array('{', ']'),
@@ -87,7 +83,10 @@ define('Func', serialize(array(
 	'week' => array('[', '%'),
 	'weekday' => array('[', ';'),
 
-	'sql' => array('=', '='),
+	'as' => array('=', '='),
+	'distinct' => array('$', '#'),
+	'having' => array('$', '&'),
+	'count' => array('$', '*'),
 )));
 
 $fu11d = unserialize(Func);

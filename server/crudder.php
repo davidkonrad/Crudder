@@ -234,31 +234,33 @@ class Crudder extends DbProvider {
 					$params = explode(':=', $lj);
 					foreach($params as $p) {
 						$kv = explode('=:', $p);
+						Log::debug('join field');
+						Log::debug($kv);
 						$x.='<'.$kv[0].' '.$kv[1].'>';
 						if ($kv[0] == 't') $class->table = $kv[1];
 						if ($kv[0] == 'o') $class->on = explode(',', $kv[1]);
-						if ($kv[0] == 'f') $class->fields = $kv[1];
+						if ($kv[0] == 'f') $class->fields = $this->getFields($kv[1]); //$kv[1];
 					}
+
+					if (!isset($class->fields)) {
+						$class->fields = ', '.$class->id.'.*';
+					} else {
+						Log::debug('fields:');
+						Log::debug($class->fields);
+
+						//$f = explode(',', $class->fields);
+						$class->fields = ', '.$class->id.'.'.implode(', '.$class->id.'.', $class->fields);
+					}
+
+/*
 					if (isset($class->fields)) {
 						$f = explode(',', $class->fields);
 						$class->fields = ', '.$class->id.'.'.implode(', '.$class->id.'.', $f);
 					} else {
 						$class->fields = ', '.$class->id.'.*';
 					}
-					//$class->SQL = "\n".'left join '.$class->table.' as '.$class->id.' on '.$class->id.'.'.$class->on[0].'=main.'.$class->on[1].'  ';
-					//$type = preg_match('/w+/', $class->id);
-
+*/
 					$type = preg_replace('/\d+/', '', $class->id);
-						/*
-					switch($type) {
-						case 'lj': $j = 'left join'; break;
-						case 'rj': $j = 'right join'; break;
-						case 'oj': $j = 'outer join'; break;
-						case 'ij': $j = 'inner join'; break;
-						case 'fj': $j = 'full join'; break;
-						default : $j = 'left join'; break;	//error; shuold never happen
-					}
-					*/
 					$j = Symbols::joinType($type);
 					$class->SQL = "\n".$j.' '.$class->table.' as '.$class->id.' on main.'.$class->on[1].'='.$class->id.'.'.$class->on[0].'  ';
 					$joins[] = $class;
@@ -480,11 +482,15 @@ class Crudder extends DbProvider {
 						$param = isset($v[0]) 
 							? !Symbols::isEmpty($v[0]) ? $this->fieldOrStr($v[0]) : ''
 							: '';
-					
+
 						return $param !== ''
 							? $func.'('.$param.') as '.$fieldName
 							: $func.'() as '.$fieldName;
-
+						break;
+							
+					case 'as':
+						$v = explode(Symbols::$fieldParamSep, $value[1]);
+						return $this->fieldOrStr($v[0]).' as '.$fieldName;
 						break;
 
 					default :
@@ -774,9 +780,16 @@ class Crudder extends DbProvider {
 				$fields = $array['__fields'];
 				unset($array['__fields']);		
 				if ($joins) {
-					$fields = 'main.'.implode(', main.', $this->getFields($fields));
+					$fa = $this->getFields($fields);
+					$fields = '';
+					foreach($fa as $f) {
+						if ($fields !== '') $fields .=', ';
+						$fields .= strpos($f, '(') === false ? 'main.'.$f : $f;
+					}
 				} else {
 					$fields = implode(',', $this->getFields($fields));
+					Log::debug('No join fields');
+					Log::debug($fields);
 				}
 			} else {
 				$fields = !!$joins ? 'main.*' : '*';

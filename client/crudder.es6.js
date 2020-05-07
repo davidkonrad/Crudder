@@ -56,16 +56,11 @@ const Crudder = function(p) {
 	}
 
 	const funcMatcher = {
-		//distinct: ['$', '#'],
-		having: ['$', '&'],
-		md5: ['$', '='],
-		count: ['$', '*'],
-
 		ascii: ['|', '%'],
 		char: ['|', '>'],
 		char_length: ['|', ')'],
-		length: ['|', '£'],
 		concat: ['|', '!'],
+		length: ['|', '£'],
 		rpad: ['|', '-'],
 		lpad: ['|', '_'],
 		trim: ['|', ':'],
@@ -80,6 +75,7 @@ const Crudder = function(p) {
 		strcmp: ['|', '('],
 		substr: ['|', '*'],
 		instr: ['|', '<'],
+		md5: ['$', '='],
 
 		abs: ['{', ':'],
 		min: ['{', ']'],
@@ -113,7 +109,10 @@ const Crudder = function(p) {
 		week: ['[', '%'],
 		weekday: ['[', ';'],
 
-		sql: ['=', '='],
+		as: ['=', '='],
+		//distinct: ['$', '#'],
+		having: ['$', '&'],
+		count: ['$', '*'],
 	}
 
 	const funcAliases = {
@@ -217,6 +216,20 @@ const Crudder = function(p) {
 		const name = getKey(fieldDef)
 		if (!name) return fieldDef
 		if (fieldDef[name] instanceof Object == false ) {
+			//regular field
+			if (typeof fieldDef === 'string') {
+				return fieldDef
+			}
+			//probably alias
+			if (typeof fieldDef === 'object') {
+				const op = funcMatcher['as']
+				let value = getValue(fieldDef)
+				value = sanitizeFieldValue(value)
+				return op[0] + name + op[1] + separator.field + value
+			}
+			//raise error here?
+			console.log(typeof fieldDef)
+			console.log('-----------------------------------------------------------------')
 			return fieldDef
 		} else {
 			const op = funcMatcher[getKey(fieldDef[name])]
@@ -299,10 +312,60 @@ const Crudder = function(p) {
 		return parsedData
 	}
 
+	//joins
+	const joinParam = function(id, table, on, fields) {
+		const f = fields ? separator.field + 'f' + separator.param + fields : '' 
+		return separator.join + id
+			+ separator.field + 't'  
+			+ separator.param + table 
+			+ separator.field + 'o' 
+			+ separator.param + on
+			+ f			
+	}
+	const parseJoin = function(join, prefix, data) {
+		const check = function(j) {
+			if (!j.table) {
+				Err.warn( Err.BAD_JOIN_DEF('Missing table definition') )
+				return false
+			}
+			if (!j.on || !Array.isArray(j.on)) {
+				Err.warn( Err.BAD_JOIN_DEF('Missing or bad "on" definition') )
+				return false
+			}
+			return true
+		}
+		const getFields = function(f) {
+			let fields = ''
+			if (f) {
+				if (f.constructor === Array) {
+					fields = parseFields(f)
+					fields = fields === 'string' ? fields : fields.toString()
+				} else {
+					fields = f.split(',').map(s => s.trim()).join(',')
+				}
+			}
+			return fields
+		}
+		if (typeof join === 'object') {
+			if (Array.isArray(join)) {
+				let count = 1
+				for (var o in join) {
+					const j = join[o]
+					if (check(j)) data.__join += joinParam( prefix+count, j.table, j.on.join(','), getFields(j.fields) ) 
+					count++
+				}
+			} else {
+				if (check(join)) data.__join = joinParam( prefix+'1', join.table, join.on.join(','), getFields(join.fields) )
+			}
+		} 
+	}
+
+
 	const parseSelectParams = function(data, selectParams) {
 		if (selectParams) {
 			if (selectParams.limit) data.__limit = selectParams.limit
 			if (selectParams.offset) data.__offset = selectParams.offset
+
 			if (selectParams.orderBy) {
 				if (typeof selectParams.orderBy === 'object') {
 					data.__orderBy = selectParams.orderBy.field;
@@ -311,6 +374,7 @@ const Crudder = function(p) {
 					data.__orderBy = selectParams.orderBy;
 				}
 			}
+
 			if (selectParams.fields) {
 				if ( selectParams.fields.constructor === Array) {
 					const fields = parseFields(selectParams.fields)
@@ -320,47 +384,11 @@ const Crudder = function(p) {
 				}
 			}
 
-			//joins
-			const joinParam = function(id, table, on, fields) {
-				const f = fields ? separator.field + 'f' + separator.param + fields.join(',') : ''
-				return separator.join + id
-					+ separator.field + 't'  
-					+ separator.param + table 
- 					+ separator.field + 'o' 
-					+ separator.param + on
-					+ f			
-			}
-			const parseJoin = function(join, prefix) {
-				const check = function(j) {
-					if (!j.table) {
-						Err.warn( Err.BAD_JOIN_DEF('Missing table definition') )
-						return false
-					}
-					if (!j.on || !Array.isArray(j.on)) {
-						Err.warn( Err.BAD_JOIN_DEF('Missing or bad "on" definition') )
-						return false
-					}
-					return true
-				}
-				if (typeof join === 'object') {
-					if (Array.isArray(join)) {
-						let count = 1
-						for (var o in join) {
-							const j = join[o]
-							if (check(j)) data.__join += joinParam( prefix+count, j.table, j.on.join(','), j.fields )
-							count++
-						}
-					} else {
-						if (check(join)) data.__join = joinParam( prefix+'1', join.table, join.on.join(','), join.fields )
-					}
-				} 
-			}
-
 			joinTypes.forEach(function(j) {
 				const key = getKey(j)
 				if (selectParams[key]) {
 					data.__join = data.__join  || ''
-					parseJoin(selectParams[key], getValue(j))
+					parseJoin(selectParams[key], getValue(j), data)
 				}
 			})
 

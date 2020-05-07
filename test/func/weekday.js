@@ -12,7 +12,7 @@ const Promise = require('es6-promise').Promise
 const moment = require('moment')
 const f = require('../lib/formatter')
 
-module.exports = function(crud) {
+module.exports = function(crud, process) {
 
 	describe( f.section('weekday'), function() {
 
@@ -30,7 +30,6 @@ module.exports = function(crud) {
 					]
 				}
 				return crud.getOne('test_table', {}, param).then(function(res) {
-					console.log( f.error( JSON.stringify(res) ) )
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res.test) ).to.equal(weekday)
 				})
@@ -90,8 +89,20 @@ module.exports = function(crud) {
 					]
 				}
 				return crud.getOne('test_table', {}, param).then(function(res) {
-					//mysql return null
-					if (res && res.test === null && !res.error) res.error = 'something'
+					switch (process.db_provider) {
+						case 'mysql':
+						case 'sqlite':
+							if (res && res.test === null && !res.error) res.error = 'something'
+							break
+						default: 
+							break
+					}
+					console.log(res)
+					/*
+					if (process.db_provider == 'mysql') {
+						if (res && res.test === null && !res.error) res.error = 'something'
+					}
+					*/
 					if (res && res.failed) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.error ).to.be.exist
 				})
