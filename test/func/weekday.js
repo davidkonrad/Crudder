@@ -97,12 +97,6 @@ module.exports = function(crud, process) {
 						default: 
 							break
 					}
-					console.log(res)
-					/*
-					if (process.db_provider == 'mysql') {
-						if (res && res.test === null && !res.error) res.error = 'something'
-					}
-					*/
 					if (res && res.failed) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.error ).to.be.exist
 				})

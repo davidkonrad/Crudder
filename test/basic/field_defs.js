@@ -34,6 +34,7 @@ module.exports = function(crud, process) {
 			})
 	  })
 
+//really odd alias name, treated different in different databases
 	  describe( f.header('really odd alias name, treated different in different databases'), function() {
 			const code = "crud.readOne('test_table', {}, { fields: [ first_name, { '%¤! _ ': { sqrt: 4 }} ]} })"
 			const sql = 'select first_name, sqrt(4) as "%&! _ " from test_table limit 1'

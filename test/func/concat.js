@@ -97,11 +97,11 @@ module.exports = function(crud) {
      { test: { concat: ['Mr. ', ':first_name', ' ', ':last_name', ' is ', 'a', ' ', 'hitchhiker'] } }
    ]}`
 			const sql = `select	
-       concat("Mr. ", first_name, " ", last_name, " is ", "a", " ", "hitchiker") as test 
-    from 
-      test_table 
-    where 
-      id = 1`
+           concat("Mr. ", first_name, " ", last_name, " is ", "a", " ", "hitchiker") as test 
+         from 
+           test_table 
+         where 
+           id = 1`
 	
 			before(function() {
 				console.log( f.code( code))

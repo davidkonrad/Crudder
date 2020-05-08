@@ -367,13 +367,40 @@ const Crudder = function(p) {
 			if (selectParams.offset) data.__offset = selectParams.offset
 
 			if (selectParams.orderBy) {
+				data.__orderBy = ''
+				switch (toType(selectParams.orderBy)) {
+					case 'object':
+						data.__orderBy += selectParams.orderBy.field
+						if (selectParams.orderBy.order) data.__orderBy += ' '+selectParams.orderBy.order
+						break
+					case 'array':
+						selectParams.orderBy.forEach(function(o) {
+							if (data.__orderBy !== '') data.__orderBy +=','
+							if (typeof o === 'object') {
+								data.__orderBy += o.field 
+								if (o.order) data.__orderBy += ' '+o.order
+							} else {
+								data.__orderBy += o
+							}
+						})
+						break 
+					case 'string':
+						data.__orderBy += selectParams.orderBy;
+						break
+					default:
+						break
+				}
+			}				
+
+/*
+				console.log( toType(selectParams.orderBy ))
 				if (typeof selectParams.orderBy === 'object') {
 					data.__orderBy = selectParams.orderBy.field;
 					if (selectParams.orderBy.order) data.__orderBy += ' '+selectParams.orderBy.order
 				} else {
 					data.__orderBy = selectParams.orderBy;
 				}
-			}
+*/
 
 			if (selectParams.fields) {
 				if ( selectParams.fields.constructor === Array) {

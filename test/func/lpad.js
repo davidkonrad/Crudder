@@ -16,8 +16,13 @@ module.exports = function(crud) {
 
 		// lpad() string
 	  describe( f.header('lpad() string'), function() {
+			//code
+      let code = `crud.getOne('test_table', { id: 1 }, { 
+     fields: [ 'first_name', { test: { lpad: ['ABC', 10, '.'] }} ] 
+   })`
+
 			before(function() {
-				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: ['first_name', { test: { lpad: ['ABC', 10, '.'] }}] })") )
+				console.log( f.code( code ))
 				console.log( f.sql('select first_name, lpad(last_name, 10, ".") as test from test_table where id = 1' ) )
 	    })
 	    it( f.text('Should return 1 object with test == .......ABC'), function() {

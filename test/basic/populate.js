@@ -73,7 +73,7 @@ module.exports = function(crud) {
 			})
 	  })
 
-		// update()
+// update()
 	  describe( f.header('update()'), function() {
 			before(function() {
 				console.log( f.code("crud.update('test_table', { id: 1, int_value: 42, float_value: -42.42 } )" ) )
@@ -87,22 +87,50 @@ module.exports = function(crud) {
 			})
 	  })
 
-		// read()
-	  describe( f.header('read()'), function() {
+// read() without params
+	  describe( f.header('read() without params'), function() {
 			before(function() {
 				console.log( f.code("crud.read('test_table')" ) )
 				console.log( f.sql('select * from test_table' ) )
 	    })
-	    it( f.text('Should return 2 rows'), function(){
-				return crud.read('test_table').then(function(res) {
+	    it( f.text('Should return 3 rows'), function(){
+				return crud.read('test_table').then( res => { //function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.length ).to.equal(3)
 				})
 			})
 	  })
 
-		// getOne()
-	  describe( f.header('getOne()'), function() {
+// read() with expression
+	  describe( f.header('read() with expression'), function() {
+			before(function() {
+				console.log( f.code("crud.read('test_table', { id: { gt: 2 }})" ) )
+				console.log( f.sql('select * from test_table where id > 2' ) )
+	    })
+	    it( f.text('Should return 1 row'), function(){
+				return crud.read('test_table', { id: { gt: 2 }}).then( res => { 
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( res.length ).to.equal(1)
+				})
+			})
+	  })
+
+// getOne() with no params at all
+	  describe( f.header('getOne() with no param'), function() {
+			before(function() {
+				console.log( f.code("crud.getOne('test_table')" ) )
+				console.log( f.sql('select * from test_table limit 1' ) )
+	    })
+	    it( f.text('Should return 1 object with last_name present'), function(){
+				return crud.getOne('test_table').then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( res.last_name ).to.be.exist
+				})
+			})
+	  })
+
+// getOne()
+	  describe( f.header('getOne() with param'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', { id: 1 } )" ) )
 				console.log( f.sql('select * from test_table where id = 1 limit 1' ) )
@@ -115,7 +143,7 @@ module.exports = function(crud) {
 			})
 	  })
 
-		// count()
+// count()
 	  describe( f.header('count()'), function() {
 			before(function() {
 				console.log( f.code("crud.count('test_table')" ) )
