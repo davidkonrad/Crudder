@@ -754,15 +754,17 @@ class Crudder extends DbProvider {
 			$limit = ' limit '.$array['__limit'];
 			unset($array['__limit']);
 		}
-
 		if (isset($array['__offset'])) {
 			$offset = ' offset '.$array['__offset'];
 			unset($array['__offset']);
 		}
-
 		if (isset($array['__orderBy'])) {
 			$orderBy = ' order by '.$array['__orderBy'];
 			unset($array['__orderBy']);
+		}
+		if (isset($array['__groupBy'])) {
+			$groupBy = ' group by '.$array['__groupBy'];
+			unset($array['__groupBy']);
 		}
 
 /*
@@ -823,10 +825,12 @@ class Crudder extends DbProvider {
 			$SQL.=' from '.$this->table.' as main ';
 			$SQL.= $SQL_join;
 			if ($params != '') $SQL.= ' where '.$params;
-
-			Log::debug($SQL);
 		}
 		//--------------
+
+		if (isset($groupBy)) {
+			$SQL .= $groupBy;
+		}
 
 		if ($count == false) {
 			$SQL .= $orderBy;

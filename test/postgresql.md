@@ -5,6 +5,7 @@ Login to postgresql
 
 ```bash
 $ psql -U postgres
+postgres=#
 ```
 Create database and connect 
 
@@ -17,9 +18,9 @@ Create the following tables
 
 ```sql
 create table test_table (
-  id serial primary key
-  first_name varchar(30),
-  last_name varchar(30),
+  id serial primary key,
+  first_name varchar(30) not null,
+  last_name varchar(30) not null,
   int_value integer default 0,
   float_value decimal(10,2) default 0.00,
   date_value date default NULL
@@ -31,6 +32,11 @@ create table rel_table (
   text_value varchar(40)
 );
 ```
+Or, if you started up psql from within the `/test` directory
+```
+crudder_test=# \i db/test.postgresql.sql;
+```
+
 The tables can be resetted by hand this way
 ```bash
 crudder_test=# truncate table test_table restart identity;
@@ -40,7 +46,7 @@ Exit postgresql
 ```
 crudder_test=# \q
 ```
-
+<br>
 ### Set credentials for crudder
 Open ```/server/settings.php```. Find the ```'postgresql_test'``` array 
 

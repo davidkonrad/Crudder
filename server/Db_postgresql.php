@@ -38,7 +38,15 @@ class DbProvider extends DbAbstract {
 
 	protected function desc($table) {
 		$SQL = <<<SQL
-		select column_name,data_type,character_maximum_length from INFORMATION_SCHEMA.COLUMNS where table_name = '$table'
+		  select 
+        column_name as name,
+				data_type as type,
+				is_nullable as null,
+				column_default as default
+			from 
+				INFORMATION_SCHEMA.COLUMNS 
+			where 
+				table_name = '$table'
 SQL;
 		return $this->queryJSON($SQL);
 	}

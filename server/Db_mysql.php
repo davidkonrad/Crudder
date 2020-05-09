@@ -33,7 +33,18 @@ class DbProvider extends DbAbstract {
 	}
 
 	protected function desc($table) {
-		return $this->queryJSON('describe '.$table);
+		$res = json_decode( $this->queryJSON('describe '.$table) );
+		$ret = array();
+		foreach($res as $r) {
+			$ret[] = array(
+				'name' => $r->Field,
+				'type' => $r->Type,
+				'null' => $r->Null,
+				'default' => $r->Default
+			);
+		}
+		return json_encode($ret);
+
 	}
 
 	protected function query($SQL) {

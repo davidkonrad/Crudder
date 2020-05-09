@@ -366,6 +366,7 @@ const Crudder = function(p) {
 			if (selectParams.limit) data.__limit = selectParams.limit
 			if (selectParams.offset) data.__offset = selectParams.offset
 
+			//orderBy
 			if (selectParams.orderBy) {
 				data.__orderBy = ''
 				switch (toType(selectParams.orderBy)) {
@@ -392,16 +393,23 @@ const Crudder = function(p) {
 				}
 			}				
 
-/*
-				console.log( toType(selectParams.orderBy ))
-				if (typeof selectParams.orderBy === 'object') {
-					data.__orderBy = selectParams.orderBy.field;
-					if (selectParams.orderBy.order) data.__orderBy += ' '+selectParams.orderBy.order
-				} else {
-					data.__orderBy = selectParams.orderBy;
+			//groupBy
+			if (selectParams.groupBy) {
+				data.__groupBy = ''
+				switch (toType(selectParams.groupBy)) {
+					case 'object':
+						data.__groupBy += selectParams.groupBy.field
+						if (selectParams.groupBy.order) data.__groupBy += ' '+selectParams.groupBy.order
+						break
+					case 'string':
+						data.__groupBy += selectParams.groupBy;
+						break
+					default:
+						break
 				}
-*/
+			}				
 
+			//fields
 			if (selectParams.fields) {
 				if ( selectParams.fields.constructor === Array) {
 					const fields = parseFields(selectParams.fields)
@@ -411,6 +419,7 @@ const Crudder = function(p) {
 				}
 			}
 
+			//joins
 			joinTypes.forEach(function(j) {
 				const key = getKey(j)
 				if (selectParams[key]) {

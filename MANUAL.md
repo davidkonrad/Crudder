@@ -243,6 +243,14 @@ crud.get('user', {}, { orderBy: 'first_name' }).then(res => { ... })
 crud.get('user', {}, { orderBy: { field: 'first_name' }).then(res => { ... }) 
 crud.get('user', {}, { orderBy: { field: 'first_name', order: 'desc' }).then(res => { ... }) 
 ```
+You can have multiple `ORDER BY`'s by passing an array :
+```javascript
+crud.get('user', {}, { 
+  orderBy: [ 
+    { field: 'created_timestamp', order: 'asc' },
+    { field: 'first_name', order: 'desc' } 
+  ]}).then(res => { ... }) 
+```
 ## create(), insert()
 
 Create a new record by passing field values as object literal :
@@ -346,6 +354,57 @@ Which is not good. To prevent this crudder evaluates the criterias passed to `de
 #### Think twice 
 crudder is readonly by default, by design. In fact, delete was not part of the original codebase. Think twice before you instantiate with readonly
 If you not have in need for delete() in your code then be sure to instantiate EasyCrud with readonly: true, even if you are have followed the security instructions carefylly. Better safe than sorry. 
+<br>
+## `describe()`
+How to retrieve table information vary a lot. The "desc" clause is abstracted out to each `db_provider` which return the results in a fixed format.  
+
+```javascript
+crud.describe('test_table').then(res=> {
+  console.table( res )
+})
+```
+Expected result for test' `test_table` :
+
+SQLite
+```sql
+name         type                  null  default
+-----------  --------------------  ----  -------
+id           INTEGER               NO    null   
+first_name   NATIVE CHARACTER(30)  NO    null   
+last_name    NATIVE CHARACTER(30)  NO    null   
+int_value    INTEGER               YES   0      
+float_value  INTEGER               YES   0.0    
+date_value   DATE                  YES   null  
+```
+MySQL
+```
+name         type         null  default
+-----------  -----------  ----  -------
+id           int(11)      NO    null   
+first_name   varchar(30)  NO    null   
+last_name    varchar(30)  NO    null   
+int_value    int(10)      YES   0      
+float_value  float(5,2)   YES   0.00   
+date_value   date         YES   null 
+```
+PostgreSQL
+```
+name         type               null  default                               
+-----------  -----------------  ----  --------------------------------------
+id           integer            NO    nextval('test_table_id_seq'::regclass)
+first_name   character varying  NO    null                                  
+last_name    character varying  NO    null                                  
+int_value    integer            YES   0                                     
+float_value  numeric            YES   0.00                                  
+date_value   date               YES   null   
+```
+
+
+
+
+
+
+
 ## Error handling
 
 Crudder does a good job of catching errors and wrapping them into the response. There are two categories of error :

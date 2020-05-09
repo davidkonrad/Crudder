@@ -261,7 +261,17 @@ class DbProvider extends DbAbstract {
 	}
 
 	protected function desc($table) {
-		return $this->queryJSON('PRAGMA table_info(['.$this->un_quote_char($table).'])');
+		$res = json_decode( $this->queryJSON('PRAGMA table_info(['.$this->un_quote_char($table).'])') );
+		$ret = array();
+		foreach($res as $r) {
+			$ret[] = array(
+				'name' => $r->name,
+				'type' => $r->type,
+				'null' => $r->notnull == 1 ? 'NO' : 'YES',
+				'default' => $r->dflt_value
+			);
+		}
+		return json_encode($ret);
 	}
 
 	protected function query($SQL) {
