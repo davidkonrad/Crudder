@@ -18,8 +18,17 @@ class DbProvider extends DbAbstract {
 
 		try {
 			$pg = "pgsql:host={$this->hostname};port={$this->port};dbname={$this->database};user={$this->username};password={$this->password}";
+			//if (isset($this->charset)) $pg.= ";options=\'--client_encoding=".$this->charset;
 			$this->pdo = new PDO($pg);
 			$this->pdo->exec('set names '.$this->charset);
+			//$this->pdo->exec('set names '.$this->charset);
+			//new PDO('pgsql:host=' .  $db_host . ';dbname=' . $db_name . ';options=\'--client_encoding=UTF8\'', $db_username, $db_password, array(PDO::ATTR_PERSISTENT => true));
+
+		//SET client_encoding = 'UTF8';
+		//Ad DSN charset, I've got error invalid connection option "charset". Should be 'options=\'--client_encoding' . $params['charset'] see doctrine-project.org/jira/browse/DBAL-567 – xmedeko May 14 '14 at 12:07 
+			//13, '!first_name': 'John' }
+     // {"error":"SQLSTATE[08006] [7] FATAL:  invalid command-line argument for server process: '--client_encoding=utf8\nHINT:  Try
+
 
 			/*
 				If you get no output, and no error messages:

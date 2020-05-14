@@ -35,6 +35,9 @@ class DbProvider extends DbAbstract {
 	protected function desc($table) {
 		$res = json_decode( $this->queryJSON('describe '.$table) );
 		$ret = array();
+		if (isset($res->error)) {
+			return json_encode( array('describeError' => $res->error) );
+		}
 		foreach($res as $r) {
 			$ret[] = array(
 				'name' => $r->Field,
@@ -44,7 +47,6 @@ class DbProvider extends DbAbstract {
 			);
 		}
 		return json_encode($ret);
-
 	}
 
 	protected function query($SQL) {

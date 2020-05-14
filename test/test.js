@@ -29,7 +29,9 @@ const basic_tests = {
 	describe : require('./basic/describe'),
 	populate : require('./basic/populate'),
 	populate_rel : require('./basic/populate_rel'),
-	delete : require('./basic/delete'), //or remove
+	count: require('./basic/count'), 
+	delete : require('./basic/delete'),
+	update : require('./basic/update'),
 	orderby : require('./basic/orderby'),
 	groupby : require('./basic/groupby'),  
 	prepared : require('./basic/prepared'), 

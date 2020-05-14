@@ -272,7 +272,11 @@ const Crudder = function(p) {
 				//null, undefined or an expr resulting in undefined
 				if (!value) value = NULL
 				return { [op[0] + name + op[1]]: typeof value === 'string' ? value : value.toString() }
-			} else {
+			} else if (typeof param[name] === 'object') {
+				let test = parseField(param)
+				test = test.split(separator.field)
+				return { [test[0]] : test[1] }
+			} else  {
 				//skip the param 
 				Err.warn( Err.BAD_PARAM_EXPR( getKey(param[name]) ))
 				return NULL //!?
@@ -359,7 +363,6 @@ const Crudder = function(p) {
 			}
 		} 
 	}
-
 
 	const parseSelectParams = function(data, selectParams) {
 		if (selectParams) {
@@ -560,15 +563,26 @@ const Crudder = function(p) {
 	} 
 
 	const _export = {
-		getToken: getToken,
 		read: get_method,
 		get: get_method,
 		readOne: getone_method,
 		getOne: getone_method,
 		prepared: prepared_method,
 		describe: describe_method,
-		count: count_method
+		count: count_method,
+		getToken: getToken,
 	}
+
+	//include a readonly settings object
+	Object.assign(_export, {
+		settings: {
+			host: _host,
+			api_path: _api_path,
+			api_file: _api_file,
+			encrypt: _encrypt
+		}
+	})
+
 	if (_insert) Object.assign(_export, {
 		create: insert_method,
 		insert: insert_method
@@ -582,7 +596,6 @@ const Crudder = function(p) {
 	})
 
 	return _export
-
 }
 
 if ( typeof module === 'object' && module && typeof module.exports === 'object' ) {

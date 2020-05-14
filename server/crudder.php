@@ -503,6 +503,8 @@ class Crudder extends DbProvider {
 
 	private function getFields($fields) {
 		$r = array();
+		//Log::debug('getFields');
+		//Log::debug($fields);
 		$fields = explode(',', $fields);
 
 		foreach ($fields as $field) {
@@ -701,6 +703,9 @@ class Crudder extends DbProvider {
   * @return JSON string. The inserted record, if any. 
 	*/
 	public function update($array) {
+		Log::debug('$array XXXX');
+		Log::debug($array);
+
 		$where = $this->getWhereParams($array);
 		$id = isset($array['id']) ? $array['id'] : false;
 		if ($where == '' && $id == false) {
@@ -709,7 +714,44 @@ class Crudder extends DbProvider {
 		}
 
 		unset($array['id']);
+
 		$updateArray = $this->arrayFilter($array, Symbols::andOrWhere());
+
+/*
+		Log::debug('$array');
+		Log::debug($array);
+*/
+		$set = array();		
+		foreach ($updateArray as $key => $value) {
+			$match = $this->matchField($key.Symbols::$fieldSep.$value);
+			if ($match !== false) {
+				//Log::debug('field : '.$match);
+				$match = explode(' as ', $match);
+				$match = $match[1].'='.$match[0];
+				//Log::debug('field2 : '.$match);
+				$set[] = $match;
+			} else {
+				$set[] = $this->quote_char($key).'='.$this->s($value);
+			}
+			//$r[] = $match ? $match : $this->quote_char($field);
+		}
+		Log::debug('SET : '.implode(',', $set));
+		$update = implode(',', $set);
+		//
+		//$string = substr($string, 1, -1);
+		//
+		//$test = $this->getFields($array);
+		//Log::debug($test);
+		//Log::debug($updateArray);
+
+		$SQL = 'update '.$this->table.' set ';
+		if ($id !== false) {
+			$SQL.=$update.' where id='.$id;
+		} else {
+			$SQL.=$update.' where '.$where;
+		}
+
+/* old
 		$SQL = 'update '.$this->table.' set ';
 		$update = '';
 		foreach($updateArray as $key => $value) {
@@ -720,12 +762,13 @@ class Crudder extends DbProvider {
 
 			$update.= $this->quote_char($key).'='. $updateValue;
 		}
-
 		if ($id !== false) {
 			$SQL.=$update.' where id='.$id;
 		} else {
 			$SQL.=$update.' where '.$where;
 		}
+*/
+
 
 		$error = $this->exec($SQL);
 
@@ -790,8 +833,8 @@ class Crudder extends DbProvider {
 					}
 				} else {
 					$fields = implode(',', $this->getFields($fields));
-					Log::debug('No join fields');
-					Log::debug($fields);
+					//Log::debug('No join fields');
+					//Log::debug($fields);
 				}
 			} else {
 				$fields = !!$joins ? 'main.*' : '*';
