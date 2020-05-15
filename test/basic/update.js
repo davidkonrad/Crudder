@@ -14,7 +14,7 @@ module.exports = function(crud) {
 
 	describe( f.sectionBasic('update tests'), function() {
 
-// update with missing id
+// update with no id and no whare clause
 	  describe( f.header('update() with missing id or where clause'), function() {
 			before(function() {
 				console.log( f.code("crud.update('test_table', { int_value: 100, last_name: 'Konrad' } )" ))
@@ -28,55 +28,34 @@ module.exports = function(crud) {
 			})
 	  })
 
-// update using SQL function
-	  describe( f.header('update() using SQL function'), function() {
+// update using multiple SQL functions
+	  describe( f.header('update() using multiple SQL functions'), function() {
 			before(function() {
-				console.log( f.code("crud.update('test_table', { int_value: { power: [':int_value', 2] }, where : [ { last_name: 'Konrad' }] )" ))
-				console.log( f.sql('update test_table set int_value = 100, last_name = "konrad"' ))
+				console.log( f.code("crud.update('test_table', { float_value: { power: [':float_value', 2] }, where : [ { last_name: 'Dent' }] )" ))
+				console.log( f.sql('update test_table set float_value = power(float_value, 2) where last_name = "Dent"' ))
 	    })
-	    it( f.text('Should return { failed : "updateError", message: ... }'), () => {
-				return crud.update('test_table', { int_value: { power: [':int_value', 2] }, where : [ { last_name: 'Dent' }] }).then( res=> {
-					//console.log(res)
+	    it( f.text('Should return { recordsupdated: 1 }'), async() => {
+				//insert temporary record
+				await crud.insert('test_table', { first_name: 'test' })
+				//update, the last inserted record should have id #5
+				const update = { 
+					id: 5, 
+					float_value: { rand: 42 },
+					date_value: { curdate: null },
+					first_name: { reverse: 'qwerty' },
+					last_name: { concat: ['foo', ' ', 'bar', 'baz'] }
+				}
+				await crud.update('test_table', update)
+				return crud.getOne('test_table', { id: 5 }).then( res=> {
+					console.log(res)
 					if (res && res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.recordsUpdated ).to.equal(1)
+					const ok = res && res.first_name && res.first_name === 'ytrewq' && res.last_name !== '' && res.float_value !== '' && res.date_value !== '' ? true : false
+					//cleanup
+					crud.delete('test_table', { id: 5 })
+					expect( ok ).to.equal(true)
 				})
 			})
 	  })
-
-// update using where clause
-	  describe( f.header('update() using where clause'), function() {
-			before(function() {
-				console.log( f.code("crud.update('test_table', { int_value: 100, where: [{ first_name : 'John' }] } )" ) )
-				console.log( f.sql('update test_table set int_value = 100 where first_name = "John"' ) )
-	    })
-	    it( f.text('Should return 1 object containing the updated value'), async() => {
-				await crud.update('test_table', { int_value: 100, where: [{ first_name : 'John' }] } )
-				return crud.getOne('test_table', { first_name : 'John' }).then(res =>  {
-					//console.log(res)
-					crud.update('test_table', { int_value: 13, where: [{ first_name : 'John' }] } ) //restore
-					if (res && res.failed || res.error || res.updateError) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.int_value ).to.equal(100)
-				})
-			})
-	  })
-
-/*
-// update using where clause
-	  describe( f.header('update() using where clause'), function() {
-			before(function() {
-				console.log( f.code("crud.update('test_table', { int_value: 100, where: [{ first_name : 'John' }] } )" ) )
-				console.log( f.sql('update test_table set int_value = 100 where first_name = "John"' ) )
-	    })
-	    it( f.text('Should return 1 object containing the updated value'), async() => {
-				await crud.update('test_table', { int_value: 100, where: [{ first_name : 'John' }] } )
-				return crud.getOne('test_table', { first_name : 'John' }).then(res =>  {
-					crud.update('test_table', { int_value: 13, where: [{ first_name : 'John' }] } ) //restore
-					if (res && res.failed || res.error || res.updateError) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.int_value ).to.equal('100')
-				})
-			})
-	  })
-*/
 
 	})
 

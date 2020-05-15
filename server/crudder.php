@@ -43,7 +43,7 @@ class Crudder extends DbProvider {
 		unset($array['__primary']);
 		unset($array['__join']);
 
-		unset($array['_']); //jQuery cache bs
+		//unset($array['_']); //jQuery cache bs
 
 		$this->where = Symbols::$_where;
 		$this->process($array);
@@ -116,6 +116,10 @@ class Crudder extends DbProvider {
 		return $a;
 	}
 
+	/**
+		https://www.php.net/variables.external
+		[ (open square bracket) and ASCII 128-159 are avoided in symbol tables
+	**/
 	private function sanitizeKey($key) {
 		if (strpos($key, '&dot;') != false) {
 			$key = str_replace('&dot;', '.', $key);
@@ -125,7 +129,7 @@ class Crudder extends DbProvider {
 
 	/**
 		Try to test if a condition (where clause) is all positive, i.e. "..where 1=1", "..where true" and so on.  
-		only used by delete as an attempt to prevent "delete from table" by accident (or evil purpose) 
+		used by delete() and update() to prevent "delete from table" by accident (or evil purpose) 
 	**/
 	private function testCondition($expr) {
 		try {
@@ -245,28 +249,14 @@ class Crudder extends DbProvider {
 					if (!isset($class->fields)) {
 						$class->fields = ', '.$class->id.'.*';
 					} else {
-						Log::debug('fields:');
-						Log::debug($class->fields);
-
-						//$f = explode(',', $class->fields);
 						$class->fields = ', '.$class->id.'.'.implode(', '.$class->id.'.', $class->fields);
 					}
-
-/*
-					if (isset($class->fields)) {
-						$f = explode(',', $class->fields);
-						$class->fields = ', '.$class->id.'.'.implode(', '.$class->id.'.', $f);
-					} else {
-						$class->fields = ', '.$class->id.'.*';
-					}
-*/
 					$type = preg_replace('/\d+/', '', $class->id);
 					$j = Symbols::joinType($type);
 					$class->SQL = "\n".$j.' '.$class->table.' as '.$class->id.' on main.'.$class->on[1].'='.$class->id.'.'.$class->on[0].'  ';
 					$joins[] = $class;
 				}
 			}
-			//Log::debug($joins);
 		}
 		return $joins;
 	}
@@ -357,7 +347,6 @@ class Crudder extends DbProvider {
 	private function matchField($field) {
 		foreach (Symbols::func() as $func => $delims) {
 			if (preg_match('/\\'.$delims[0].'(.*?)\\'.$delims[1].Symbols::$fieldSep.'/', $field, $name)) {
-				//$match = true;
 				$fieldName = $this->quote_char($name[1]);
 				$value = str_replace(Symbols::$fieldParamParamSep, ',', $field);
 				$value = explode(Symbols::$fieldSep, $value);	
@@ -503,8 +492,6 @@ class Crudder extends DbProvider {
 
 	private function getFields($fields) {
 		$r = array();
-		//Log::debug('getFields');
-		//Log::debug($fields);
 		$fields = explode(',', $fields);
 
 		foreach ($fields as $field) {
@@ -714,35 +701,21 @@ class Crudder extends DbProvider {
 		}
 
 		unset($array['id']);
-
 		$updateArray = $this->arrayFilter($array, Symbols::andOrWhere());
 
-/*
-		Log::debug('$array');
-		Log::debug($array);
-*/
 		$set = array();		
 		foreach ($updateArray as $key => $value) {
+			Log::debug('field0: '.$key.' '.$value);
 			$match = $this->matchField($key.Symbols::$fieldSep.$value);
 			if ($match !== false) {
-				//Log::debug('field : '.$match);
 				$match = explode(' as ', $match);
 				$match = $match[1].'='.$match[0];
-				//Log::debug('field2 : '.$match);
 				$set[] = $match;
 			} else {
 				$set[] = $this->quote_char($key).'='.$this->s($value);
 			}
-			//$r[] = $match ? $match : $this->quote_char($field);
 		}
-		Log::debug('SET : '.implode(',', $set));
 		$update = implode(',', $set);
-		//
-		//$string = substr($string, 1, -1);
-		//
-		//$test = $this->getFields($array);
-		//Log::debug($test);
-		//Log::debug($updateArray);
 
 		$SQL = 'update '.$this->table.' set ';
 		if ($id !== false) {
@@ -833,8 +806,6 @@ class Crudder extends DbProvider {
 					}
 				} else {
 					$fields = implode(',', $this->getFields($fields));
-					//Log::debug('No join fields');
-					//Log::debug($fields);
 				}
 			} else {
 				$fields = !!$joins ? 'main.*' : '*';

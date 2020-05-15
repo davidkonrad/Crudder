@@ -36,6 +36,7 @@ const Crudder = function(p) {
 		warn: (e) => console.warn('%c ' + e)
   }
 
+	//https://www.php.net/variables.external
 	const sanitizeData = function(data) {
 		for (let key in data) {
 			if (~key.indexOf('.')) {
@@ -62,7 +63,7 @@ const Crudder = function(p) {
 		concat: ['|', '!'],
 		length: ['|', '£'],
 		rpad: ['|', '-'],
-		lpad: ['|', '_'],
+		lpad: ['|', '\\'], 
 		trim: ['|', ':'],
 		rtrim: ['|', '}'],
 		ltrim: ['|', '{'],
@@ -71,7 +72,7 @@ const Crudder = function(p) {
 		upper: ['|', '+'],
 		lower: ['|', '&'],
 		replace: ['|', ']'],
-		reverse: ['|', '['],
+		reverse: ['|', '$'],
 		strcmp: ['|', '('],
 		substr: ['|', '*'],
 		instr: ['|', '<'],
@@ -79,7 +80,7 @@ const Crudder = function(p) {
 
 		abs: ['{', ':'],
 		min: ['{', ']'],
-		max: ['{', '['],
+		max: ['{', '$'],
 		round: ['{', '~'],
 		sum: ['{', '='],
 		floor: ['{', '_'],
@@ -92,22 +93,22 @@ const Crudder = function(p) {
 		rand: ['{', '<'],
 		sign: ['{', '¤'],
 
-		curdate: ['[', '-'],
-		curtime: ['[', ':'],
-		now: ['[', ')'],
-		unix_timestamp: ['[', '¤'],
-		datediff: ['[', '('],
-		date_format: ['[', '}'],
-		date: ['[', '{'],
-		hour: ['[', '&'],
-		minute: ['[', '#'],
-		day: ['[', '~'],
-		year: ['[', '.'],
-		dayname: ['[', '*'],
-		month: ['[', '='],
-		monthname: ['[', '_'],
-		week: ['[', '%'],
-		weekday: ['[', ';'],
+		curdate: [']', '-'],
+		curtime: [']', ':'],
+		now: [']', ')'],
+		unix_timestamp: [']', '¤'],
+		datediff: [']', '('],
+		date_format: [']', '}'],
+		date: [']', '{'],
+		hour: [']', '&'],
+		minute: [']', '#'],
+		day: [']', '~'],
+		year: [']', '.'],
+		dayname: [']', '*'],
+		month: [']', '='],
+		monthname: [']', '_'],
+		week: [']', '%'],
+		weekday: [']', ';'],
 
 		as: ['=', '='],
 		//distinct: ['$', '#'],
