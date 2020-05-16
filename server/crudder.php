@@ -223,39 +223,45 @@ class Crudder extends DbProvider {
 		return false;
 	}
 
+	private function parseJoin($join) {
+		$pattern = "/(\^.*\d+:=)/";
+		$parts = preg_split($pattern, $join, -1, PREG_SPLIT_NO_EMPTY | PREG_SPLIT_DELIM_CAPTURE);
+		$x = '';
+		foreach($parts as $part) {
+			if ($part[0] == '^') {
+				$class = new StdClass();
+				$class->id = str_replace(array('^', ':', '='), '', $part );
+			} else {
+				$params = explode(':=', $part);
+				foreach($params as $p) {
+					$kv = explode('=:', $p);
+					$x.='<'.$kv[0].' '.$kv[1].'>';
+					if ($kv[0] == 't') $class->table = $kv[1];
+					if ($kv[0] == 'o') $class->on = explode(',', $kv[1]);
+					if ($kv[0] == 'f') $class->fields = $this->getFields($kv[1]); //$kv[1];
+				}
+
+				if (!isset($class->fields)) {
+					$class->fields = ', '.$class->id.'.*';
+				} else {
+					$class->fields = ', '.$class->id.'.'.implode(', '.$class->id.'.', $class->fields);
+				}
+				$type = preg_replace('/\d+/', '', $class->id);
+				$j = Symbols::joinType($type);
+				$class->SQL = "\n".$j.' '.$class->table.' as '.$class->id.' on main.'.$class->on[1].'='.$class->id.'.'.$class->on[0].'  ';
+			}
+		}
+		return isset($class) ? $class : false;
+	}
+
 	private function getJoinParams() {
 		$joins = false;
 		if ($this->join) {
 			$joins = array();
-			$pattern = "/(\^.*\d+:=)/";
-			$ljs = preg_split($pattern, $this->join, -1, PREG_SPLIT_NO_EMPTY | PREG_SPLIT_DELIM_CAPTURE);
-			$x = '';
-			foreach($ljs as $lj) {
-				if ($lj[0] == '^') {
-					$class = new StdClass();
-					$class->id = str_replace(array('^', ':', '='), '', $lj );
-				} else {
-					$params = explode(':=', $lj);
-					foreach($params as $p) {
-						$kv = explode('=:', $p);
-						Log::debug('join field');
-						Log::debug($kv);
-						$x.='<'.$kv[0].' '.$kv[1].'>';
-						if ($kv[0] == 't') $class->table = $kv[1];
-						if ($kv[0] == 'o') $class->on = explode(',', $kv[1]);
-						if ($kv[0] == 'f') $class->fields = $this->getFields($kv[1]); //$kv[1];
-					}
-
-					if (!isset($class->fields)) {
-						$class->fields = ', '.$class->id.'.*';
-					} else {
-						$class->fields = ', '.$class->id.'.'.implode(', '.$class->id.'.', $class->fields);
-					}
-					$type = preg_replace('/\d+/', '', $class->id);
-					$j = Symbols::joinType($type);
-					$class->SQL = "\n".$j.' '.$class->table.' as '.$class->id.' on main.'.$class->on[1].'='.$class->id.'.'.$class->on[0].'  ';
-					$joins[] = $class;
-				}
+			$raw = explode(Symbols::$clauseSep, $this->join);
+			foreach($raw as $single) {
+				$parsedJoin = $this->parseJoin($single);
+				if ($parsedJoin) $joins[] = $parsedJoin;
 			}
 		}
 		return $joins;
@@ -690,9 +696,6 @@ class Crudder extends DbProvider {
   * @return JSON string. The inserted record, if any. 
 	*/
 	public function update($array) {
-		Log::debug('$array XXXX');
-		Log::debug($array);
-
 		$where = $this->getWhereParams($array);
 		$id = isset($array['id']) ? $array['id'] : false;
 		if ($where == '' && $id == false) {
@@ -705,7 +708,6 @@ class Crudder extends DbProvider {
 
 		$set = array();		
 		foreach ($updateArray as $key => $value) {
-			Log::debug('field0: '.$key.' '.$value);
 			$match = $this->matchField($key.Symbols::$fieldSep.$value);
 			if ($match !== false) {
 				$match = explode(' as ', $match);
@@ -723,25 +725,6 @@ class Crudder extends DbProvider {
 		} else {
 			$SQL.=$update.' where '.$where;
 		}
-
-/* old
-		$SQL = 'update '.$this->table.' set ';
-		$update = '';
-		foreach($updateArray as $key => $value) {
-			if ($update != '') $update.=', ';
-			$updateValue = in_array(strtolower($value), Symbols::date_func()) || Symbols::isNull($value)
-				? Symbols::isNull($value) ? 'null' : $value
-				: $this->s($value);
-
-			$update.= $this->quote_char($key).'='. $updateValue;
-		}
-		if ($id !== false) {
-			$SQL.=$update.' where id='.$id;
-		} else {
-			$SQL.=$update.' where '.$where;
-		}
-*/
-
 
 		$error = $this->exec($SQL);
 
@@ -821,7 +804,6 @@ class Crudder extends DbProvider {
 			$params .= $where;
 		}
 		
-		//-------------------
 		if (!$joins) {
 			if ($params != '') {
 				$params = ' where '.$params;
@@ -840,7 +822,6 @@ class Crudder extends DbProvider {
 			$SQL.= $SQL_join;
 			if ($params != '') $SQL.= ' where '.$params;
 		}
-		//--------------
 
 		if (isset($groupBy)) {
 			$SQL .= $groupBy;

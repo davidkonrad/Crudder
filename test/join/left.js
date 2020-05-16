@@ -33,6 +33,28 @@ module.exports = function(crud) {
 			})
 	  })
 
+// multiple left joins
+	  describe( f.header('Multiple left joins '), function() {
+			const sql = 'select main.*, lj1.* from test_table main left join rel_table lj1 on lj1.table_id = main.id '
+			const code =  "crud.get('test_table', {}, { leftJoin: { table: 'rel_table', on: ['table_id', 'id' ] }}"
+			before(function() {
+				console.log( f.code(code) )
+				console.log( f.sql(sql) )
+	    })
+	    it( f.text('Should return 4 rows'), function(){
+				const selectParams = {
+					leftJoin: [
+						{ table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] },
+						{ table: 'rel_table', on: ['table_id', 'id' ], fields: ['table_id'] },
+					]
+				}
+				return crud.get('test_table', {}, selectParams).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( res.length ).to.equal(6)
+				})
+			})
+	  })
+
 
 // left join with field definitions
 	  describe( f.header('left join with field definitions'), function() {

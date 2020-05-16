@@ -356,7 +356,10 @@ const Crudder = function(p) {
 				let count = 1
 				for (var o in join) {
 					const j = join[o]
-					if (check(j)) data.__join += joinParam( prefix+count, j.table, j.on.join(','), getFields(j.fields) ) 
+					if (check(j)) {
+						if (data.__join !== '')	data.__join += separator.clause
+						data.__join += joinParam( prefix+count, j.table, j.on.join(','), getFields(j.fields) ) 
+					}
 					count++
 				}
 			} else {
