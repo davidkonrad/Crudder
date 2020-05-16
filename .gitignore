@@ -8,4 +8,6 @@ test/test_db
 test/node_modules
 test/output.txt
 todo.txt
+models
+noter.txt
 
