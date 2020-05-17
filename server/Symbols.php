@@ -130,6 +130,7 @@ class Symbols {
 
 	public static $fieldSep = ':=';
 	public static $fieldParamSep = '=:';
+	public static $joinFieldParamSep = '&';
 	public static $fieldParamParamSep = '±';
 	public static $fieldIndicator = ':';
 	public static $clauseSep = '@';

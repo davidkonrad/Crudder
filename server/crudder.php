@@ -226,19 +226,21 @@ class Crudder extends DbProvider {
 	private function parseJoin($join) {
 		$pattern = "/(\^.*\d+:=)/";
 		$parts = preg_split($pattern, $join, -1, PREG_SPLIT_NO_EMPTY | PREG_SPLIT_DELIM_CAPTURE);
-		$x = '';
+
 		foreach($parts as $part) {
 			if ($part[0] == '^') {
 				$class = new StdClass();
 				$class->id = str_replace(array('^', ':', '='), '', $part );
 			} else {
-				$params = explode(':=', $part);
+				$params = explode(Symbols::$fieldSep, $part);
 				foreach($params as $p) {
-					$kv = explode('=:', $p);
-					$x.='<'.$kv[0].' '.$kv[1].'>';
+					$kv = explode(Symbols::$fieldParamSep, $p);
 					if ($kv[0] == 't') $class->table = $kv[1];
 					if ($kv[0] == 'o') $class->on = explode(',', $kv[1]);
-					if ($kv[0] == 'f') $class->fields = $this->getFields($kv[1]); //$kv[1];
+					if ($kv[0] == 'f') {
+						$fields = str_replace(Symbols::$joinFieldParamSep, '=', $kv[1]); //!!
+						$class->fields = $this->getFields( $fields );
+					}
 				}
 
 				if (!isset($class->fields)) {
@@ -248,7 +250,7 @@ class Crudder extends DbProvider {
 				}
 				$type = preg_replace('/\d+/', '', $class->id);
 				$j = Symbols::joinType($type);
-				$class->SQL = "\n".$j.' '.$class->table.' as '.$class->id.' on main.'.$class->on[1].'='.$class->id.'.'.$class->on[0].'  ';
+				$class->SQL = "\n".$j.' '.$class->table.' as '.$class->id.' on main.'.$class->on[1].'='.$class->id.'.'.$class->on[0].' ';
 			}
 		}
 		return isset($class) ? $class : false;
@@ -260,6 +262,7 @@ class Crudder extends DbProvider {
 			$joins = array();
 			$raw = explode(Symbols::$clauseSep, $this->join);
 			foreach($raw as $single) {
+				Log::debug('SINGLE '.$single);
 				$parsedJoin = $this->parseJoin($single);
 				if ($parsedJoin) $joins[] = $parsedJoin;
 			}

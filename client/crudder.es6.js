@@ -139,6 +139,7 @@ const Crudder = function(p) {
 		field: ':=',
 		param: '=:',
 		paramParam: '±',
+		joinFieldParam: '&',
 		clause: '@',
 		and: '£',
 		or: '$',
@@ -345,6 +346,7 @@ const Crudder = function(p) {
 				if (f.constructor === Array) {
 					fields = parseFields(f)
 					fields = fields === 'string' ? fields : fields.toString()
+					fields = fields.replace(/=/g, separator.joinFieldParam) //!!
 				} else {
 					fields = f.split(',').map(s => s.trim()).join(',')
 				}
