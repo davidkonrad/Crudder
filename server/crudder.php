@@ -43,8 +43,6 @@ class Crudder extends DbProvider {
 		unset($array['__primary']);
 		unset($array['__join']);
 
-		//unset($array['_']); //jQuery cache bs
-
 		$this->where = Symbols::$_where;
 		$this->process($array);
 	}
@@ -250,7 +248,8 @@ class Crudder extends DbProvider {
 				}
 				$type = preg_replace('/\d+/', '', $class->id);
 				$j = Symbols::joinType($type);
-				$class->SQL = "\n".$j.' '.$class->table.' as '.$class->id.' on main.'.$class->on[1].'='.$class->id.'.'.$class->on[0].' ';
+				$class->SQL = "\n".$j.' '.$class->table.' as '.$class->id;
+				if (isset($class->on)) $class->SQL.= ' on main.'.$class->on[1].' = '.$class->id.'.'.$class->on[0].' ';
 			}
 		}
 		return isset($class) ? $class : false;
@@ -262,7 +261,6 @@ class Crudder extends DbProvider {
 			$joins = array();
 			$raw = explode(Symbols::$clauseSep, $this->join);
 			foreach($raw as $single) {
-				Log::debug('SINGLE '.$single);
 				$parsedJoin = $this->parseJoin($single);
 				if ($parsedJoin) $joins[] = $parsedJoin;
 			}

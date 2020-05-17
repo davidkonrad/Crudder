@@ -144,6 +144,7 @@ class Symbols {
 			'rj' => 'right join',
 			'roj' => 'right outer join',
 			'ij' => 'inner join',
+			'cj' => 'cross join',
 			'fj' => 'full join',
 			'foj' => 'full outer join'
 		);

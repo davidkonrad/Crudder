@@ -33,27 +33,6 @@ module.exports = function(crud) {
 			})
 	  })
 
-
-// bad join definition, missing on
-	  describe( f.header('bad join declaration, missing on definition'), function() {
-			const sql = 'select main.*, lj1.* from test_table main left join rel_table lj1'
-			const code =  "crud.get('test_table', {}, { join: { table: 'rel_table' }})"
-			before(function() {
-				console.log( f.code(code) )
-				console.log( f.sql(sql) )
-	    })
-	    it( f.text('Should return 3 rows'), function(){
-				const selectParams = {
-					join: { table: 'rel_table' }
-				}
-				return crud.get('test_table', {}, selectParams).then(function(res) {
-					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.length ).to.equal(3)
-				})
-			})
-	  })
-
-
 // bad join definition, on is a string
 	  describe( f.header('bad join definition, on is a string'), function() {
 			const sql = 'select main.*, lj1.* from test_table main left join rel_table lj1'

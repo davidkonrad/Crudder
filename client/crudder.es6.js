@@ -173,6 +173,7 @@ const Crudder = function(p) {
 		{ rightJoin: 'rj' },
 		{ rightOuterJoin: 'roj' },
 		{ innerJoin: 'ij' },
+		{ crossJoin: 'cj' },
 		{ fullJoin: 'fj' },
 		{ fullOuterJoin: 'foj' }
 	]
@@ -321,12 +322,21 @@ const Crudder = function(p) {
 	//joins
 	const joinParam = function(id, table, on, fields) {
 		const f = fields ? separator.field + 'f' + separator.param + fields : '' 
+		const o = on ? separator.field + 'o' + separator.param + on : ''
+/*
 		return separator.join + id
 			+ separator.field + 't'  
 			+ separator.param + table 
 			+ separator.field + 'o' 
 			+ separator.param + on
 			+ f			
+*/
+		return separator.join + id
+			+ separator.field + 't'  
+			+ separator.param + table 
+			+ o 
+			+ f			
+
 	}
 	const parseJoin = function(join, prefix, data) {
 		const check = function(j) {
@@ -334,8 +344,8 @@ const Crudder = function(p) {
 				Err.warn( Err.BAD_JOIN_DEF('Missing table definition') )
 				return false
 			}
-			if (!j.on || !Array.isArray(j.on)) {
-				Err.warn( Err.BAD_JOIN_DEF('Missing or bad "on" definition') )
+			if ((j.on && !Array.isArray(j.on)) || (j.on && j.on.length !== 2)) {
+				Err.warn( Err.BAD_JOIN_DEF('Bad "on" definition') )
 				return false
 			}
 			return true
@@ -360,12 +370,12 @@ const Crudder = function(p) {
 					const j = join[o]
 					if (check(j)) {
 						if (data.__join !== '')	data.__join += separator.clause
-						data.__join += joinParam( prefix+count, j.table, j.on.join(','), getFields(j.fields) ) 
+						data.__join += joinParam( prefix+count, j.table, j.on ? j.on.join(',') : '', getFields(j.fields) ) 
 					}
 					count++
 				}
 			} else {
-				if (check(join)) data.__join = joinParam( prefix+'1', join.table, join.on.join(','), getFields(join.fields) )
+				if (check(join)) data.__join = joinParam( prefix+'1', join.table, join.on ? join.on.join(',') : '', getFields(join.fields) )
 			}
 		} 
 	}
