@@ -22,7 +22,7 @@ module.exports = function(crud, process) {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { week: null } }] )") )
 				console.log( f.sql('select week() as test from test_table limit 1' ) )
 	    })
-			const week = moment().week()
+			const week = moment().isoWeek()
 	    it( f.text('Should return 1 object with test == '+week), function() {
 				const param = { 
 					fields: [
@@ -31,8 +31,7 @@ module.exports = function(crud, process) {
 				}
 				return crud.getOne('test_table', {}, param).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					//take care of sqlite return 1 based weeks, week+1
-					expect( parseInt(res.test) ).to.equal( process.db_provider == 'sqlite' ? week+1 : week )
+					expect( parseInt(res.test) ).to.equal( week )
 				})
 			})
 	  })
@@ -43,7 +42,7 @@ module.exports = function(crud, process) {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { week: '2019-10-04 22:23:00' } }] )") )
 				console.log( f.sql('select week() as test from test_table limit 1' ) )
 	    })
-			const week = moment('2019-10-04 22:23:00').week()
+			const week = moment('2019-10-04 22:23:00').isoWeek()
 	    it( f.text('Should return 1 object with test == '+week), function() {
 				const param = { 
 					fields: [
@@ -51,6 +50,26 @@ module.exports = function(crud, process) {
 					]
 				}
 				return crud.getOne('test_table', {}, param).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( parseInt(res.test) ).to.equal(week)
+				})
+			})
+	  })
+
+		// week() on field 
+	  describe( f.header('week() value'), function() {
+			before(function() {
+				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { week: '2019-10-04 22:23:00' } }] )") )
+				console.log( f.sql('select week() as test from test_table limit 1' ) )
+	    })
+			const week = moment('1942-12-12').isoWeek()
+	    it( f.text('Should return 1 object with test == '+week), function() {
+				const param = { 
+					fields: [
+						{ test: { week: ':date_value' } }
+					]
+				}
+				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res.test) ).to.equal(week)
 				})

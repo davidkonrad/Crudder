@@ -133,8 +133,8 @@ const other_tests = {
 	nullupdate: require('./other/nullupdate'),
 }
 
-const crudder = require('../client/crudder.es6') 
-const crud = new crudder({ 
+const Crudder = require('../client/crudder.es6') 
+const crud = new Crudder({ 
 	host: process.host,
 	api_path: process.api_path,
 	insert: true,

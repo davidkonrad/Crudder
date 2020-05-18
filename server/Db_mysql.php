@@ -144,10 +144,15 @@ class DbProvider extends DbAbstract {
 				break;
 
 			case 'week':
+				return Symbols::isNull($p[0])
+					? $fn.'(localtimestamp(), 1)' //second param ensures return of ISO week
+					: $fn.'('.$this->fieldOrStr($p[0]).', 1)';
+				break;
+
 			case 'weekday':	
 				return Symbols::isNull($p[0])
-					? $fn.'(localtimestamp())+1'
-					: $fn.'('.$this->fieldOrStr($p[0]).')+1';
+					? $fn.'(localtimestamp()) +1' 
+					: $fn.'('.$this->fieldOrStr($p[0]).') +1';
 				break;
 
 			case 'sign': 

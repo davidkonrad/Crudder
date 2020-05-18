@@ -16,13 +16,13 @@ module.exports = function(crud, process) {
 
 	describe( f.section('weekday'), function() {
 
-		// weekday()
+		// weekday
 	  describe( f.header('weekday()'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { weekday: null } }] )") )
 				console.log( f.sql('select weekday() as test from test_table limit 1' ) )
 	    })
-			const weekday = moment().isoWeekday() //weekday()
+			const weekday = moment().isoWeekday() 
 	    it( f.text('Should return 1 object with test == '+weekday), function() {
 				const param = { 
 					fields: [
@@ -36,13 +36,13 @@ module.exports = function(crud, process) {
 			})
 	  })
 
-		// weekday() value
+		// weekday with value
 	  describe( f.header('weekday() value'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { weekday: '2019-10-04 22:23:00' } }] )") )
 				console.log( f.sql('select weekday() as test from test_table limit 1' ) )
 	    })
-			const weekday = moment('2019-10-04 22:23:00').weekday()
+			const weekday = moment('2019-10-04 22:23:00').isoWeekday()
 	    it( f.text('Should return 1 object with test == '+weekday), function() {
 				const param = { 
 					fields: [
@@ -56,13 +56,13 @@ module.exports = function(crud, process) {
 			})
 	  })
 
-		// weekday() field
+		// weekday on field
 	  describe( f.header('weekday() field'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { weekday: ':date_value' } }] )") )
 				console.log( f.sql('select weekday(date_value) as test from test_table where id = 1' ) )
 	    })
-			const weekday = moment('1942-12-12').weekday()
+			const weekday = moment('1942-12-12').isoWeekday()
 	    it( f.text('Should return 1 object with test == '+weekday), function() {
 				const param = { 
 					fields: [
@@ -76,7 +76,7 @@ module.exports = function(crud, process) {
 			})
 	  })
 
-		// weekday() illegal value
+		// weekday illegal value
 	  describe( f.header('weekday() illegal value'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { weekday: 'abc' } }] )") )
