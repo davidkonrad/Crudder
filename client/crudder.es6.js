@@ -323,20 +323,11 @@ const Crudder = function(p) {
 	const joinParam = function(id, table, on, fields) {
 		const f = fields ? separator.field + 'f' + separator.param + fields : '' 
 		const o = on ? separator.field + 'o' + separator.param + on : ''
-/*
-		return separator.join + id
-			+ separator.field + 't'  
-			+ separator.param + table 
-			+ separator.field + 'o' 
-			+ separator.param + on
-			+ f			
-*/
 		return separator.join + id
 			+ separator.field + 't'  
 			+ separator.param + table 
 			+ o 
 			+ f			
-
 	}
 	const parseJoin = function(join, prefix, data) {
 		const check = function(j) {

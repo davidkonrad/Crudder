@@ -1,8 +1,10 @@
 <?php
-
 /**
- * default Db provider using PDO
- **/ 
+ * MySQL DbProvider for Crudder
+ * @copyright Copyright (c) 2019- david konrad, davidkonrad at gmail com
+ * @license Licensed under the MIT License; see LICENSE.md
+ */
+
 class DbProvider extends DbAbstract {
 	private $pdo;
 	private $last_affected;

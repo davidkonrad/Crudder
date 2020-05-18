@@ -8,8 +8,7 @@
 
 
 //PHP < 5.5.6 does not support array constants
-//That is the reason for the below setup
-//perhaps a potential performance killer
+//That is the reason for the peculiar setup below
 
 define('Operators', serialize(array(
 	'eq' => array('|', ':'),

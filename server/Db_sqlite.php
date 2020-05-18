@@ -1,8 +1,8 @@
 <?php
 /**
- * crudder SQLite DbProvider
- * @copyright   Copyright (c) 2019- david konrad, davidkonrad at gmail com
- * @license     Licensed under the MIT License; see LICENSE.md
+ * SQLite DbProvider for Crudder
+ * @copyright Copyright (c) 2019- david konrad, davidkonrad at gmail com
+ * @license Licensed under the MIT License; see LICENSE.md
  */
 
 class DbProvider extends DbAbstract {
