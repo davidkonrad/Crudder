@@ -715,7 +715,7 @@ class Crudder extends DbProvider {
 				$match = $match[1].'='.$match[0];
 				$set[] = $match;
 			} else {
-				$set[] = $this->quote_char($key).'='.$this->s($value);
+				$set[] = $this->quote_char($key).'='.(Symbols::isNull($value) ? Symbols::$NULL : $this->s($value));
 			}
 		}
 		$update = implode(',', $set);
