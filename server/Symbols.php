@@ -70,7 +70,7 @@ define('Func', serialize(array(
 	'now' => array(']', ')'),
 	'unix_timestamp' => array(']', '¤'),
 	'datediff' => array(']', '('),
-	'date_format' => array('[', '}'),
+	'date_format' => array(']', '}'),
 	'date' => array(']', '{'),
 	'hour' => array(']', '&'),
 	'minute' => array(']', '#'),
