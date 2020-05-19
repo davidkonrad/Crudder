@@ -1,0 +1,13 @@
+{
+"title": "TEST",
+"header": "HEADER",
+"code": "CODE",
+"sql": "SQL",
+"text": "SHOULD-BE",
+"table": "test_table",
+"params": {},
+"selectParams": {},
+"prop": "length",
+"equal": 3
+}
+

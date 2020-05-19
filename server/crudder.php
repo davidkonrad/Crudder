@@ -43,6 +43,8 @@ class Crudder extends DbProvider {
 		unset($array['__primary']);
 		unset($array['__join']);
 
+		unset($array['_']); //jQuery cache bs
+
 		$this->where = Symbols::$_where;
 		$this->process($array);
 	}
@@ -551,7 +553,6 @@ class Crudder extends DbProvider {
 		* or in functions included in the Prepared trait
 		* or any other trait included in class crudder
 	 **/
-
 	public static function err($action, $message = '') {
 		$err = array(
 			'failed' => $action,
@@ -657,7 +658,7 @@ class Crudder extends DbProvider {
   * @param array $array
   * @return JSON string
 	*/
-	public function insert($array) {
+	private function insert($array) {
 		$keys = array_keys($array);
 
 		foreach($keys as &$key) {
@@ -696,7 +697,7 @@ class Crudder extends DbProvider {
   * @param array $array
   * @return JSON string. The inserted record, if any. 
 	*/
-	public function update($array) {
+	private function update($array) {
 		$where = $this->getWhereParams($array);
 		$id = isset($array['id']) ? $array['id'] : false;
 		if ($where == '' && $id == false) {
@@ -742,7 +743,7 @@ class Crudder extends DbProvider {
   * @param array $array
   * @return JSON string
 	*/
-	public function get($array, $count = false) {
+	private function get($array, $count = false) {
 		$where = $this->getWhereParams($array);
 		$limit = '';
 		$offset = '';
