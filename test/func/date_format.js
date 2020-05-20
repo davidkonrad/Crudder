@@ -12,24 +12,7 @@ const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
 const p = require('../lib/prep')
 
-
 module.exports = function(crud, process) {
-
-const x = {
-	title: 'TEST',
-	header: 'HEADER',
-	code: 'qwerty',
-	sql: 'fff',
-	text: 'sadfsdfsdfsdf',
-	table: 'test_table',
-	params: undefined,
-	selectParams: undefined,
-	prop: 'length',
-	equal: 3
-}
-p('get', x, crud, process)
-
-
 
 	describe( f.section('date_format'), function() {
 

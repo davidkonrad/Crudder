@@ -9,26 +9,27 @@
 const expect = require('chai').expect
 const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
+const p = require('../lib/prep')
+
+const tests = [{
+	type: 'get',
+	header: 'group by on { field: }',
+	code: "crud.get('test_table', {}, { groupBy: { field: 'date_value' }, { 'date_value', sum_int_value: { sum: ':int_value'} } )",
+	sql: 'select date_value, sum(int_value) from test_table group by date_value',
+	text: 'Should return 2 rows',
+	table: 'test_table',
+	params: {},
+	selectParams: { groupBy: { field: 'date_value' }, fields: ['date_value', { sum_int_value: { sum: ':int_value' }} ] },
+	prop: 'length',
+	equal: 2
+}]
 
 module.exports = function(crud) {
 
-	describe( f.sectionBasic('group by tests'), function() {
-
-// group by on { field: }
-	  describe( f.header('group by on { field: }'), function() {
-			before(function() {
-				console.log( f.code("crud.get('test_table', {}, { groupBy: { field: 'first_name' }} )" ) )
-				console.log( f.sql('select * from test_table group by first_name' ) )
-	    })
-	    it( f.text('Should return 2 rows'), function(){
-				return crud.get('test_table', {}, { groupBy: { field: 'first_name' }}).then(function(res) {
-					console.log(res)
-					if (res && res.failed || res.error || res.updateError) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.length ).to.equal(2)
-				})
-			})
-	  })
-
+	describe( f.sectionBasic('group by tests'), () => {
+		tests.forEach( test => {
+			p(test, crud, process)
+		})
 	})
 
 }

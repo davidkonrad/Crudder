@@ -36,18 +36,17 @@ module.exports = function(crud) {
 	    })
 	    it( f.text('Should return { recordsupdated: 1 }'), async() => {
 				//insert temporary record
-				await crud.insert('test_table', { first_name: 'test' })
+				await crud.insert('test_table', { first_name: 'Crudder', last_name: 'test' })
 				//update, the last inserted record should have id #5
-				const update = { 
+				const params = { 
 					id: 5, 
 					float_value: { rand: 42 },
 					date_value: { curdate: null },
 					first_name: { reverse: 'qwerty' },
 					last_name: { concat: ['foo', ' ', 'bar', 'baz'] }
 				}
-				await crud.update('test_table', update)
+				await crud.update('test_table', params).then(function(res) { console.log(res) })
 				return crud.getOne('test_table', { id: 5 }).then( res=> {
-					console.log(res)
 					if (res && res.error) console.log( f.error( JSON.stringify(res) ) )
 					const ok = res && res.first_name && res.first_name === 'ytrewq' && res.last_name !== '' && res.float_value !== '' && res.date_value !== '' ? true : false
 					//cleanup

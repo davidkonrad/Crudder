@@ -691,12 +691,6 @@ class Crudder extends DbProvider {
 		}
 	}
 
-
-/**
-  * @desc executes an UPDATE based on params in $array
-  * @param array $array
-  * @return JSON string. The inserted record, if any. 
-	*/
 	private function update($array) {
 		$where = $this->getWhereParams($array);
 		$id = isset($array['id']) ? $array['id'] : false;
@@ -737,12 +731,6 @@ class Crudder extends DbProvider {
 		}
 	}
 
-/**
-  * @desc executes a SELECT based on params in $array
-  * If no params is set, the entire dataset is retrieved
-  * @param array $array
-  * @return JSON string
-	*/
 	private function get($array, $count = false) {
 		$where = $this->getWhereParams($array);
 		$limit = '';
@@ -805,7 +793,7 @@ class Crudder extends DbProvider {
 			if ($params !== '') $params .= ' and ';
 			$params .= $where;
 		}
-		
+
 		if (!$joins) {
 			if ($params != '') {
 				$params = ' where '.$params;
