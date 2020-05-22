@@ -568,11 +568,6 @@ class Crudder extends DbProvider {
 		return false;
 	}	
 
-
-/**
-  * @desc executes a prepared SQL statement
-  * @return JSON string, OK or error message
-	*/
 	public function prepared($array) {
 		$func = $this->un_quote_char($this->table);
 		if (!method_exists($this, $func)) {
@@ -615,11 +610,6 @@ class Crudder extends DbProvider {
 		echo $desc === '[]' ? json_encode( array('describeError' => 'Empty result set')) : $desc;
 	}
 
-/**
-  * @desc executes a DELETE based on params in $array
-  * @param array $array
-  * @return JSON string, OK or error message
-	*/
 	public function delete($array) {
 		$where = $this->getWhereParams($array);
 		$id = isset($array['id']) ? $array['id'] : false;
@@ -652,12 +642,6 @@ class Crudder extends DbProvider {
 		}
 	}
 
-
-/**
-  * @desc executes a INSERT based on params in $array
-  * @param array $array
-  * @return JSON string
-	*/
 	private function insert($array) {
 		$keys = array_keys($array);
 
@@ -753,6 +737,7 @@ class Crudder extends DbProvider {
 		}
 		if (isset($array['__groupBy'])) {
 			$groupBy = ' group by '.$array['__groupBy'];
+			Log::debug($groupBy);
 			unset($array['__groupBy']);
 		}
 
