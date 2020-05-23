@@ -1,6 +1,6 @@
 <?php
 /**
- * crudder
+ * Crudder
  * @copyright Copyright (c) 2019-  D.Konrad, davidkonrad at gmail com
  * @license Licensed under the MIT License; see LICENSE
  */
@@ -228,16 +228,16 @@ class Crudder extends DbProvider {
 		$parts = preg_split($pattern, $join, -1, PREG_SPLIT_NO_EMPTY | PREG_SPLIT_DELIM_CAPTURE);
 
 		foreach($parts as $part) {
-			if ($part[0] == '^') {
+			if ($part[0] === '^') {
 				$class = new StdClass();
 				$class->id = str_replace(array('^', ':', '='), '', $part );
 			} else {
 				$params = explode(Symbols::$fieldSep, $part);
 				foreach($params as $p) {
 					$kv = explode(Symbols::$fieldParamSep, $p);
-					if ($kv[0] == 't') $class->table = $kv[1];
-					if ($kv[0] == 'o') $class->on = explode(',', $kv[1]);
-					if ($kv[0] == 'f') {
+					if ($kv[0] === 't') $class->table = $kv[1];
+					if ($kv[0] === 'o') $class->on = explode(',', $kv[1]);
+					if ($kv[0] === 'f') {
 						$fields = str_replace(Symbols::$joinFieldParamSep, '=', $kv[1]); //!!
 						$class->fields = $this->getFields( $fields );
 					}
@@ -276,7 +276,7 @@ class Crudder extends DbProvider {
 			$match = false;
 			$value = utf8_decode($value);
 			$key = $this->sanitizeKey($key);
-			if (substr($key, 0, 1) == $this->where) {
+			if (substr($key, 0, 1) === $this->where) {
 				$alias = substr($key, 1);
 				$test = explode(Symbols::$clauseSep, $value);
 				// is it a func expr?
@@ -521,14 +521,6 @@ class Crudder extends DbProvider {
 		return $ret;
 	}
 
-
-/**
-  * @desc encrypt a response using 
-  * 
-  * Note that the encryption feature not will work in a localhost:port env
-	* since $_SESSION is stored in a different domain than the app
-	*
-  */
 	private function encrypt($s){
 		global $secret_token; 
     $salt = openssl_random_pseudo_bytes(256);
@@ -547,13 +539,7 @@ class Crudder extends DbProvider {
 		echo json_encode( array('token' => $secret_token) );
 	}
 
-	/**
-		* API
-		* these functions may be executed by class ancestors 
-		* or in functions included in the Prepared trait
-		* or any other trait included in class crudder
-	 **/
-	public static function err($action, $message = '') {
+	protected static function err($action, $message = '') {
 		$err = array(
 			'failed' => $action,
 			'message' => $message != '' ? $message : 'error'
@@ -678,7 +664,7 @@ class Crudder extends DbProvider {
 	private function update($array) {
 		$where = $this->getWhereParams($array);
 		$id = isset($array['id']) ? $array['id'] : false;
-		if ($where == '' && $id == false) {
+		if ($where === '' && $id === false) {
 			$this->err('updateError', 'An id or a where section must be specified.');
 			return;
 		}
@@ -802,7 +788,7 @@ class Crudder extends DbProvider {
 			$SQL .= $groupBy;
 		}
 
-		if ($count == false) {
+		if ($count === false) {
 			$SQL .= $orderBy;
 			$SQL .= $limit.$offset;
 		}
