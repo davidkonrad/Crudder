@@ -68,6 +68,7 @@ const string_tests = {
 	reverse: require('./func/reverse'),
 	left: require('./func/left'),
 	right: require('./func/right'),
+	strcmp: require('./func/strcmp'),
 }	
 
 const datetime_tests = {
@@ -153,11 +154,13 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 	basic_tests,
 	join_tests,
 	string_tests,
+/*
 	datetime_tests,
 	math_tests,
 	func_tests,
 	expr_tests,
 	other_tests,
+*/
 ].forEach(function(tests) {
 	for (let test in tests) {
 		tests[test](crud, process)

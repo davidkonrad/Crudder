@@ -177,7 +177,11 @@ SQL;
 				break;
 
 			case 'mod':
-				return 'mod('.$this->fieldOrStr($p[0]).','.$p[1].')'; //or fieldOrStr($p[1]).'::integer
+				return 'mod('.$this->fieldOrStr($p[0]).','.$p[1].')'; 
+				break;
+
+			case 'strcmp':
+				return '('.$this->fieldOrStr($p[0]).' !~ '.$this->fieldOrStr($p[1]).')::int'; 
 				break;
 
 			/*

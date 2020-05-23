@@ -234,6 +234,10 @@ class DbProvider extends DbAbstract {
 				return "substr(".$this->fieldOrStr($p[0]).",-".$p[1].")";
 				break;
 
+			case 'strcmp' : 
+				return "case when ".$this->fieldOrStr($p[0])." == ".$this->fieldOrStr($p[1])." then 0 else 1 end";
+				break;
+
 			//lpad, rpad: https://stackoverflow.com/a/35060424/1407478
 			case 'lpad':
 				$pad = str_pad('', $p[1], $p[2]);
