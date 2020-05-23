@@ -71,6 +71,7 @@ define('Func', serialize(array(
 	'unix_timestamp' => array(']', '¤'),
 	'datediff' => array(']', '('),
 	'date_format' => array(']', '}'),
+	'date_trunc' => array(']', ']'),
 	'date' => array(']', '{'),
 	'hour' => array(']', '&'),
 	'minute' => array(']', '#'),

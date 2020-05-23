@@ -441,6 +441,16 @@ class Crudder extends DbProvider {
 						return $func.'('.$this->fieldOrStr($v[0]).$param.') as '.$fieldName;
 						break;
 
+					case 'date_trunc':
+						$v = explode(Symbols::$fieldParamSep, $value[1]);
+						$alias = $this->fnAlias($func, $v);
+						if ($alias !== false) return $alias.' as '.$fieldName;
+						$datetime = $this->isField($v[1]) 
+							? 'cast('.$this->fieldOrStr($v[1]).' as timestamp)' 
+							: 'timestamp '.$this->fieldOrStr($v[1]);
+						return $func.'('.$this->s($v[0]).', '.$datetime.') as '.$fieldName;
+						break;
+
 					case 'length':
 					case 'char_length':
 					case 'ascii':

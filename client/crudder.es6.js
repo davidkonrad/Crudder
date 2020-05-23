@@ -99,6 +99,7 @@ const Crudder = function(p) {
 		unix_timestamp: [']', '¤'],
 		datediff: [']', '('],
 		date_format: [']', '}'],
+		date_trunc: [']', ']'],
 		date: [']', '{'],
 		hour: [']', '&'],
 		minute: [']', '#'],

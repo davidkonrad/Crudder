@@ -131,6 +131,26 @@ class DbProvider extends DbAbstract {
 					: 'date('.$this->fieldOrStr($p[0]).')';
 				break;
 
+			case 'date_trunc':
+				switch (strtolower($p[0])) {
+					/* we skip millennium, century, decade, quarter, week, milliseconds, microseconds */
+					case 'year':
+						return 'date_format('.$this->fieldOrStr($p[1]).', "%Y-01-01 00:00:00")'; break;
+					case 'month':
+						return 'date_format('.$this->fieldOrStr($p[1]).', "%Y-%m-01 00:00:00")'; break;
+					case 'day':
+						return 'date_format('.$this->fieldOrStr($p[1]).', "%Y-%m-%d 00:00:00")'; break;
+					case 'hour':
+						return 'date_format('.$this->fieldOrStr($p[1]).', "%Y-%m-%d %H:00:00")'; break;
+					case 'minute':
+						return 'date_format('.$this->fieldOrStr($p[1]).', "%Y-%m-%d %H:%i:00")'; break;
+					case 'second':
+						return 'date_format('.$this->fieldOrStr($p[1]).', "%Y-%m-%d %H:%i:%s")'; break;
+					default:
+						break;
+				}
+				break;
+
 			case 'minute':
 			case 'hour':
 			case 'day':
@@ -168,10 +188,12 @@ class DbProvider extends DbAbstract {
 				$v = Symbols::isNull($p[0]) ? '""' : $this->fieldOrStr($p[0]);
 				return 'reverse('.$v.')';
 				break;
+
 			case 'ascii':
 				$v = Symbols::isNull($p[0]) ? '""' : $this->fieldOrStr($p[0]);
 				return 'ascii('.$v.')';
 				break;
+
 			case 'char':
 				//simply skip, , ("" as name) is as good as (char() as name)
 				if (Symbols::isNull($p[0])) {

@@ -97,7 +97,9 @@ SQL;
 
 			case 'unix_timestamp':
 				return Symbols::isNull($p[0])
-					? "(extract(epoch from now()::timestamp))"
+					//https://dba.stackexchange.com/questions/2796/how-do-i-get-the-current-unix-timestamp-from-postgresql
+					//? "(extract(epoch from now()::timestamptz::timestamp::timestamptz))"
+					? "(extract(epoch from now()::timestamptz))" 
 					: "(extract(epoch from ".$this->fieldOrStr($p[0])."::timestamp))";
 				break;
 

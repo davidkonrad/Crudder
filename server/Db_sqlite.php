@@ -238,6 +238,26 @@ class DbProvider extends DbAbstract {
 				return "case when ".$this->fieldOrStr($p[0])." == ".$this->fieldOrStr($p[1])." then 0 else 1 end";
 				break;
 
+			case 'date_trunc':
+				switch (strtolower($p[0])) {
+					/* we skip millennium, century, decade, quarter, week, milliseconds, microseconds */
+					case 'year':
+						return 'strftime("%Y-01-01 00:00:00", '.$this->fieldOrStr($p[1]).')'; break;
+					case 'month':
+						return 'strftime("%Y-%m-01 00:00:00", '.$this->fieldOrStr($p[1]).')'; break;
+					case 'day':
+						return 'strftime("%Y-%m-%d 00:00:00", '.$this->fieldOrStr($p[1]).')'; break;
+					case 'hour':
+						return 'strftime("%Y-%m-%d %H:00:00", '.$this->fieldOrStr($p[1]).')'; break;
+					case 'minute':
+						return 'strftime("%Y-%m-%d %H:%M:00", '.$this->fieldOrStr($p[1]).')'; break;
+					case 'second':
+						return 'strftime("%Y-%m-%d %H:%M:%S", '.$this->fieldOrStr($p[1]).')'; break;
+					default:
+						break;
+				}
+				break;
+
 			//lpad, rpad: https://stackoverflow.com/a/35060424/1407478
 			case 'lpad':
 				$pad = str_pad('', $p[1], $p[2]);
