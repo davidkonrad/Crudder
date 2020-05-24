@@ -564,6 +564,10 @@ const Crudder = function(p) {
 		return process(data)
 	}
 
+	const encrypt_method = function(encrypt) {
+		_encrypt = encrypt
+	}
+
 	//redeclare self into below exception
 	window.Crudder = function() {
 		throw new Error(Err.ALREADY_INSTANTIATED)
@@ -585,8 +589,7 @@ const Crudder = function(p) {
 	Object.assign(_export, {
 		settings: {
 			host: _host,
-			api_path: _api_path,
-			api_file: _api_file,
+			serverPath:  _api_path + _api_file,
 			encrypt: _encrypt
 		}
 	})
@@ -601,6 +604,9 @@ const Crudder = function(p) {
 	})
 	if (_update) Object.assign(_export, {
 		update: update_method
+	})
+	if (_encrypt) Object.assign(_export, {
+		encrypt: encrypt_method
 	})
 
 	return _export
