@@ -68,10 +68,6 @@ class Crudder extends DbProvider {
 				$this->update($array);
 				break;
 
-			case 'init' :
-				$this->init();
-				break;
-
 			case 'prepared' :
 				$this->prepared($array);
 				break;
@@ -540,11 +536,6 @@ class Crudder extends DbProvider {
     $encrypted_data = openssl_encrypt($s, 'aes-256-cbc', hex2bin($key), OPENSSL_RAW_DATA, $iv);
     $data = array("data" => base64_encode($encrypted_data), "iv" => bin2hex($iv), "salt" => bin2hex($salt));
     return json_encode($data);
-	}
-
-	private function init() {
-		global $secret_token;
-		echo json_encode( array('token' => $secret_token) );
 	}
 
 	protected static function err($action, $message = '') {
