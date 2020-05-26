@@ -12,7 +12,7 @@
 const Crudder = function(p) {
 	p = p || {}
 	const _host = p.host || ''
-	const _api_path = p.api_path || 'server/'
+	const _api_path = p.api_path || 'crudder/server/'
 	const _api_file = 'crudder.php'
 	const _insert = p.insert || p.create || false
 	const _update = p.update || false
