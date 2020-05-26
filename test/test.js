@@ -154,14 +154,12 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 ;[
 	basic_tests,
 	datetime_tests,
-/*
 	join_tests,
 	string_tests,
 	math_tests,
 	func_tests,
 	expr_tests,
 	other_tests,
-*/
 ].forEach(function(tests) {
 	for (let test in tests) {
 		tests[test](crud, process)

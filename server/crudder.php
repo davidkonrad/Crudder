@@ -45,6 +45,7 @@ class Crudder extends DbProvider {
 
 		unset($array['_']); //jQuery cache bs
 
+		$this->TABLE_PREFIX = ''; //!!
 		$this->where = Symbols::$_where;
 		$this->process($array);
 	}
@@ -239,15 +240,24 @@ class Crudder extends DbProvider {
 					if ($kv[0] === 'o') $class->on = explode(',', $kv[1]);
 					if ($kv[0] === 'f') {
 						$fields = str_replace(Symbols::$joinFieldParamSep, '=', $kv[1]); //!!
+						$this->TABLE_PREFIX = $class->id.'.';
 						$class->fields = $this->getFields( $fields );
+						$this->TABLE_PREFIX = '';
 					}
 				}
 
 				if (!isset($class->fields)) {
 					$class->fields = ', '.$class->id.'.*';
 				} else {
-					$class->fields = ', '.$class->id.'.'.implode(', '.$class->id.'.', $class->fields);
+					$fields = '';
+					$prefix = $class->id.'.';
+					foreach($class->fields as $field) {
+						$fields.= ', ';
+						$fields.= strpos($field, $prefix) === false ? $prefix.$field : $field;
+					}
+					$class->fields = $fields;
 				}
+
 				$type = preg_replace('/\d+/', '', $class->id);
 				$j = Symbols::joinType($type);
 				$class->SQL = "\n".$j.' '.$class->table.' as '.$class->id;
@@ -349,7 +359,7 @@ class Crudder extends DbProvider {
 
 	protected function fieldOrStr($param) {
 		return $this->isField($param)
-			? $this->quote_char(substr($param, 1))
+			? $this->TABLE_PREFIX.$this->quote_char(substr($param, 1))
 			: $this->s($param);
 	}
 
@@ -510,24 +520,12 @@ class Crudder extends DbProvider {
 	}
 
 	private function getFields($fields) {
-		$r = array();
+		$ret = array();
 		$fields = explode(',', $fields);
-
 		foreach ($fields as $field) {
 			$match = $this->matchField($field);
-			$r[] = $match ? $match : $this->quote_char($field);
+			$ret[] = $match ? $match : $this->quote_char($field);
 		}
-		
-		//now obsolete
-		$ret = array();
-		foreach ($r as $it) {
-			if (substr($it, 0, 9) === 'distinct(') {
-				array_unshift($ret, $it);
-			} else {
-				$ret[] = $it;
-			}
-		}
-
 		return $ret;
 	}
 
