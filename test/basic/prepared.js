@@ -22,7 +22,21 @@ module.exports = function(crud) {
 	    it( f.text('Should return object { "hello": "world" } '), function(){
 				return crud.prepared('TestHello').then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res ).to.eql( { "hello": "world" } )
+					expect( res ).to.eql( { "Hello": "world" } )
+				})
+			})
+	  })
+
+		// prepared() TestBool() 
+	  describe( f.header('prepared() TestBool()'), function() {
+			before(function() {
+				console.log( f.code("crud.prepared('TestBool')" ) )
+	    })
+	    it( f.text('Should return object { "hello": "world" } '), function(){
+				return crud.prepared('TestBool').then(function(res) {
+					console.log(res)
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( res ).to.eql( { "Hello": "world" } )
 				})
 			})
 	  })
@@ -88,6 +102,19 @@ module.exports = function(crud) {
 				return crud.prepared('TestAPIb', { id: 1 } ).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( res[0] ).to.eql( { "first_name": "Arthur", "last_name": "Dent" } )
+				})
+			})
+	  })
+
+		// prepared() TestNoOutputOrReturn
+	  describe( f.header('prepared() TestNoOutputOrReturn'), function() {
+			before(function() {
+				console.log( f.code("crud.prepared('TestNoOutputOrReturn')" ) )
+	    })
+	    it( f.text("Should return row with { prepared: 'Unknown result' }"), function(){
+				return crud.prepared('TestNoOutputOrReturn').then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( res.prepared ).to.eql( 'Unknown result' )
 				})
 			})
 	  })

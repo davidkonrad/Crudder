@@ -1,8 +1,8 @@
 <?php
 /**
- * crudder
+ * Crudder
  * 
- * Backend / server methods used in test to demonstrate the prepared() feature
+ * Backend / server methods used by Test to demonstrate the prepared() feature
  *
  * @copyright Copyright (c) 2019-20  D.Konrad, davidkonrad at gmail com
  * @license Licensed under the MIT License; see LICENSE
@@ -10,13 +10,21 @@
 
 trait Test {
 
+	public function TestNoOutputOrReturn() {
+		//
+	}
+
 	public function TestHello() {
-		return array('hello' => 'world');
+		return array('Hello' => 'world');
 	}
 
 	public function TestParam() {
 		$id = $this->param('id');
 		return array('id' => $id);
+	}
+
+	public function TestBool() {
+		return true;
 	}
 
 	public function TestAPIa() {
