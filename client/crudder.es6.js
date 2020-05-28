@@ -495,8 +495,8 @@ const Crudder = function(p) {
 		})
 	}
 
-	const get_method = function(table, data, selectParams, no_exec) {
-		if (!data) data = {}
+	const get_method = function(table, whereParams, selectParams, no_exec) {
+		let data = whereParams || {}
 		data = parseParams(data)
 		data.__action = 'get'
 		if (_encrypt && _token) data.__crypt = true
@@ -510,39 +510,42 @@ const Crudder = function(p) {
 		return !no_exec ? process(data) : data
 	}
 
-	const getone_method = function(table, data, selectParams) {
+	const getone_method = function(table, whereParams, selectParams) {
 		selectParams = selectParams || {}
 		selectParams.limit = 1
 		return new Promise( (resolve, reject) => {
-			get_method(table, data, selectParams ).then(data => {
+			get_method(table, whereParams, selectParams ).then(data => {
 				resolve(data.error ? data : data[0])
 			})
 		})
 	}
 
-	const count_method = function(table, params) {
+	const count_method = function(table, whereParams) {
 		return new Promise( (resolve, reject) => {
-			const data = get_method(table, params, {}, true)
+			const data = get_method(table, whereParams, {}, true)
 			data.__action = 'count'
 			process(data).then(res => resolve(res[0]) )
 		})
 	}		
 		
-	const delete_method = function(table, data) {
+	const delete_method = function(table, deleteParams) {
+		let data = deleteParams || {}
 		data = parseParams(data)
 		data.__action = 'delete'
 		data.__table = table
 		return process(data)
 	}
 
-	const update_method = function(table, data) {
+	const update_method = function(table, updateParams) {
+		let data = updateParams || {}
 		data = parseParams(data)
 		data.__action = 'update'
 		data.__table = table;
 		return process(data)
 	}
 
-	const insert_method = function(table, data) {
+	const insert_method = function(table, insertParams) {
+		let data = insertParams || {}
 		data.__action = 'insert'
 		data.__table = table
 		return process(data)
@@ -555,8 +558,8 @@ const Crudder = function(p) {
 		return process(data)
 	}
 
-	const prepared_method = function(fnName, data) {
-		if (!data) data = {}
+	const prepared_method = function(fnName, params) {
+		let data = params || {}
 		if (_encrypt && _token) data.__crypt = true
 		sanitizeData(data)
 		data.__action = 'prepared'
