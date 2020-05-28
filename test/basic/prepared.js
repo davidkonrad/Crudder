@@ -1,7 +1,7 @@
 /**
- * crudder test
+ * Crudder test
  *
- * @copyright Copyright (c) 2019 David Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-  David Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -32,11 +32,10 @@ module.exports = function(crud) {
 			before(function() {
 				console.log( f.code("crud.prepared('TestBool')" ) )
 	    })
-	    it( f.text('Should return object { "hello": "world" } '), function(){
+	    it( f.text('Should return object { "TestBool": true } '), function(){
 				return crud.prepared('TestBool').then(function(res) {
-					console.log(res)
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res ).to.eql( { "Hello": "world" } )
+					expect( res ).to.eql( { "TestBool": true } )
 				})
 			})
 	  })
@@ -111,10 +110,10 @@ module.exports = function(crud) {
 			before(function() {
 				console.log( f.code("crud.prepared('TestNoOutputOrReturn')" ) )
 	    })
-	    it( f.text("Should return row with { prepared: 'Unknown result' }"), function(){
+	    it( f.text("Should return row with { TestNoOutputOrReturn: 'Not set' }"), function(){
 				return crud.prepared('TestNoOutputOrReturn').then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.prepared ).to.eql( 'Unknown result' )
+					expect( res.TestNoOutputOrReturn ).to.eql( 'Not set' )
 				})
 			})
 	  })

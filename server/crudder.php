@@ -564,9 +564,9 @@ class Crudder extends DbProvider {
 		$this->params = $this->getParams($array);
 		$return = call_user_func(array($this, $func));
 
-		//$return can be false, a SQL statement, array or JSON encoded resultset
-		if ($return === false) {
-			$res = json_encode(array('prepared' => 'OK' ));
+		//$return can be undefined, boolean, SQL statement, array or JSON encoded resultset
+		if ($return === false || $return === true) {
+			$res = json_encode(array($func => $return));
 		} elseif (is_string($return)) {
 			if (!$this->is_json($return)) {
 				$res = $this->queryJSON($return);
@@ -576,7 +576,7 @@ class Crudder extends DbProvider {
 		} elseif (is_array($return)) {
 			$res = json_encode($return);
 		} else {
-			$res = json_encode(array('prepared' => 'Unknown result' ));
+			$res = json_encode(array($func => 'Not set' ));
 		}
 		if ($this->crypt) {
 			$res = $this->encrypt($res);
