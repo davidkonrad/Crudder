@@ -1,5 +1,5 @@
 /**
- * crudder test
+ * Crudder test
  *
  * @copyright Copyright (c) 2019-  D.Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
@@ -10,7 +10,6 @@
 const expect = require('chai').expect
 const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
-const p = require('../lib/prep')
 
 
 module.exports = function(crud, process) {

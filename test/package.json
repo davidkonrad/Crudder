@@ -1,7 +1,7 @@
 {
   "name": "crudder-test",
   "version": "0.0.2",
-  "description": "crudder tests",
+  "description": "Crudder tests",
   "main": "test.js",
   "scripts": {
     "test": "mocha"
