@@ -80,6 +80,10 @@ class Crudder extends DbProvider {
 				$this->get($array, true);
 				break;
 
+			case 'init' :
+				$this->getToken();
+				break;
+
 			default:
 				echo $this->err('Not recognizeable "'.$this->action.'"', 'bad request');
 				break;
@@ -526,16 +530,21 @@ class Crudder extends DbProvider {
 	}
 
 	private function encrypt($s){
-		global $secret_token; 
+		global $token; 
     $salt = openssl_random_pseudo_bytes(256);
     $iv = openssl_random_pseudo_bytes(16);
     //on PHP7 random_bytes() can be used instead of openssl_random_pseudo_bytes()
     //or PHP5x see https://github.com/paragonie/random_compat
     $iterations = 99;  
-    $key = hash_pbkdf2("sha512", $secret_token, $salt, $iterations, 64);
+    $key = hash_pbkdf2("sha512", $token, $salt, $iterations, 64);
     $encrypted_data = openssl_encrypt($s, 'aes-256-cbc', hex2bin($key), OPENSSL_RAW_DATA, $iv);
     $data = array("data" => base64_encode($encrypted_data), "iv" => bin2hex($iv), "salt" => bin2hex($salt));
     return json_encode($data);
+	}
+
+	private function getToken() {
+		global $token;
+		echo json_encode(array('t' => isset($token) ? $token : '' ));
 	}
 
 	protected static function err($action, $message = '') {

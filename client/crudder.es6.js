@@ -1,5 +1,5 @@
 /**
- * Crudder es6 client
+ * Crudder client
  *
  * @copyright Copyright (c) 2019-20 David Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
@@ -11,6 +11,8 @@
 
 const Crudder = function(p) {
 	p = p || {}
+	const toType = (o) => ({}).toString.call(o).match(/\s([a-zA-Z]+)/)[1].toLowerCase()
+
 	const _host = p.host || ''
 	const _api_path = p.api_path || 'crudder/server/'
 	const _api_file = 'crudder.php'
@@ -18,8 +20,14 @@ const Crudder = function(p) {
 	const _update = p.update || false
 	const _delete = p.delete || p.remove || false
 	const _reject_on_error = p.reject_on_error || false
+
 	let _encrypt = p.encrypt || false
-	let _token = p.token || undefined
+	let _token = toType(p.token) === 'function' ? p.token.call() : !!p.token ? p.token : undefined
+
+	const _headers = {
+		'Accept': 'application/json, text/plain, */*',
+		'Content-Type': 'application/x-www-form-urlencoded'
+	}
 
 	//inject fetch and/or console, needed for the nodejs test	
 	if (typeof fetch === 'undefined') window.fetch = p.fetch || fetch
@@ -30,6 +38,7 @@ const Crudder = function(p) {
     BAD_FIELD_DEF: (e) => Err.lit('Bad field definition: {${s}} '+Err.SKIP, e),
 		BAD_JOIN_DEF: (e) => Err.lit('Bad join definition: {${s}} '+Err.SKIP, e),
     BAD_PARAM_EXPR: (e) => Err.lit('Unknown expression or operator: {${s}} '+Err.SKIP, e),
+		NO_CRYPTOJS: 'CryptoJS not loaded ... ',
 		SKIP: ' [..skip]',
 		arr: (a, b) => a + ' ► '+ b,
 		lit: (e, s) => e.replace(/\$\{s\}/g, s),
@@ -190,10 +199,8 @@ const Crudder = function(p) {
 	const getValue = (o) => Object.values(o)[0]
 	const fieldNameReg = new RegExp(/^[a-zA-Z_][a-zA-Z0-9_]*$/)
 	const isValidFieldName = (s) => fieldNameReg.test(s)
-
-
 	//https://javascriptweblog.wordpress.com/2011/08/08/fixing-the-javascript-typeof-operator/
-	const toType = (o) => ({}).toString.call(o).match(/\s([a-zA-Z]+)/)[1].toLowerCase()
+	//const toType = (o) => ({}).toString.call(o).match(/\s([a-zA-Z]+)/)[1].toLowerCase()
 
 	const sanitizeFieldValue = function(v) {
 		switch (toType(v)) {
@@ -231,10 +238,7 @@ const Crudder = function(p) {
 				value = sanitizeFieldValue(value)
 				return op[0] + name + op[1] + separator.field + value
 			}
-			//raise error here?
-			console.log(typeof fieldDef)
-			console.log('-----------------------------------------------------------------')
-			return fieldDef
+			return fieldDef //raise error here?
 		} else {
 			const op = funcMatcher[getKey(fieldDef[name])]
 			if (op) {
@@ -445,22 +449,11 @@ const Crudder = function(p) {
 		return data		
 	}
 
-	const getToken = function() {
-		return new Promise(function(resolve, reject) {
-			if (_token) {
-				resolve( _token )
-			} else {
-				process({ __action: 'init' }).then(function(r) {
-					_token = r.token
-					resolve( _token )
-				}).catch(function(error) {
-					reject( error )
-			  })
-			}
-		})
-	}
-
 	const decrypt = function(data) {
+		if (!window.CryptoJS || !window.CryptoJS.enc) {
+			console.warn( Err.NO_CRYPTOJS )
+			return data
+		}
 		const encrypted = data.data
 		const salt = CryptoJS.enc.Hex.parse(data.salt)
 		const iv = CryptoJS.enc.Hex.parse(data.iv)
@@ -476,10 +469,7 @@ const Crudder = function(p) {
 			const body = urlEncode(data)
 			window.fetch(_host + _api_path + _api_file, { 
 				method: 'POST',
-				headers: {
-					'Accept': 'application/json, text/plain, */*',
-    	    'Content-Type': 'application/x-www-form-urlencoded',
-	  	  },
+				headers: _headers,
  				body: body
 			}).then(r => r.text()).then(text => {
 				try {	
@@ -495,11 +485,31 @@ const Crudder = function(p) {
 		})
 	}
 
+	const getToken = function() {
+		return new Promise(function(resolve, reject) {
+			if (_token) {
+				resolve( _token )
+			} else {
+				window.fetch(_host + _api_path + _api_file, { 
+					method: 'POST',
+					headers: _headers,
+	 				body: '__action=init'
+				}).then(r => r.json()).then(res => {
+					_token = res.t
+					resolve( _token )
+				}).catch(function(error) {
+					reject( error )
+			  })
+			}
+		})
+	}
+	if (_encrypt && !_token) getToken()
+
 	const get_method = function(table, whereParams, selectParams, no_exec) {
 		let data = whereParams || {}
 		data = parseParams(data)
 		data.__action = 'get'
-		if (_encrypt && _token) data.__crypt = true
+		if (_encrypt) data.__crypt = true
 		if (typeof table == 'string') {
 			data.__table = table
 		} else {
