@@ -19,7 +19,7 @@ process.db_provider = 'sqlite'
 
 const args = JSON.parse(process.env.npm_config_argv).original
 args.forEach(function(arg) {
-	if (~['-sqlite', '-postgresql', '-mysql'].indexOf(arg)) process.db_provider = arg
+	if (~['-sqlite', '-postgresql', '-mysql'].indexOf(arg)) process.db_provider = arg.replace(/^-/, '')
 	if (arg === '-sql') process.show_sql = true
 	if (arg === '-code') process.show_code = true
 })
@@ -147,7 +147,6 @@ const crud = new Crudder({
 	console: console
 })
 
-//console.log(process)
 console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_version))
 
 //if you not want to run all test, comment out test groups from the array below

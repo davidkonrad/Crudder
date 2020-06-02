@@ -1,5 +1,5 @@
 /**
- * crudder test
+ * Crudder test
  *
  * @copyright Copyright (c) 2019-  D.Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
@@ -16,23 +16,23 @@ const p = require('../lib/prep')
 let tests = [{
 	type: 'getone',
 	header: 'field aliases',
-	code: `crud.get('test_table', { first_name: { like: '%a' }}, 
+	code: `crud.get('test_table', { }, 
      { fields: [
        { firstName: ':first_name' },
        { lastName: ':last_name' }, 
        { fullName: concat[':first_name', ' ', ':last_name'] }
     ]})`,
-	sql: 'select date_value, sum(int_value) from test_table group by date_value',
-	text: 'Should return 2 rows',
+	sql: "select first_name as firstName, last_name as lastName, concat(first_name, ' ', last_name) as fullName from test_table",
+	text: 'Should return 3 rows ',
 	table: 'test_table',
-	params: { first_name: { like: '%a' }},
+	params: {},
 	selectParams:  { fields: [ 
 		{ firstName: ':first_name' }, 
 		{ lastName: ':last_name' }, 
 		{ fullName: { concat: [':first_name', ' ', ':last_name'] }}
 	]},
 	prop: 'firstName',
-	equal: 2
+	equal: 'Arthur'
 }]
 
 /*
@@ -69,7 +69,7 @@ tests.push({
 		{ lastName: ':last_name' }, 
 		{ fullName: { concat: [':first_name', ' ', ':last_name'] }},
 	]},
-	prop: 'firstname',
+	prop: 'firstName',
 	equal: 'Arthur'
 })
 

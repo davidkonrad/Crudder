@@ -26,6 +26,7 @@ module.exports = function(prep, crud, process) {
     it( f.text( prep.text ), ()=> {
 			switch (prep.type) {
 				case 'get': return crud.get( prep.table, prep.params, prep.selectParams).then( res =>	{ return resolve(res) }); break
+				case 'getone':
 				case 'getOne': return crud.getOne( prep.table, prep.params, prep.selectParams).then( res =>	{ return resolve(res) }); break
 				case 'insert': return crud.insert( prep.table, prep.params).then( res =>	{ return resolve(res) }); break
 				default: break;
