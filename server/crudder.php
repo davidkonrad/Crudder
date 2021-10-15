@@ -5,7 +5,8 @@
  * @license Licensed under the MIT License; see LICENSE
  */
 
-header('Access-Control-Allow-Origin: *');
+/** Uncomment if you need it */
+//header('Access-Control-Allow-Origin: *');
 
 error_reporting(E_ALL);
 
@@ -24,21 +25,19 @@ class Crudder extends DbProvider {
 			return;
 		}
 		
-		if ($_SERVER['HTTP_ACCEPT'] !== 'application/json, text/plain, */*') {
+		if ($_SERVER['HTTP_ACCEPT'] !== 'application/json, text/plain, application/crudder') {
 			echo json_encode( array('error' => 'restricted') );
 			return;
 		}
 
 		$this->table = isset($array['__table']) ? $this->quote_char($array['__table']) : false;
 		$this->action = isset($array['__action']) ? $array['__action'] : false;
-		$this->token = isset($array['__token']) ? $array['__token'] : false;
 		$this->crypt = isset($array['__crypt']) ? $array['__crypt'] : false;
 		$this->primary = isset($array['__primary']) ? $array['__primary'] : 'id';
 		$this->join = isset($array['__join']) ? $array['__join'] : false;
 
 		unset($array['__table']);
 		unset($array['__action']);
-		unset($array['__token']);
 		unset($array['__crypt']);
 		unset($array['__primary']);
 		unset($array['__join']);
@@ -562,7 +561,7 @@ class Crudder extends DbProvider {
 		return false;
 	}	
 
-	public function prepared($array) {
+	private function prepared($array) {
 		$func = $this->un_quote_char($this->table);
 		if (!method_exists($this, $func)) {
 			echo $this->err('prepared', $func.' does not exists');
@@ -594,7 +593,7 @@ class Crudder extends DbProvider {
 		echo $res;
 	}
 
-	public function describe() {
+	private function describe() {
 		$desc = $this->desc($this->table);
 		$err = $this->error();
 		if ($err !== false) {
@@ -604,7 +603,8 @@ class Crudder extends DbProvider {
 		echo $desc === '[]' ? json_encode( array('describeError' => 'Empty result set')) : $desc;
 	}
 
-	public function delete($array) {
+	private function delete($array) {
+		Log::debug($array);
 		$where = $this->getWhereParams($array);
 		$id = isset($array['id']) ? $array['id'] : false;
 

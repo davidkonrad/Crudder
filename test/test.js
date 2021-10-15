@@ -1,7 +1,7 @@
 /**
  * Crudder Test
  *
- * @copyright Copyright (c) 2019-20 David Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-21 David Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -25,18 +25,18 @@ args.forEach(function(arg) {
 })
 
 const basic_tests = {
-	reset: require('./basic/reset'),
+	reset : require('./basic/reset'),
 	describe : require('./basic/describe'),
 	populate : require('./basic/populate'),
 	populate_rel : require('./basic/populate_rel'),
-	count: require('./basic/count'), 
+	count : require('./basic/count'), 
 	delete : require('./basic/delete'),
 	update : require('./basic/update'),
 	orderby : require('./basic/orderby'),
 	groupby : require('./basic/groupby'),  
 	prepared : require('./basic/prepared'), 
-	field_defs: require('./basic/field_defs'),
-	field_alias: require('./basic/field_aliases'),  
+	field_defs : require('./basic/field_defs'),
+	field_alias : require('./basic/field_aliases'),  
 	sqlinj : require('./basic/sql-injection'),
 }
 

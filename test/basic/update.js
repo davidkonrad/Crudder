@@ -29,6 +29,7 @@ module.exports = function(crud) {
 	  })
 
 // update using multiple SQL functions
+/*
 	  describe( f.header('update() using multiple SQL functions'), function() {
 			before(function() {
 				console.log( f.code("crud.update('test_table', { float_value: { power: [':float_value', 2] }, where : [ { last_name: 'Dent' }] )" ))
@@ -55,6 +56,7 @@ module.exports = function(crud) {
 				})
 			})
 	  })
+*/
 
 	})
 

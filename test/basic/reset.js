@@ -1,7 +1,7 @@
 /**
  * crudder test
  *
- * @copyright Copyright (c) 2020-  D.Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2020-21  D.Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -10,7 +10,7 @@ const expect = require('chai').expect
 const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
 
-module.exports = function(crud, process) {
+module.exports = function(crud /*, process*/) {
 
 	describe( f.sectionBasic('reset test tables'), function() {
 
@@ -18,7 +18,7 @@ module.exports = function(crud, process) {
 	  describe( f.header('Truncate tables and restart autoincrement'), function() {
 			before(function() {
 				console.log( f.code("crud.prepared('ResetTestTables', {} )") )
-				console.log( f.sql("Various, see prepared.php for details") )
+				console.log( f.sql("Various, see server/Test.php for details") )
 	    })
  	    it( f.text('Should return { success: true, ... }'), function(){
 				return crud.prepared('ResetTestTables', {} ).then(function(res) {

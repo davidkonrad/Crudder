@@ -25,7 +25,8 @@ const Crudder = function(p) {
 	let _token = toType(p.token) === 'function' ? p.token.call() : !!p.token ? p.token : undefined
 
 	const _headers = {
-		'Accept': 'application/json, text/plain, */*',
+		//'Accept': 'application/json, text/plain, */*',
+		'Accept': 'application/json, text/plain, application/crudder',
 		'Content-Type': 'application/x-www-form-urlencoded'
 	}
 

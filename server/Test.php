@@ -4,7 +4,7 @@
  * 
  * Backend / server methods used by Test to demonstrate the prepared() feature
  *
- * @copyright Copyright (c) 2019-20  D.Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-21  D.Konrad, davidkonrad at gmail com
  * @license Licensed under the MIT License; see LICENSE
  */
 
@@ -85,7 +85,7 @@ SQL;
 			default :
 				break;
 		}
-		return $ok == true 
+		return $ok === true 
 			? array('success' => true, 'db_provider' => $db_provider) 
 			:	array('error' => 'Missing or unknown db_provider');
 	}
