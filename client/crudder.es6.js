@@ -1,7 +1,7 @@
 /**
  * Crudder client
  *
- * @copyright Copyright (c) 2019-20 David Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-21 David Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -34,17 +34,17 @@ const Crudder = function(p) {
 	if (typeof fetch === 'undefined') window.fetch = p.fetch || fetch
 	if (typeof console === 'undefined') window.console = p.console || console  
 
-  const Err = {
+	const Err = {
 		ALREADY_INSTANTIATED: 'Crudder can only be instantiated once!',
-    BAD_FIELD_DEF: (e) => Err.lit('Bad field definition: {${s}} '+Err.SKIP, e),
+		BAD_FIELD_DEF: (e) => Err.lit('Bad field definition: {${s}} '+Err.SKIP, e),
 		BAD_JOIN_DEF: (e) => Err.lit('Bad join definition: {${s}} '+Err.SKIP, e),
-    BAD_PARAM_EXPR: (e) => Err.lit('Unknown expression or operator: {${s}} '+Err.SKIP, e),
+		BAD_PARAM_EXPR: (e) => Err.lit('Unknown expression or operator: {${s}} '+Err.SKIP, e),
 		NO_CRYPTOJS: 'CryptoJS not loaded ... ',
 		SKIP: ' [..skip]',
 		arr: (a, b) => a + ' ► '+ b,
 		lit: (e, s) => e.replace(/\$\{s\}/g, s),
 		warn: (e) => console.warn('%c ' + e)
-  }
+	}
 
 	//https://www.php.net/variables.external
 	const sanitizeData = function(data) {
@@ -145,7 +145,7 @@ const Crudder = function(p) {
 	for (let alias in funcAliases) {
 		funcMatcher[alias] = funcMatcher[funcAliases[alias]]
 	}
-	
+
 	const separator = {
 		field: ':=',
 		param: '=:',
@@ -253,7 +253,7 @@ const Crudder = function(p) {
 				return fieldDef
 			}
 		}
-	}	
+	}
 
 	const parseFields = function(fieldDefs) {
 		let parsedFields = []
@@ -333,7 +333,7 @@ const Crudder = function(p) {
 			+ separator.field + 't'  
 			+ separator.param + table 
 			+ o 
-			+ f			
+			+ f
 	}
 	const parseJoin = function(join, prefix, data) {
 		const check = function(j) {
@@ -407,7 +407,7 @@ const Crudder = function(p) {
 					default:
 						break
 				}
-			}				
+			}
 
 			//groupBy
 			if (selectParams.groupBy) {
@@ -423,7 +423,7 @@ const Crudder = function(p) {
 					default:
 						break
 				}
-			}				
+			}
 
 			//fields
 			if (selectParams.fields) {
@@ -446,8 +446,8 @@ const Crudder = function(p) {
 
 			if (selectParams.having) data.__having = parseParams( selectParams.having )
 			if (selectParams.primaryKey) data.__primary = selectParams.primaryKey
-		}			
-		return data		
+		}
+		return data
 	}
 
 	const decrypt = function(data) {
@@ -471,7 +471,7 @@ const Crudder = function(p) {
 			window.fetch(_host + _api_path + _api_file, { 
 				method: 'POST',
 				headers: _headers,
- 				body: body
+				body: body
 			}).then(r => r.text()).then(text => {
 				try {	
 					let json = JSON.parse(text)
@@ -537,8 +537,8 @@ const Crudder = function(p) {
 			data.__action = 'count'
 			process(data).then(res => resolve(res[0]) )
 		})
-	}		
-		
+	}
+
 	const delete_method = function(table, deleteParams) {
 		let data = deleteParams || {}
 		data = parseParams(data)
@@ -586,7 +586,7 @@ const Crudder = function(p) {
 	window.Crudder = function() {
 		throw new Error(Err.ALREADY_INSTANTIATED)
 		return false
-	} 
+	}
 
 	const _export = {
 		read: get_method,
