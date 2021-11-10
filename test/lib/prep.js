@@ -8,10 +8,9 @@
 
 
 const expect = require('chai').expect
-const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
 
-module.exports = function(prep, crud, process) {
+module.exports = function(prep, crud	) {
 
 	const resolve = function(res) {
 		if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
@@ -25,11 +24,10 @@ module.exports = function(prep, crud, process) {
     })
     it( f.text( prep.text ), ()=> {
 			switch (prep.type) {
-				case 'get': return crud.get( prep.table, prep.params, prep.selectParams).then( res =>	{ return resolve(res) }); break
-				case 'getone':
-				case 'getOne': return crud.getOne( prep.table, prep.params, prep.selectParams).then( res =>	{ return resolve(res) }); break
-				case 'insert': return crud.insert( prep.table, prep.params).then( res =>	{ return resolve(res) }); break
-				default: break;
+				case 'get': return crud.get( prep.table, prep.params, prep.selectParams).then( res =>	{ return resolve(res) })
+				case 'getOne': return crud.getOne( prep.table, prep.params, prep.selectParams).then( res =>	{ return resolve(res) })
+				case 'insert': return crud.insert( prep.table, prep.params).then( res =>	{ return resolve(res) })
+				default: break
 			}
 		})
 	})
