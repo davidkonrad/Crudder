@@ -6,6 +6,9 @@
  *
 **/
 
+/* global module */
+/* global CryptoJS */
+
 (function(window) {
 'use strict';
 
@@ -25,7 +28,6 @@ const Crudder = function(p) {
 	let _token = toType(p.token) === 'function' ? p.token.call() : !!p.token ? p.token : undefined
 
 	const _headers = {
-		//'Accept': 'application/json, text/plain, */*',
 		'Accept': 'application/json, text/plain, application/crudder',
 		'Content-Type': 'application/x-www-form-urlencoded'
 	}
@@ -207,20 +209,16 @@ const Crudder = function(p) {
 		switch (toType(v)) {
 			case 'string':
 				return v.replace(/,/g, separator.paramParam)
-				break
 			case 'array':
 				return v.join(separator.noob)
 					.replace(/,/g, separator.paramParam)
 					.split(separator.noob)
 					.toString()
 					.replace(/,/g, separator.param)
-				break
 			case 'null':
 				return NULL
-				break
 			default:
 				return v.toString()
-				break
 		}
 	}
 
@@ -482,7 +480,7 @@ const Crudder = function(p) {
 				}
 			}).catch( (error) => {
 				reject( JSON.parse(error) )
-	  	})
+			})
 		})
 	}
 
@@ -494,13 +492,13 @@ const Crudder = function(p) {
 				window.fetch(_host + _api_path + _api_file, { 
 					method: 'POST',
 					headers: _headers,
-	 				body: '__action=init'
+					body: '__action=init'
 				}).then(r => r.json()).then(res => {
 					_token = res.t
 					resolve( _token )
 				}).catch(function(error) {
 					reject( error )
-			  })
+				})
 			}
 		})
 	}
@@ -524,7 +522,7 @@ const Crudder = function(p) {
 	const getone_method = function(table, whereParams, selectParams) {
 		selectParams = selectParams || {}
 		selectParams.limit = 1
-		return new Promise( (resolve, reject) => {
+		return new Promise((resolve) => {
 			get_method(table, whereParams, selectParams ).then(data => {
 				resolve(data.error ? data : data[0])
 			})
@@ -532,7 +530,7 @@ const Crudder = function(p) {
 	}
 
 	const count_method = function(table, whereParams) {
-		return new Promise( (resolve, reject) => {
+		return new Promise((resolve) => {
 			const data = get_method(table, whereParams, {}, true)
 			data.__action = 'count'
 			process(data).then(res => resolve(res[0]) )
@@ -585,7 +583,6 @@ const Crudder = function(p) {
 	//redeclare self into below exception
 	window.Crudder = function() {
 		throw new Error(Err.ALREADY_INSTANTIATED)
-		return false
 	}
 
 	const _export = {
@@ -626,7 +623,7 @@ const Crudder = function(p) {
 	return _export
 }
 
-if ( typeof module === 'object' && module && typeof module.exports === 'object' ) {
+if (typeof module === 'object' && module && typeof module.exports === 'object') {
 	module.exports = Crudder
 } else {
 	window.Crudder = Crudder
