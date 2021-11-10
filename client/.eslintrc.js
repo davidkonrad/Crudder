@@ -1,17 +1,20 @@
 module.exports = {
     "env": {
         "browser": true,
-        "es6": true
+				"node": true,
+        "es2020": true
     },
     "extends": "eslint:recommended",
     "globals": {
         "Atomics": "readonly",
-        "SharedArrayBuffer": "readonly"
+        "SharedArrayBuffer": "readonly",
+				"CryptoJS": "readonly"
     },
     "parserOptions": {
-        "ecmaVersion": 2018,
+        "ecmaVersion": "2020",
         "sourceType": "module"
     },
     "rules": {
+        "eqeqeq": "error"
     }
 };

@@ -6,9 +6,6 @@
  *
 **/
 
-/* global module */
-/* global CryptoJS */
-
 (function(window) {
 'use strict';
 
@@ -25,7 +22,7 @@ const Crudder = function(p) {
 	const _reject_on_error = p.reject_on_error || false
 
 	let _encrypt = p.encrypt || false
-	let _token = toType(p.token) === 'function' ? p.token.call() : !!p.token ? p.token : undefined
+	let _token = toType(p.token) === 'function' ? p.token.call() : !p.token ? p.token : undefined
 
 	const _headers = {
 		'Accept': 'application/json, text/plain, application/crudder',
@@ -200,10 +197,9 @@ const Crudder = function(p) {
 
 	const getKey = (o) => Object.keys(o)[0]
 	const getValue = (o) => Object.values(o)[0]
-	const fieldNameReg = new RegExp(/^[a-zA-Z_][a-zA-Z0-9_]*$/)
-	const isValidFieldName = (s) => fieldNameReg.test(s)
-	//https://javascriptweblog.wordpress.com/2011/08/08/fixing-the-javascript-typeof-operator/
-	//const toType = (o) => ({}).toString.call(o).match(/\s([a-zA-Z]+)/)[1].toLowerCase()
+
+	//const fieldNameReg = new RegExp(/^[a-zA-Z_][a-zA-Z0-9_]*$/)
+	//const isValidFieldName = (s) => fieldNameReg.test(s)
 
 	const sanitizeFieldValue = function(v) {
 		switch (toType(v)) {
@@ -225,7 +221,7 @@ const Crudder = function(p) {
 	const parseField = function(fieldDef) {
 		const name = getKey(fieldDef)
 		if (!name) return fieldDef
-		if (fieldDef[name] instanceof Object == false ) {
+		if (fieldDef[name] instanceof Object === false ) {
 			//regular field
 			if (typeof fieldDef === 'string') {
 				return fieldDef
@@ -265,7 +261,7 @@ const Crudder = function(p) {
 		const name = getKey(param)
 		//name
 		if (!name) return param
-		if (param[name] instanceof Object == false) {
+		if (param[name] instanceof Object === false) {
 			if (!funcMatcher[getKey(param)]) {
 				return param
 			}
@@ -361,7 +357,7 @@ const Crudder = function(p) {
 		if (typeof join === 'object') {
 			if (Array.isArray(join)) {
 				let count = 1
-				for (var o in join) {
+				for (let o in join) {
 					const j = join[o]
 					if (check(j)) {
 						if (data.__join !== '')	data.__join += separator.clause
@@ -400,7 +396,7 @@ const Crudder = function(p) {
 						})
 						break 
 					case 'string':
-						data.__orderBy += selectParams.orderBy;
+						data.__orderBy += selectParams.orderBy
 						break
 					default:
 						break
@@ -416,7 +412,7 @@ const Crudder = function(p) {
 						if (selectParams.groupBy.order) data.__groupBy += ' '+selectParams.groupBy.order
 						break
 					case 'string':
-						data.__groupBy += selectParams.groupBy;
+						data.__groupBy += selectParams.groupBy
 						break
 					default:
 						break
@@ -509,7 +505,7 @@ const Crudder = function(p) {
 		data = parseParams(data)
 		data.__action = 'get'
 		if (_encrypt) data.__crypt = true
-		if (typeof table == 'string') {
+		if (typeof table === 'string') {
 			data.__table = table
 		} else {
 			data.__table = getKey(table)
@@ -549,7 +545,7 @@ const Crudder = function(p) {
 		let data = updateParams || {}
 		data = parseParams(data)
 		data.__action = 'update'
-		data.__table = table;
+		data.__table = table
 		return process(data)
 	}
 
@@ -593,7 +589,7 @@ const Crudder = function(p) {
 		prepared: prepared_method,
 		describe: describe_method,
 		count: count_method,
-		getToken: getToken,
+		getToken: getToken
 	}
 
 	//include a readonly settings object
@@ -630,6 +626,6 @@ if (typeof module === 'object' && module && typeof module.exports === 'object') 
 }
 
 //end of strict 
-}(this))
+}(this));
 
 
