@@ -1,9 +1,9 @@
 <?php
-
 /**
  * Crudder
- * @copyright Copyright (c) 2019-  D.Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-21 David Konrad, davidkonrad at gmail com
  * @license Licensed under the MIT License; see LICENSE.md
+ *
  */
 
 
@@ -48,7 +48,8 @@ define('Func', serialize(array(
 	'lower' => array('|', '&'),
 	'replace' => array('|', ']'),
 	'reverse' => array('|', '$'),
-	'md5' => array('$', '='),
+	'md5' => array('|', '['),
+	'find_in_set' => array('|', '='),
 
 	'abs' => array('{', ':'),
 	'min' => array('{', ']'),

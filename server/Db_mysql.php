@@ -1,8 +1,9 @@
 <?php
 /**
  * MySQL DbProvider for Crudder
- * @copyright Copyright (c) 2019- david konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-21 David Konrad, davidkonrad at gmail com
  * @license Licensed under the MIT License; see LICENSE.md
+ *
  */
 
 class DbProvider extends DbAbstract {

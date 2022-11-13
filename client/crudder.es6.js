@@ -3,6 +3,13 @@
  *
  * @copyright Copyright (c) 2019-21 David Konrad, davidkonrad at gmail com
  * @license MIT (https://opensource.org/licenses/MIT)
+
+
+-----------  HUSK FIND_IN_SET skal implementeres
+-----------
+husk en måde at rapportere fejl tilbage på, så man ikke behøver loggen
+t.ex ved 21:11:28 08:37:18	SQLSTATE[42S22]: Column not found: 1054 Unknown column 'type' in 'field list'
+ *
  *
 **/
 
@@ -85,7 +92,8 @@ const Crudder = function(p) {
 		strcmp: ['|', '('],
 		substr: ['|', '*'],
 		instr: ['|', '<'],
-		md5: ['$', '='],
+		md5: ['|', '['],
+		find_in_set: ['|', '='],
 
 		abs: ['{', ':'],
 		min: ['{', ']'],
