@@ -571,6 +571,12 @@ const Crudder = function(p) {
 		return process(data)
 	}
 
+	const tables_method = function() {
+		const data = {}
+		data.__action = 'tables'
+		return process(data)
+	}
+
 	const prepared_method = function(fnName, params) {
 		let data = params || {}
 		if (_encrypt && _token) data.__crypt = true
@@ -596,6 +602,7 @@ const Crudder = function(p) {
 		getOne: getone_method,
 		prepared: prepared_method,
 		describe: describe_method,
+		tables: tables_method,
 		count: count_method,
 		getToken: getToken
 	}

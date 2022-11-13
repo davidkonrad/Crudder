@@ -194,7 +194,8 @@ $(document).ready(function() {
 			url: '../../server/crudder.php',	
 			cache: false,
 			beforeSend: function (request) {
-				request.setRequestHeader("Accept", 'application/json, text/plain, */*')
+				//request.setRequestHeader("Accept", 'application/json, text/plain, */*')
+				request.setRequestHeader("Accept", 'application/json, text/plain, application/crudder')
 				request.setRequestHeader("Content-Type", 'application/x-www-form-urlencoded')
 			}
 		},

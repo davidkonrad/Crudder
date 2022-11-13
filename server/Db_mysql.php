@@ -35,6 +35,21 @@ class DbProvider extends DbAbstract {
 		}
 	}
 
+	protected function desc_db() {
+		$res = json_decode( $this->queryJSON('select * from information_schema.tables where table_schema = "'.$this->database.'"') );
+		$ret = array();
+		if (isset($res->error)) {
+			return json_encode( array('describeError' => $res->error) );
+		}
+		foreach($res as $r) {
+			$ret[] = array(
+				'name' => $r->TABLE_NAME,
+				'rowcount' => $r->TABLE_ROWS
+			);
+		}
+		return json_encode($ret);
+	}
+
 	protected function desc($table) {
 		$res = json_decode( $this->queryJSON('describe '.$table) );
 		$ret = array();

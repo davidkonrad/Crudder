@@ -284,6 +284,22 @@ class DbProvider extends DbAbstract {
 		return false;
 	}
 
+	protected function desc_db() {
+		$res = json_decode( $this->queryJSON('select name from sqlite_master where type="table"') );
+		$ret = array();
+		if (isset($res->error)) {
+			return json_encode( array('describeError' => $res->error) );
+		}
+		foreach($res as $r) {
+			if ($r->name !== 'sqlite_sequence') $ret[] = array(
+				'name' => $r->name,
+				'rowcount' => undefined //TODO: get rowcount in subquery
+			);
+		}
+		return json_encode($ret);
+	}
+
+
 	protected function desc($table) {
 		$res = json_decode( $this->queryJSON('PRAGMA table_info(['.$this->un_quote_char($table).'])') );
 		$ret = array();

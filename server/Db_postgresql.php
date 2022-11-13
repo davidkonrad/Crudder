@@ -5,6 +5,14 @@
  * @license Licensed under the MIT License; see LICENSE.md
  */
 
+error_reporting(E_ALL); 
+ini_set('display_errors', '1');
+
+/*
+class DbAbstract {
+}
+*/
+
 class DbProvider extends DbAbstract {
 	private $pdo;
 	private $last_affected;
@@ -43,6 +51,21 @@ class DbProvider extends DbAbstract {
 			if ($this->LOG_ERR) Log::err($e->getMessage());
 			return array('error' => $e->getMessage());
 		}
+	}
+
+	protected function desc_db() {
+		$res = json_decode( $this->queryJSON('select schemaname, relname, n_live_tup from pg_stat_user_tables') );
+		$ret = array();
+		if (isset($res->error)) {
+			return json_encode( array('describeError' => $res->error) );
+		}
+		foreach($res as $r) {
+			$ret[] = array(
+				'name' => $r->relname,
+				'rowcount' => $r->n_live_tup 
+			);
+		}
+		return json_encode($ret);
 	}
 
 	protected function desc($table) {

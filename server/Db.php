@@ -19,6 +19,7 @@ abstract class DbAbstract {
 	protected $insert_return_records = false;
 	protected $LOG_QUERY = false;
 	protected $LOG_ERR = false;
+	abstract protected function desc_db();										//describe database tables
 	abstract protected function desc($table);									//describe a table
 	abstract protected function s($s);												//escape a string
 	abstract protected function exec($SQL);										//perform a query on a fully qualified SQL statement and do not return the result

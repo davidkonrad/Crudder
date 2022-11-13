@@ -26,6 +26,7 @@ args.forEach(function(arg) {
 
 const basic_tests = {
 	reset : require('./basic/reset'),
+	tables : require('./basic/tables'),
 	describe : require('./basic/describe'),
 	populate : require('./basic/populate'),
 	populate_rel : require('./basic/populate_rel'),

@@ -75,6 +75,10 @@ class Crudder extends DbProvider {
 				$this->describe();
 				break;
 
+			case 'tables' :
+				$this->tables();
+				break;
+
 			case 'count' :
 				$this->get($array, true);
 				break;
@@ -601,6 +605,16 @@ class Crudder extends DbProvider {
 			return;
 		}
 		echo $desc === '[]' ? json_encode( array('describeError' => 'Empty result set')) : $desc;
+	}
+
+	private function tables() {
+		$tables = $this->desc_db();
+		$err = $this->error();
+		if ($err !== false) {
+			echo json_encode( array('tablesError' => $this->error() ));
+			return;
+		}
+		echo $tables === '[]' ? json_encode( array('tablesError' => 'Empty result set')) : $tables;
 	}
 
 	private function delete($array) {
