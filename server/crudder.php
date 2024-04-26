@@ -803,7 +803,7 @@ class Crudder extends DbProvider {
 			}
 			$SQL.=' from '.$this->table.' as main ';
 			$SQL.= $SQL_join;
-			if ($params != '') $SQL.= ' where '.$params;
+			if ($params != '') $SQL.= ' where main.'.$params;
 		}
 
 		if (isset($groupBy)) {
