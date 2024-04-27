@@ -140,6 +140,7 @@ const Crudder = function(p) {
 		'current_date': 'curdate',
 		'current_time': 'curtime',
 		'current_timestamp': 'now',
+		'day_name': 'dayname',
 		'lcase': 'lower',
 		'ucase': 'upper',
 		'month_name': 'monthname',
