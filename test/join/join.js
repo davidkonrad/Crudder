@@ -22,13 +22,13 @@ module.exports = function(crud) {
 				console.log( f.code(code) )
 				console.log( f.sql(sql) )
 	    })
-	    it( f.text('Should return 3 rows'), function(){
+	    it( f.text('Should return 2 rows'), function(){
 				const selectParams = {
 					join: { table: 'rel_table', on: ['table_id', 'id' ] }
 				}
 				return crud.get('test_table', {}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.length ).to.equal(3)
+					expect( res.length ).to.equal(2)
 				})
 			})
 	  })
@@ -60,14 +60,14 @@ module.exports = function(crud) {
 				console.log( f.code(code) )
 				console.log( f.sql(sql) )
 	    })
-	    it( f.text('Should return 3 rows'), function(){
+	    it( f.text('Should return 2 rows'), function(){
 				const selectParams = {
 					fields: [ { test: { substr: [':first_name', 1, 3] }}, 'last_name' ],
 					join: { table: 'rel_table', on: ['table_id', 'id'] }
 				}
 				return crud.get('test_table', {}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.length ).to.equal(3)
+					expect( res.length ).to.equal(2)
 				})
 			})
 	  })

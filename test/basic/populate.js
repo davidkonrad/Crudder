@@ -15,7 +15,7 @@ module.exports = function(crud) {
 	describe( f.sectionBasic('populate test data'), function() {
 
 //insert #1
-	  describe( f.header('create() #1'), function() {
+	  describe( f.header('insert() #1'), function() {
 			let code = `crud.insert('test_table', { 
      first_name: 'Arthur', 
      last_name: 'Dent', 
@@ -34,7 +34,7 @@ module.exports = function(crud) {
 	  })
 
 //insert #2
-	  describe( f.header('create() #2'), function() {
+	  describe( f.header('insert() #2'), function() {
       let code = `crud.insert('test_table', { 
      first_name: 'John', 
      last_name: 'Doe', 
@@ -54,7 +54,7 @@ module.exports = function(crud) {
 	  })
 
 //insert #3
-	  describe( f.header('create() #3'), function() {
+	  describe( f.header('insert() #3'), function() {
       let code = `crud.insert('test_table', { 
      first_name: 'Arthur   ', 
      last_name: '    Dent', 

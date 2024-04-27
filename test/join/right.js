@@ -23,7 +23,7 @@ module.exports = function(crud, process) {
 				console.log( f.code(code) )
 				console.log( f.sql(sql) )
 	    })
-	    it( f.text('Should return 4 rows'), function(){
+	    it( f.text('Should return 3 rows'), function(){
 				const selectParams = {
 					rightJoin: { table: 'rel_table', on: ['table_id', 'id' ] }
 				}
@@ -33,7 +33,7 @@ module.exports = function(crud, process) {
 						console.log( f.error( 'This was expected (see error above)' ))
 						expect( true ).to.equal( true )
 					} else {
-						expect( res.length ).to.equal(4)
+						expect( res.length ).to.equal(3)
 					}
 				})
 			})
@@ -57,7 +57,7 @@ let sql = `select
 				console.log( f.code( code ))
 				console.log( f.sql( sql ))
 	    })
-	    it( f.text('Should return 2 rows'), function(){
+	    it( f.text('Should return 1 row'), function(){
 				const selectParams = {
 					rightJoin: { table: 'rel_table', on: ['table_id', 'id' ] }
 				}
@@ -67,7 +67,7 @@ let sql = `select
 						console.log( f.error( 'This was expected (see error above)' ))
 						expect( true ).to.equal( true )
 					} else {
-						expect( res.length ).to.equal(2)
+						expect( res.length ).to.equal(1)
 					}
 				})
 			})

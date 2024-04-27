@@ -19,6 +19,7 @@ abstract class DbAbstract {
 	protected $insert_return_records = false;
 	protected $LOG_QUERY = false;
 	protected $LOG_ERR = false;
+	//protected $pdo;
 	abstract protected function desc_db();										//describe database tables
 	abstract protected function desc($table);									//describe a table
 	abstract protected function s($s);												//escape a string
@@ -66,8 +67,64 @@ abstract class DbAbstract {
 		$s = rtrim($s, $this->quote_char);
 		return $s;
 	}
+
+//----------------------------------------------------
+/*
+	protected function exec($SQL) {
+		if ($this->LOG_QUERY) Log::query($SQL);
+		try {
+			$result = $this->pdo->query($SQL);
+			$this->last_affected = is_object($result) ? $result->rowCount() : -1;
+		} catch(PDOException $e) {
+			if ($this->LOG_ERR) Log::err($e->getMessage());
+			return array('error' => $e->getMessage());
+		}
+	}
+
+	protected function query($SQL) {
+		if ($this->LOG_QUERY) Log::query($SQL);
+		try {
+			$result = $this->pdo->query($SQL);
+			if (is_object($result)) $this->last_affected = $result->rowCount();
+			if (!$result instanceof PDOStatement) {
+				return array('error' => $this->pdo->errorInfo() );
+			}
+			return $result;
+		} catch(PDOException $e) {
+			if ($this->LOG_ERR) Log::err($e->getMessage());
+			return array('error' => $e->getMessage());
+		}
+	}
+
+	protected function queryArray($SQL) {
+		$result = $this->query($SQL);
+		if (!$result instanceof PDOStatement) {
+			return json_encode($result);
+		}
+		$return = array();
+		while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
+			$return[] = $row;
+		}
+		return $return;
+	}
+
+	protected function queryJSON($SQL) {
+		$result = $this->query($SQL);
+		if (!$result instanceof PDOStatement) {
+			return json_encode($result);
+		}
+		$return = array();
+		while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
+			$return[] = $row;
+		}
+		return json_encode($return);
+	}
+*/
+
 }
 
+
+//------------------------------------------------
 //A small log
 class Log {
 	static private function ts() {
