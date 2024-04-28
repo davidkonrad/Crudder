@@ -160,7 +160,7 @@ const Crudder = function(p) {
 		paramParam: '±',
 		joinFieldParam: '&',
 		clause: '@',
-		and: '£',
+		and: '%', 
 		or: '$',
 		where: '!',
 		noob: '/¤/',

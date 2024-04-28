@@ -1,8 +1,12 @@
 <?php
-/**
+
+/*
  * Crudder
- * @copyright Copyright (c) 2019-  D.Konrad, davidkonrad at gmail com
- * @license Licensed under the MIT License; see LICENSE
+ *
+ * (c) 2019- David Konrad <davidkonrad at gmail com>
+ *
+ * Licensed under the MIT License; see LICENSE
+ *
  */
 
 /** Uncomment if you need it */
@@ -333,8 +337,8 @@ class Crudder extends DbProvider {
 			$match = false;
 			$value = utf8_decode($value);
 			$key = $this->sanitizeKey($key);
-			
 			$op = array_search($key[0], Symbols::andOrWhere());
+
 			if ($op === 0) {
 				if ($r !='') $r.=' and '; 
 				$key = substr($key, 1);
@@ -618,7 +622,7 @@ class Crudder extends DbProvider {
 	}
 
 	private function delete($array) {
-		Log::debug($array);
+		//Log::debug($array);
 		$where = $this->getWhereParams($array);
 		$id = isset($array['id']) ? $array['id'] : false;
 
@@ -745,7 +749,7 @@ class Crudder extends DbProvider {
 		}
 		if (isset($array['__groupBy'])) {
 			$groupBy = ' group by '.$array['__groupBy'];
-			Log::debug($groupBy);
+			//Log::debug($groupBy);
 			unset($array['__groupBy']);
 		}
 

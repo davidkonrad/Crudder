@@ -121,7 +121,7 @@ class Symbols {
 		return $FuncU11d; 
 	}
 
-	public static $_and = '£';
+	public static $_and = '%'; 
 	public static $_or = '$';
 	public static $_where = '!';
 
