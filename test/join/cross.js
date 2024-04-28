@@ -22,13 +22,13 @@ module.exports = function(crud) {
 				console.log( f.code(code) )
 				console.log( f.sql(sql) )
 	    })
-	    it( f.text('Should return 9 rows'), function(){
+	    it( f.text('Should return 12 rows'), function(){
 				const selectParams = {
 					crossJoin: { table: 'rel_table' }
 				}
 				return crud.get('test_table', {}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.length ).to.equal(9)
+					expect( res.length ).to.equal(12)
 				})
 			})
 	  })

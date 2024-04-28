@@ -170,7 +170,7 @@ class DbProvider extends DbAbstract {
 
 			case 'week':
 				return Symbols::isNull($p[0])
-					? "strftime('%W', date('now', 'localtime'))+1"
+					? "strftime('%W', date('now', 'localtime'))"
 					: "strftime('%W', ".$this->fieldOrStr($p[0]).")+1";
 				break;
 

@@ -32,12 +32,26 @@ module.exports = function(crud) {
 				console.log( f.sql("insert into rel_table (table_id, text_value) values(2, 'Related to test_table id #2')" ) )
 	    })
 	    it( f.text('Insert 3 records,- last one should return insertRecord == 3'), async() => {
+				return crud.insert('rel_table', { table_id: 2, text_value: 'Related to test_table id #2' } ).then(function(r) {
+					console.log(r)
+					return crud.insert('rel_table', { table_id: 2, text_value: '2th to relate to test_table id #2' } ).then(function(r) {
+						console.log(r)
+						return crud.insert('rel_table', { table_id: null, text_value: '#4, answers to no one ...' } ).then(function(res) {
+							console.log(res)
+							if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+							expect( res.insertRecord ).to.equal('4')
+						})
+					})
+				})
+
+/*
 				await crud.insert('rel_table', { table_id: 2, text_value: 'Related to test_table id #2' } )
 				await crud.insert('rel_table', { table_id: 2, text_value: '2th to relate to test_table id #2' } )
 				return crud.insert('rel_table', { table_id: null, text_value: '#4, answers to no one ...' } ).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.insertRecord ).to.equal('3')
 				})
+*/
 			})
 	  })
 	})

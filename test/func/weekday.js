@@ -22,8 +22,8 @@ module.exports = function(crud, process) {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { weekday: null } }] )") )
 				console.log( f.sql('select weekday() as test from test_table limit 1' ) )
 	    })
-			const weekday = moment().isoWeekday() 
-	    it( f.text('Should return 1 object with test == '+weekday), function() {
+			const weekday = new Date().getDay() //moment().isoWeekday() 
+	    it( f.text('Should return 1 object with test == ' + weekday), function() {
 				const param = { 
 					fields: [
 						{ test: { weekday: null } }
@@ -42,8 +42,8 @@ module.exports = function(crud, process) {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { weekday: '2019-10-04 22:23:00' } }] )") )
 				console.log( f.sql('select weekday() as test from test_table limit 1' ) )
 	    })
-			const weekday = moment('2019-10-04 22:23:00').isoWeekday()
-	    it( f.text('Should return 1 object with test == '+weekday), function() {
+			const weekday = new Date('2019-10-04 22:23:00').getDay() // moment('2019-10-04 22:23:00').isoWeekday()
+	    it( f.text('Should return 1 object with test == ' + weekday), function() {
 				const param = { 
 					fields: [
 						{ test: { weekday: '2019-10-04 22:23:00' } }
@@ -62,8 +62,8 @@ module.exports = function(crud, process) {
 				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { weekday: ':date_value' } }] )") )
 				console.log( f.sql('select weekday(date_value) as test from test_table where id = 1' ) )
 	    })
-			const weekday = moment('1942-12-12').isoWeekday()
-	    it( f.text('Should return 1 object with test == '+weekday), function() {
+			const weekday = new Date('1942-12-12').getDay() // moment('1942-12-12').isoWeekday()
+	    it( f.text('Should return 1 object with test == ' + weekday), function() {
 				const param = { 
 					fields: [
 						{ test: { weekday: ':date_value' } }

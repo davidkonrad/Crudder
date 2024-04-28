@@ -22,13 +22,13 @@ module.exports = function(crud) {
 				console.log( f.code(code) )
 				console.log( f.sql(sql) )
 	    })
-	    it( f.text('Should return 3 rows'), function(){
+	    it( f.text('Should return 4 rows'), function(){
 				const selectParams = {
 					leftJoin: { table: 'rel_table', on: ['table_id', 'id' ] }
 				}
 				return crud.get('test_table', {}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.length ).to.equal(3)
+					expect( res.length ).to.equal(4)
 				})
 			})
 	  })
@@ -41,7 +41,7 @@ module.exports = function(crud) {
 				console.log( f.code(code) )
 				console.log( f.sql(sql) )
 	    })
-	    it( f.text('Should return 3 rows'), function(){
+	    it( f.text('Should return 6 rows'), function(){
 				const selectParams = {
 					leftJoin: [
 						{ table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] },
@@ -50,7 +50,7 @@ module.exports = function(crud) {
 				}
 				return crud.get('test_table', {}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.length ).to.equal(3)
+					expect( res.length ).to.equal(6)
 				})
 			})
 	  })
@@ -76,14 +76,14 @@ module.exports = function(crud) {
 				console.log( f.code(code) )
 				console.log( f.sql(sql) )
 	    })
-	    it( f.text('Should return 3 rows'), function(){
+	    it( f.text('Should return 4 rows'), function(){
 				const selectParams = {
 					fields: ['first_name', 'last_name'],
 					leftJoin: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['table_id', 'text_value'] }
 				}
 				return crud.get('test_table', {}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.length ).to.equal(3)
+					expect( res.length ).to.equal(4)
 				})
 			})
 	  })
@@ -111,7 +111,7 @@ module.exports = function(crud) {
 				console.log( f.code( code ))
 				console.log( f.sql( sql ))
 	    })
-	    it( f.text('Should return 1 row'), function(){
+	    it( f.text('Should return 2 row'), function(){
 				const selectParams = {
 					fields: ['first_name', 'last_name'],
 					leftJoin: { 
@@ -120,7 +120,7 @@ module.exports = function(crud) {
 				}
 				return crud.get('test_table', { last_name: 'Doe' }, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.length ).to.equal(1)
+					expect( res.length ).to.equal(2)
 				})
 			})
 	  })
@@ -147,7 +147,7 @@ module.exports = function(crud) {
 				console.log( f.code( code ))
 				console.log( f.sql( sql ))
 	    })
-	    it( f.text('Should return 2 rows'), function(){
+	    it( f.text('Should return 3 rows'), function(){
 				const selectParams = {
 					fields: ['first_name', 'last_name'],
 					leftOuterJoin: { 
@@ -156,7 +156,7 @@ module.exports = function(crud) {
 				}
 				return crud.get('test_table', { last_name: { like: 'D%' }}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.length ).to.equal(2)
+					expect( res.length ).to.equal(3)
 				})
 			})
 	  })

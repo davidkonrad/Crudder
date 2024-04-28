@@ -29,7 +29,7 @@ module.exports = function(crud) {
 				}
 				return crud.getOne('test_table', {}, param).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.test ).to.equal('160')
+					expect( parseInt(res.test) ).to.equal(160)
 				})
 			})
 	  })
