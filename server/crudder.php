@@ -748,8 +748,8 @@ class Crudder extends DbProvider {
 			unset($array['__orderBy']);
 		}
 		if (isset($array['__groupBy'])) {
-			$groupBy = ' group by '.$array['__groupBy'];
-			//Log::debug($groupBy);
+			//$groupBy = ' group by '.$array['__groupBy'];
+			$groupBy = !$joins ? ' group by '.$array['__groupBy'] : ' group by main.'.$array['__groupBy'];
 			unset($array['__groupBy']);
 		}
 
