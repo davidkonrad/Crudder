@@ -499,6 +499,7 @@ class Crudder extends DbProvider {
 					case 'count':
 					case 'now': 
 					case 'unix_timestamp':
+					case 'group_concat':
 						$v = explode(Symbols::$fieldParamSep, $value[1]);
 
 						$alias = $this->fnAlias($func, $v);

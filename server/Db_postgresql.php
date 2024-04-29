@@ -135,6 +135,13 @@ SQL;
 				return 'chr('.$this->fieldOrStr($p[0]).')';
 				break;
 
+			case 'group_concat' :
+				//echo 'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTt';
+				return Symbols::isNull($p[0])	
+					? false
+					: "string_agg(distinct ".$this->fieldOrStr($p[0])."::text, ',')";	
+				break;
+
 			case 'date_format':
 				return 'to_char('.$this->fieldOrStr($p[0]).'::date,'.$this->s($p[1]).')::text';
 				break;

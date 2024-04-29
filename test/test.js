@@ -62,6 +62,7 @@ const string_tests = {
 	char_length: require('./func/char_length'),
 	length: require('./func/length'),
 	concat: require('./func/concat'),
+	group_concat: require('./func/group_concat'),
 	trim: require('./func/trim'),
 	upper: require('./func/upper'),
 	lower: require('./func/lower'),
@@ -158,7 +159,6 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 ;[
 	basic_tests,
 	andor_tests,
-
 	datetime_tests,
 	join_tests,
 	string_tests,
