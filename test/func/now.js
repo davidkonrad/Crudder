@@ -37,8 +37,8 @@ module.exports = function(crud) {
 			})
 	  })
 
-		// current_timestamp() alias
-	  describe( f.header('current_timestamp() alias'), function() {
+		// now() alias current_timestamp()
+	  describe( f.header('now() alias current_timestamp()'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { current_timestamp: null } }] )") )
 				console.log( f.sql('select currrent_timestamp() as test from test_table limit 1' ) )

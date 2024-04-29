@@ -55,7 +55,7 @@ module.exports = function(crud) {
 	  })
 
 		// character_length() alias field
-	  describe( f.header('character_length() alias field'), function() {
+	  describe( f.header('char_length() alias character_length() field'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { character_length: ':last_name' } }} )") )
 				console.log( f.sql('select last_name, character_length(last_name) as test from test_table where id = 1' ) )

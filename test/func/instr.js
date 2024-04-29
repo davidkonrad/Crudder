@@ -53,7 +53,7 @@ module.exports = function(crud) {
 			})
 	  })
 
-		// position() alias, field, search
+		// instr() alias position(), field, search
 	  describe( f.header('position() alias, field, search'), function() {
 			before(function() {
 				console.log( f.code("crud.readOne('test_table', { id: 1 }, { fields: [{ test: { position: ':first_name', 'hur'] } }] )") )

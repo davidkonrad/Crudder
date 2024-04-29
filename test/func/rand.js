@@ -55,6 +55,26 @@ module.exports = function(crud) {
 			})
 	  })
 
+		// rand() alias random() with seed
+	  describe( f.header('rand() alias random() with seed'), function() {
+			before(function() {
+				console.log( f.code("crud.getOne('test_table', {}, { fields: ['last_name', { test: { random: 0.5 } }] })") )
+				console.log( f.sql('select last_name, rand(0.5) as test from test_table limit 1' ) )
+	    })
+	    it( f.text('Should return 1 object with test = float > 0'), function() {
+				const param = { 
+					fields: [
+						'last_name', 
+						{ test: { random: 0.5 } }
+					]
+				}
+				return crud.getOne('test_table', {}, param).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( Math.abs(res.test) ).to.be.at.least(0)
+				})
+			})
+	  })
+
 	})
 
 }

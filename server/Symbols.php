@@ -91,19 +91,21 @@ define('Func', serialize(array(
 )));
 
 $fu11d = unserialize(Func);
+
 define('Func_aliases', serialize(array(
-	'ceil' => $fu11d['ceiling'],
-	'substring' => $fu11d['substr'],
+	'average' => $fu11d['avg'],
 	'character_length' => $fu11d['char_length'],
-	'lcase' => $fu11d['lower'],
-	'ucase' => $fu11d['upper'],
-	'random' => $fu11d['rand'],
-	'month_name' => $fu11d['monthname'],
+	'ceil' => $fu11d['ceiling'],
 	'current_date' => $fu11d['curdate'],
 	'current_time' => $fu11d['curtime'],
 	'current_timestamp' => $fu11d['now'],
+	'lcase' => $fu11d['lower'],
+	'month_name' => $fu11d['monthname'],
 	'position' => $fu11d['instr'],
+	'random' => $fu11d['rand'],
+	'substring' => $fu11d['substr'],
 	'trunc' => $fu11d['truncate'],
+	'ucase' => $fu11d['upper']
 )));
 
 $OperatorsU11d = unserialize(Operators);

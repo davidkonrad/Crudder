@@ -80,8 +80,8 @@ module.exports = function(crud) {
 			})
 	  })
 
-		// substring() alias
-	  describe( f.header('substring() alias field'), function() {
+		// substr() alias substring() on field
+	  describe( f.header('substr() alias substring() on field'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { substring: [':first_name', 1, 3] }})") )
 				console.log( f.sql('select last_name, substr(first_name, 1, 3) as test from test_table where id = 1 limit 1' ) )

@@ -55,8 +55,8 @@ module.exports = function(crud) {
 			})
 	  })
 
-		// ucase() alias on field
-	  describe( f.header('ucase() alias on field'), function() {
+		// upper() alias ucase() on field
+	  describe( f.header('upper() alias ucase() on field'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { ucase: ':last_name' }} ]} )") )
 				console.log( f.sql('select ucase(last_name) as test from test_table where id = 1' ) )

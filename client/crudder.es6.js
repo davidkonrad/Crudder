@@ -135,19 +135,20 @@ const Crudder = function(p) {
 	}
 
 	const funcAliases = {
-		'character_length': 'char_length',
-		'ceil': 'ceiling',
-		'current_date': 'curdate',
-		'current_time': 'curtime',
-		'current_timestamp': 'now',
-		'day_name': 'dayname',
-		'lcase': 'lower',
-		'ucase': 'upper',
-		'month_name': 'monthname',
-		'random': 'rand',
-		'trunc': 'truncate',
-		'position': 'instr',
-		'substring': 'substr',
+		average: 'avg',
+		character_length: 'char_length',
+		ceil: 'ceiling',
+		current_date: 'curdate',
+		current_time: 'curtime',
+		current_timestamp: 'now',
+		day_name: 'dayname',
+		lcase: 'lower',
+		month_name: 'monthname',
+		position: 'instr',
+		random: 'rand',
+		substring: 'substr',
+		trunc: 'truncate',
+		ucase: 'upper',
 	}
 
 	for (let alias in funcAliases) {

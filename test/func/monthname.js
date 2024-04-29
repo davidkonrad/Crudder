@@ -98,7 +98,7 @@ module.exports = function(crud) {
 	  })
 
 		// month_name() alias
-	  describe( f.header('month_name() alias on field'), function() {
+	  describe( f.header('monthname() alias month_name() on field'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', { id:1 }, { fields: [{ test: { month_name: ':date_value' } }] )") )
 				console.log( f.sql('select month_name(date_value) as test from test_table limit 1' ) )

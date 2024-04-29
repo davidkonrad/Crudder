@@ -38,7 +38,7 @@ module.exports = function(crud) {
 	  })
 
 		// current_date() alias
-	  describe( f.header('current_date() alias'), function() {
+	  describe( f.header('curdate() alias current_date()'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { current_date: null } }] )") )
 				console.log( f.sql('select first_name, curdate() as test from test_table limit 1' ) )

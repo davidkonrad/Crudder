@@ -56,7 +56,7 @@ module.exports = function(crud) {
 	  })
 
 		// lcase() alias on field
-	  describe( f.header('lcase() alias on field'), function() {
+	  describe( f.header('lower() alias lcase() on field'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { lcase: ':last_name' } }} )") )
 				console.log( f.sql('select last_name, lcase(last_name) as test from test_table where id = 1' ) )
