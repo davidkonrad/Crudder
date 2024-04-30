@@ -1,7 +1,8 @@
 <?php
 /**
  * SQLite DbProvider for Crudder
- * @copyright Copyright (c) 2019- david konrad, davidkonrad at gmail com
+ * (c) 2019- David konrad, <davidkonrad at gmail com>
+ *
  * @license Licensed under the MIT License; see LICENSE.md
  */
 
@@ -114,6 +115,12 @@ class DbProvider extends DbAbstract {
 				return "strftime(".$this->s($p[1]).", ".$this->fieldOrStr($p[0]).")";
 				break;	
 
+			case 'group_concat':
+				if (Symbols::isNull($p[0])) return 'force_error()'; 
+				if (count($p) === 1) return "group_concat(".$this->fieldOrStr($p[0]).")";
+				if (count($p) === 2) return "group_concat(".$this->fieldOrStr($p[0]).", ".$this->fieldOrStr($p[1]).")";
+				break;
+	
 			case 'rand':
 				return 'random()';
 				break;
@@ -293,7 +300,7 @@ class DbProvider extends DbAbstract {
 		foreach($res as $r) {
 			if ($r->name !== 'sqlite_sequence') $ret[] = array(
 				'name' => $r->name,
-				'rowcount' => undefined //TODO: get rowcount in subquery
+				'rowcount' => 0 //TODO: get rowcount in subquery
 			);
 		}
 		return json_encode($ret);

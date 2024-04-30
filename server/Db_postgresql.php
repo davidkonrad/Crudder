@@ -136,10 +136,9 @@ SQL;
 				break;
 
 			case 'group_concat' :
-				//echo 'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTt';
-				return Symbols::isNull($p[0])	
-					? false
-					: "string_agg(distinct ".$this->fieldOrStr($p[0])."::text, ',')";	
+				if (Symbols::isNull($p[0])) return false;
+				if (count($p) === 1) return "string_agg(distinct ".$this->fieldOrStr($p[0])."::text, ',')";	
+				return "string_agg(distinct ".$this->fieldOrStr($p[0])."::text, ".$this->fieldOrStr($p[1]).")";
 				break;
 
 			case 'date_format':

@@ -141,6 +141,12 @@ class DbProvider extends DbAbstract {
 					: 'ltrim('.$this->fieldOrStr($p[0]).')';
 				break;
 
+			case 'group_concat': 
+				if (Symbols::isNull($p[0])) return 'force_error()'; 
+				if (count($p) === 1) return "group_concat(".$this->fieldOrStr($p[0]).")";
+				if (count($p) === 2) return "group_concat(".$this->fieldOrStr($p[0])." SEPARATOR ".$this->fieldOrStr($p[1]).")";
+				break;
+
 			case 'date':
 				return $p[0] === 'now'
 					? 'curdate()'
