@@ -1,14 +1,14 @@
 /**
  * crudder test
  *
- * @copyright Copyright (c) 2019 David Konrad, davidkonrad at gmail com
+ * (c) 2019- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
 const chalk = require('chalk')
 const indent = '      '
-const b = (s) => ' '+s+' ' //beautify
+const b = (s) => ' ' + s + ' ' //beautify
 
 const old_log = console['log'].bind(console)
 console['log'] = function() {
@@ -20,7 +20,7 @@ module.exports = {
 	indent: indent,
 	code: function(s) {
 		s = s.split(/\n/)
-		s = s.join("\r\n"+indent)
+		s = s.join("\r\n" + indent)
 		return process.show_code
 			? chalk.blue.bold( indent + '{} ') + chalk.yellow.bold(s)
 			: ''
@@ -39,6 +39,15 @@ module.exports = {
 	},
 	sectionBasic: function(s) {
 		return chalk.white.bgBlue.bold( b(s) )
+	},
+	sectionDateTime: function(s) {
+		return chalk.yellow.bgBlack.bold( b(s) )
+	},
+	sectionString: function(s) {
+		return chalk.magentaBright.bgBlack.bold( b(s) )
+	},
+	sectionMath: function(s) {
+		return chalk.cyanBright.bgBlack.bold( b(s) )
 	},
 	sectionJoin: function(s) {
 		return chalk.bgMagenta.bold( b(s) )
