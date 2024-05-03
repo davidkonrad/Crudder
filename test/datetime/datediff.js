@@ -53,7 +53,7 @@ module.exports = function(crud) {
 	  })
 
 		// datediff() on field, after date
-	  describe( f.header('datediff() field, before date'), function() {
+	  describe( f.header('datediff() field, after date'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { datediff: [':date_value', '1943-12-12'] } }} )") )
 				console.log( f.sql('select datediff(date_value, "1943-12-12") as test from test_table where id = 1' ) )
