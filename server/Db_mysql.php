@@ -121,6 +121,23 @@ class DbProvider extends DbAbstract {
 		return $this->pdo->lastInsertId();
 	}
 
+	protected function nativeAlias($fn) {
+		return $fn;
+/*
+		$fn = strtolower(substr($fn, 0, -2));
+		switch ($fn) {
+			case 'curdate':
+			case 'now':
+				return "date('now')";
+				break;
+			
+			default:
+				return $fn.'()';
+				break;
+		}
+*/
+	}
+
 	protected function fnAlias($fn, $p = array()) {
 		switch ($fn) {
 			case 'trim':

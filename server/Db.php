@@ -30,6 +30,7 @@ abstract class DbAbstract {
 	abstract protected function affected($args = null);				//return affected rows
 	abstract protected function lastInsertId($args = null);		//return last insert Id
 	abstract protected function fnAlias($fn, $p = array()); 	//return function alias
+	abstract protected function nativeAlias($fn);							//return native function alias
 	abstract protected function exprAlias($expr, $field, $value); //return expr alias
 
 	public function __construct() {

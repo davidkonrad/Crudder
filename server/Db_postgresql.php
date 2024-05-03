@@ -108,6 +108,23 @@ SQL;
 		}
 	}
 
+	protected function nativeAlias($fn) {
+		$fn = strtolower(substr($fn, 0, -2));
+		switch ($fn) {
+			case 'curdate' :
+				return 'CURRENT_DATE';
+				break;
+
+			case 'curtime' :
+				return 'CURRENT_TIME';
+				break;
+
+			default: 
+				return $fn.'()';
+				break;
+		}
+	}			
+
 	protected function fnAlias($fn, $p = array()) {
 		switch ($fn) {
 			case 'curdate':

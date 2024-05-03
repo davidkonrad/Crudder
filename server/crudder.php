@@ -361,22 +361,20 @@ class Crudder extends DbProvider {
 		return $r;
 	}
 
-/*
 	protected function isFunction($param) {
-		//return isset($param[0]) && $param[0] === Symbols::$fieldIndicator;
-		return isset($param[0]) && substr($param, -2) === Symbols::$functionIndicator;
+		return strlen($param) > 3 && substr($param, -2) === Symbols::$functionIndicator;
 	}
-*/
 
 	protected function isField($param) {
 		return isset($param[0]) && $param[0] === Symbols::$fieldIndicator;
 	}
 
 	protected function fieldOrStr($param) {
-		return $this->isField($param)
-			? $this->TABLE_PREFIX.$this->quote_char(substr($param, 1))
-			: $this->s($param);
+		if ($this->isField($param)) return $this->TABLE_PREFIX.$this->quote_char(substr($param, 1));
+		if ($this->isFunction($param)) return $this->nativeAlias($param);
+		return $this->s($param);
 	}
+
 /*
 ------------------
 protected function isField($param) {

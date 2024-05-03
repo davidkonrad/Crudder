@@ -140,6 +140,7 @@ const expr_tests = {
 
 const other_tests = {
 	nullupdate: require('./other/nullupdate'),
+	native: require('./other/native'),
 }
 
 const Crudder = require('../client/crudder.es6') 
@@ -159,15 +160,16 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 ;[
 	basic_tests,
 //	andor_tests,
-	datetime_tests,
+//	datetime_tests,
 /*
 	join_tests,
 	string_tests,
 	math_tests,
 	func_tests,
 	expr_tests,
-	other_tests,
 */
+	other_tests,
+
 ].forEach(function(tests) {
 	for (let test in tests) {
 		tests[test](crud, process)

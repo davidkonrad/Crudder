@@ -93,6 +93,20 @@ class DbProvider extends DbAbstract {
 		}
 	}
 
+	protected function nativeAlias($fn) {
+		$fn = strtolower(substr($fn, 0, -2));
+		switch ($fn) {
+			case 'curdate':
+			case 'now':
+				return "date('now')";
+				break;
+			
+			default:
+				return $fn.'()';
+				break;
+		}
+	}
+
 	protected function fnAlias($fn, $p = array()) {
 		switch ($fn) {
 			case 'char_length':
