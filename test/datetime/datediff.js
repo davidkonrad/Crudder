@@ -71,6 +71,25 @@ module.exports = function(crud) {
 			})
 	  })
 
+		// datediff() on field as second param, before date
+	  describe( f.header('datediff() field as second param, before date'), function() {
+			before(function() {
+				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { datediff: ['1941-12-12', ':date_value'] } }} )") )
+				console.log( f.sql('select datediff("1941-12-12", date_value) as test from test_table where id = 1' ) )
+	    })
+	    it( f.text('Should return 1 object with test == -365'), function() {
+				const param = { 
+					fields: [
+						{ test: { datediff: ['1941-12-12', ':date_value'] } }
+					]
+				}
+				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( parseInt(res.test) ).to.equal(-365)
+				})
+			})
+	  })
+
 		// datediff() date1, date2
 	  describe( f.header('datediff() from, to'), function() {
 			before(function() {
