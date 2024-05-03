@@ -153,6 +153,11 @@ class DbProvider extends DbAbstract {
 					: 'date('.$this->fieldOrStr($p[0]).')';
 				break;
 
+			case 'datediff': 
+				if (count($p) !== 2) return 'force_error()'; 
+				return "datediff(".$this->fieldOrStr($p[0]).", ".$this->fieldOrStr($p[1]).")";
+				break;
+
 			case 'date_trunc':
 				switch (strtolower($p[0])) {
 					/* we skip millennium, century, decade, quarter, week, milliseconds, microseconds */

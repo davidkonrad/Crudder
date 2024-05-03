@@ -138,6 +138,7 @@ class Symbols {
 	public static $joinFieldParamSep = '&';
 	public static $fieldParamParamSep = '±';
 	public static $fieldIndicator = ':';
+	public static $functionIndicator = '()';
 	public static $clauseSep = '@';
 	public static $leftjoinSep = '^';
 
