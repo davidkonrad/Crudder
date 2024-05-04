@@ -84,6 +84,11 @@ class DbProvider extends DbAbstract {
 				return null;
 			});
 
+			$this->pdo->sqliteCreateFunction('find_in_set', function($find = null, $set = null) {
+				$set = explode(',', $set);
+				return array_search($find, $set) + 1;
+			});
+
 			//set db_quote_char
 			$this->db_quote_char = $this->s('')[0];
 

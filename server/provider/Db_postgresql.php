@@ -14,7 +14,7 @@ class DbAbstract {
 */
 
 class DbProvider extends DbAbstract {
-	private $pdo;
+	//private $pdo;
 	private $last_affected;
 	protected $quote_char = '';
 
@@ -46,6 +46,17 @@ class DbProvider extends DbAbstract {
 
 			//set db_quote_char
 			$this->db_quote_char = $this->s('')[0];
+
+			$this->pdo->exec("CREATE OR REPLACE FUNCTION find_in_set(str text, strlist text)
+				RETURNS int AS $$
+				SELECT i
+					FROM generate_subscripts(string_to_array($2,','),1) g(i)
+					WHERE (string_to_array($2, ','))[i] = $1
+					UNION ALL
+					SELECT 0
+					LIMIT 1
+				$$ LANGUAGE sql STRICT;
+			");
 
 		} catch(PDOException $e) {
 			if ($this->LOG_ERR) Log::err($e->getMessage());
@@ -158,6 +169,12 @@ SQL;
 				return "string_agg(distinct ".$this->fieldOrStr($p[0])."::text, ".$this->fieldOrStr($p[1]).")";
 				break;
 
+/*
+			case 'find_in_set':
+				//return $this->fieldOrStr($p[0])."::text = array_position(string_to_array(".$this->s($p[1]).", ','), ".$this->s($p[0]).")";
+				return "array_position(string_to_array(".$this->s($p[1]).", ','), ".$this->fieldOrStr($p[0]).")";
+				break;
+*/
 			case 'date_format':
 				return 'to_char('.$this->fieldOrStr($p[0]).'::date,'.$this->s($p[1]).')::text';
 				break;

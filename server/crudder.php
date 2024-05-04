@@ -375,21 +375,6 @@ class Crudder extends DbProvider {
 		return $this->s($param);
 	}
 
-/*
-------------------
-protected function isField($param) {
-		return isset($param[0]) && $param[0] === Symbols::$fieldIndicator;
-	}
-
-	protected function fieldOrStr($param) {
-		return $this->isField($param)
-			? $this->TABLE_PREFIX.$this->quote_char(substr($param, 1))
-			: $this->s($param);
-	}
-
------------------
-*/
-
 	private function matchField($field) {
 		foreach (Symbols::func() as $func => $delims) {
 			if (preg_match('/\\'.$delims[0].'(.*?)\\'.$delims[1].Symbols::$fieldSep.'/', $field, $name)) {
@@ -469,6 +454,7 @@ protected function isField($param) {
 					case 'power':
 					case 'sqrt':
 					case 'truncate':
+					case 'find_in_set':
 						$v = explode(Symbols::$fieldParamSep, $value[1]);
 						$alias = $this->fnAlias($func, $v);
 						if ($alias !== false) return $alias.' as '.$fieldName;
@@ -643,7 +629,6 @@ protected function isField($param) {
 	}
 
 	private function delete($array) {
-		//Log::debug($array);
 		$where = $this->getWhereParams($array);
 		$id = isset($array['id']) ? $array['id'] : false;
 
@@ -769,7 +754,6 @@ protected function isField($param) {
 			unset($array['__orderBy']);
 		}
 		if (isset($array['__groupBy'])) {
-			//$groupBy = ' group by '.$array['__groupBy'];
 			$groupBy = !$joins ? ' group by '.$array['__groupBy'] : ' group by main.'.$array['__groupBy'];
 			unset($array['__groupBy']);
 		}

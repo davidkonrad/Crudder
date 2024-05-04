@@ -117,6 +117,7 @@ const math_tests = {
 const func_tests = {
 	truncate: require('./func/truncate'),
 	md5: require('./func/md5'),
+	find_in_set: require('./func/find_in_set'),
 	$func: require('./func/$func.js'),
 }
 
