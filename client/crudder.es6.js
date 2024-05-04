@@ -145,6 +145,7 @@ const Crudder = function(p) {
 		current_timestamp: 'now',
 		day_name: 'dayname',
 		lcase: 'lower',
+		mid: 'substr',
 		month_name: 'monthname',
 		position: 'instr',
 		random: 'rand',

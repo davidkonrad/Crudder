@@ -102,6 +102,7 @@ define('Func_aliases', serialize(array(
 	'current_time' => $fu11d['curtime'],
 	'current_timestamp' => $fu11d['now'],
 	'lcase' => $fu11d['lower'],
+	'mid' => $fu11d['substr'],
 	'month_name' => $fu11d['monthname'],
 	'position' => $fu11d['instr'],
 	'random' => $fu11d['rand'],
