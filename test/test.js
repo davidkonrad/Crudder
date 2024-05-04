@@ -1,7 +1,7 @@
 /**
- * Crudder Test
+ * crudder Test
  *
- * (c) 2019- David Konrad, <davidkonrad at gmail com>
+ * (c) 2024- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -159,15 +159,13 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 //if you not want to run all test, comment out test groups from the array below
 ;[
 	basic_tests,
-//	andor_tests,
-//	datetime_tests,
-/*
+	andor_tests,
+	datetime_tests,
 	join_tests,
 	string_tests,
 	math_tests,
 	func_tests,
 	expr_tests,
-*/
 	other_tests,
 
 ].forEach(function(tests) {

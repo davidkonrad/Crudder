@@ -15,8 +15,8 @@
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 
-include dirname(__FILE__).'/Symbols.php';
-include dirname(__FILE__).'/Db.php'; 
+include dirname(__FILE__).'/provider/Symbols.php';
+include dirname(__FILE__).'/provider/Db.php'; 
 include dirname(__FILE__).'/Prepared.php';
 
 class Crudder extends DbProvider {

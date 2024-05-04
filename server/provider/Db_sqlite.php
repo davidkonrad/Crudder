@@ -7,7 +7,7 @@
  */
 
 class DbProvider extends DbAbstract {
-	private $pdo;
+	//private $pdo;
 	private $last_affected;
 
 	public function __construct() { 
