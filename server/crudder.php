@@ -408,9 +408,17 @@ class Crudder extends DbProvider {
 						return $func.'('.$this->fieldOrStr($v[0]).', '.$this->fieldOrStr($v[1]).') as '.$fieldName;
 						break;
 
-					case 'substr':
-					case 'date':					
+					case 'json_extract':
+						$v = explode(Symbols::$fieldParamSep, $value[1]);
+						$alias = $this->fnAlias($func, $v);
+						if ($alias !== false) return $alias.' as '.$fieldName;
+						$v = explode(Symbols::$fieldParamSep, $value[1]);
+						return "json_extract(".$this->fieldOrStr($v[0]).", '$.".$v[1]."') as ".$fieldName;
+						break;
+
 					case 'concat':
+					case 'date':					
+					case 'substr':
 						$v = explode(Symbols::$fieldParamSep, $value[1]);
 						$alias = $this->fnAlias($func, $v);
 						if ($alias !== false) return $alias.' as '.$fieldName;
@@ -474,38 +482,38 @@ class Crudder extends DbProvider {
 						return $func.'('.$this->s($v[0]).', '.$datetime.') as '.$fieldName;
 						break;
 
-					case 'length':
-					case 'char_length':
-					case 'ascii':
-					case 'char':
-					case 'upper':
-					case 'lower':
-					case 'reverse':
-					case 'md5':
 					case 'abs':
-					case 'min':
-					case 'max':
-					case 'sum':
-					case 'floor':
-					case 'ceiling':
+					case 'ascii':
 					case 'avg':
-					case 'rand':
-					case 'sign':
+					case 'ceiling':
+					case 'char':
+					case 'char_length':
+					case 'count':
 					case 'curdate':
 					case 'curtime':
-					case 'minute':
-					case 'hour':
-					case 'year':
 					case 'dayname':
 					case 'day':
+					case 'floor':
+					case 'group_concat':
+					case 'hour':
+					case 'length':
+					case 'lower':
+					case 'max':
+					case 'md5':
+					case 'min':
+					case 'minute':
 					case 'month':
 					case 'monthname':
+					case 'now': 
+					case 'rand':
+					case 'reverse':
+					case 'sign':
+					case 'sum':
+					case 'unix_timestamp':
+					case 'upper':
 					case 'week':
 					case 'weekday':
-					case 'count':
-					case 'now': 
-					case 'unix_timestamp':
-					case 'group_concat':
+					case 'year':
 						$v = explode(Symbols::$fieldParamSep, $value[1]);
 
 						$alias = $this->fnAlias($func, $v);

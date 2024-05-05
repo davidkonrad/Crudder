@@ -131,6 +131,8 @@ const Crudder = function(p) {
 		week: [']', '%'],
 		weekday: [']', ';'],
 
+		json_extract: ['[', ';'],
+
 		as: ['=', '='],
 		//distinct: ['$', '#'],
 		having: ['$', '&'],

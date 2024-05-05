@@ -1,7 +1,7 @@
 /**
  * crudder test
  *
- * (c) 2019- David Konrad, <davidkonrad at gmail com>
+ * (c) 2024- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -51,6 +51,9 @@ module.exports = {
 	},
 	sectionJoin: function(s) {
 		return chalk.bgMagenta.bold( b(s) )
+	},
+	sectionJSON: function(s) {
+		return chalk.yellow.bgMagenta.bold( b(s) )
 	},
 	header: function(s) {
 		return chalk.white.bold(s)

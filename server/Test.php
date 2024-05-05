@@ -63,8 +63,10 @@ SQL;
 			case 'sqlite':
 				$this->exec("delete from sqlite_sequence where name = 'test_table';");
 				$this->exec("delete from sqlite_sequence where name = 'rel_table';");
+				$this->exec("delete from sqlite_sequence where name = 'json_table';");
 				$this->exec("delete from test_table;");
 				$this->exec("delete from rel_table;");
+				$this->exec("delete from json_table;");
 				$ok = true;
 				break;
 
@@ -72,6 +74,7 @@ SQL;
 			case 'postgre' :
 				$this->exec("truncate table test_table restart identity;");
 				$this->exec("truncate table rel_table restart identity;");
+				$this->exec("truncate table json_table restart identity;");
 				$ok = true;
 				break;
 
@@ -79,6 +82,7 @@ SQL;
 			case 'mysql' :
 				$this->exec("truncate table test_table;");
 				$this->exec("truncate table rel_table;");
+				$this->exec("truncate table json_table;");
 				$ok = true;
 				break;
 

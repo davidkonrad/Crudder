@@ -175,6 +175,10 @@ class DbProvider extends DbAbstract {
 				return "datediff(".$this->fieldOrStr($p[0]).", ".$this->fieldOrStr($p[1]).")";
 				break;
 
+			case 'json_extract':
+				return "json_unquote(json_extract(".$this->fieldOrStr($p[0]).", '$.".$p[1]."'))";
+				break;
+
 			case 'date_trunc':
 				switch (strtolower($p[0])) {
 					/* we skip millennium, century, decade, quarter, week, milliseconds, microseconds */

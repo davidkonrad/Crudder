@@ -227,6 +227,10 @@ SQL;
 				return '(select count('.$this->fieldOrStr($p[0]).') from '.$this->table.')';
 				break;
 
+			case 'json_extract':
+				return '('.$this->fieldOrStr($p[0]).'::json->>'.$this->s($p[1]).')';
+				break;
+
 			case 'truncate':
 				if (Symbols::isNull($p[0])) return 'trunc()';
 				$v = Symbols::isNull($p[1]) ? '' : ','.$p[1];

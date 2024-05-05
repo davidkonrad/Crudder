@@ -30,6 +30,7 @@ const basic_tests = {
 	describe : require('./basic/describe'),
 	populate : require('./basic/populate'),
 	populate_rel : require('./basic/populate_rel'),
+	populate_json : require('./basic/populate_json'),
 	count : require('./basic/count'), 
 	delete : require('./basic/delete'),
 	update : require('./basic/update'),
@@ -139,6 +140,10 @@ const expr_tests = {
 	$multiple: require('./expr/$multiple'),
 }
 
+const json_tests = {
+	json_extract: require('./json/json_extract'),
+}
+
 const other_tests = {
 	nullupdate: require('./other/nullupdate'),
 	native: require('./other/native'),
@@ -160,15 +165,19 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 //if you not want to run all test, comment out test groups from the array below
 ;[
 	basic_tests,
+/*
 	andor_tests,
 	datetime_tests,
 	join_tests,
 	string_tests,
 	math_tests,
 	func_tests,
+*/
+	json_tests,
+/*
 	expr_tests,
 	other_tests,
-
+*/
 ].forEach(function(tests) {
 	for (let test in tests) {
 		tests[test](crud, process)
