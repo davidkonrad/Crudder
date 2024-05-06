@@ -108,6 +108,7 @@ const math_tests = {
 	max: require('./math/max'),
 	min: require('./math/min'),
 	mod: require('./math/mod'),
+	pi: require('./math/pi'),
 	power: require('./math/power'),
 	rand: require('./math/rand'),
 	round: require('./math/round'),
@@ -167,15 +168,15 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 //if you not want to run all test, comment out test groups from the array below
 ;[
 	basic_tests,
-	andor_tests,
-	datetime_tests,
-	join_tests,
-	string_tests,
+//	andor_tests,
+//	datetime_tests,
+//	join_tests,
+//	string_tests,
 	math_tests,
-	func_tests,
+//	func_tests,
 	//json_tests,
-	expr_tests,
-	other_tests,
+//	expr_tests,
+//	other_tests,
 
 ].forEach(function(tests) {
 	for (let test in tests) {

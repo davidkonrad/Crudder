@@ -527,6 +527,7 @@ class Crudder extends DbProvider {
 					case 'month':
 					case 'monthname':
 					case 'now': 
+					case 'pi':
 					case 'rand':
 					case 'reverse':
 					case 'sign':

@@ -30,44 +30,8 @@ class DbProvider extends DbAbstract {
 				success where it "should" fail).  As seen in the fnAlias implementation the polyfill is sometimes overridden
 				so a real exception can be raised, in order to maintain homogeneity across DbProviders
 			*/
-			$this->pdo->sqliteCreateFunction('reverse', function($s = null) {
-				return strrev($s);
-			});
-
 			$this->pdo->sqliteCreateFunction('ascii', function($s = null) {
 				return ord($s);
-			});
-
-			$this->pdo->sqliteCreateFunction('power', function($a = null, $b = null) {
-				return pow($a, $b);
-			});
-
-			$this->pdo->sqliteCreateFunction('md5', function($a = null) {
-				return md5($a);
-			});
-
-			$this->pdo->sqliteCreateFunction('sqrt', function($s = null) {
-				return sprintf('%g', sqrt($s));
-			});
-
-			$this->pdo->sqliteCreateFunction('initcap', function($s = null) {
-				return ucwords(strtolower($s));
-			});
-
-			$this->pdo->sqliteCreateFunction('sign', function($s = null) {
-				if ((int)$s > 0) return '+1';
-				if ((int)$s < 0) return '-1';
-				return '0';
-			});
-
-			$this->pdo->sqliteCreateFunction('truncate', function($a = null, $b = null) {
-				//only way to return without implicit rounding
-				$t = sprintf('%.'.($b+1).'f', $a);
-				return substr($t, 0, strlen($t)-1);
-			});
-
-			$this->pdo->sqliteCreateFunction('mod', function($a = null, $b = null) {
-				return $a % $b; //!
 			});
 
 			$this->pdo->sqliteCreateFunction('dayname', function($s = null) {
@@ -75,9 +39,34 @@ class DbProvider extends DbAbstract {
 				return $s !== false ? date('l', $s) : 'null';
 			});
 
+			$this->pdo->sqliteCreateFunction('find_in_set', function($find = null, $set = null) {
+				$set = explode(',', $set);
+				return array_search($find, $set) + 1;
+			});
+
+			$this->pdo->sqliteCreateFunction('initcap', function($s = null) {
+				return ucwords(strtolower($s));
+			});
+
+			$this->pdo->sqliteCreateFunction('md5', function($a = null) {
+				return md5($a);
+			});
+
+			$this->pdo->sqliteCreateFunction('mod', function($a = null, $b = null) {
+				return $a % $b; //!
+			});
+
 			$this->pdo->sqliteCreateFunction('monthname', function($s = null) {
 				$s = strtotime($s);
 				return $s !== false ? date('F', $s) : 'null';
+			});
+
+			$this->pdo->sqliteCreateFunction('pi', function() {
+				return pi();
+			});
+
+			$this->pdo->sqliteCreateFunction('power', function($a = null, $b = null) {
+				return pow($a, $b);
 			});
 
 			//https://stackoverflow.com/a/18484596/1407478
@@ -88,9 +77,22 @@ class DbProvider extends DbAbstract {
 				return null;
 			});
 
-			$this->pdo->sqliteCreateFunction('find_in_set', function($find = null, $set = null) {
-				$set = explode(',', $set);
-				return array_search($find, $set) + 1;
+			$this->pdo->sqliteCreateFunction('reverse', function($s = null) {
+				return strrev($s);
+			});
+			$this->pdo->sqliteCreateFunction('sign', function($s = null) {
+				if ((int)$s > 0) return '+1';
+				if ((int)$s < 0) return '-1';
+				return '0';
+			});
+			$this->pdo->sqliteCreateFunction('sqrt', function($s = null) {
+				return sprintf('%g', sqrt($s));
+			});
+
+			$this->pdo->sqliteCreateFunction('truncate', function($a = null, $b = null) {
+				//only way to return without implicit rounding
+				$t = sprintf('%.'.($b+1).'f', $a);
+				return substr($t, 0, strlen($t)-1);
 			});
 
 			//set db_quote_char
