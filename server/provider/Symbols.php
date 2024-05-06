@@ -34,6 +34,7 @@ define('Func', serialize(array(
 	'char_length' => array('|', ')'),
 	'concat' => array('|', '!'),
 	'group_concat' => array('|', '¡'),
+	'initcap' => array('|', '`'),
 	'instr' => array('|', '<'),
 	'left' => array('|', '¤'),
 	'length' => array('|', '£'),

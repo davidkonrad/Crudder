@@ -50,6 +50,10 @@ class DbProvider extends DbAbstract {
 				return sprintf('%g', sqrt($s));
 			});
 
+			$this->pdo->sqliteCreateFunction('initcap', function($s = null) {
+				return ucwords(strtolower($s));
+			});
+
 			$this->pdo->sqliteCreateFunction('sign', function($s = null) {
 				if ((int)$s > 0) return '+1';
 				if ((int)$s < 0) return '-1';

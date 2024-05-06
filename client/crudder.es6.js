@@ -78,6 +78,7 @@ const Crudder = function(p) {
 		char_length: ['|', ')'],
 		concat: ['|', '!'],
 		group_concat: ['|', '¡'],
+		initcap: ['|', '`'],
 		instr: ['|', '<'],
 		left: ['|', '¤'],
 		length: ['|', '£'],

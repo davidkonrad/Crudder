@@ -416,6 +416,7 @@ class Crudder extends DbProvider {
 						return "json_extract(".$this->fieldOrStr($v[0]).", '$.".$v[1]."') as ".$fieldName;
 						break;
 
+/*
 					case 'json_array':
 						$v = explode(Symbols::$fieldParamSep, $value[1]);
 						$alias = $this->fnAlias($func, $v);
@@ -425,7 +426,16 @@ class Crudder extends DbProvider {
 							if ($params !== '') $params .= ',';
 							$params .= $this->fieldOrStr($p);
 						}
-						return "json_array(".$params.") as ".$fieldName;
+						return "json_array(".$params") as ".$fieldName;
+						break;
+*/
+
+				case 'initcap':
+						$v = explode(Symbols::$fieldParamSep, $value[1]);
+						$alias = $this->fnAlias($func, $v);
+						if ($alias !== false) return $alias.' as '.$fieldName;
+						$v = explode(Symbols::$fieldParamSep, $value[1]);
+						return "initcap(".$this->fieldOrStr($v[0]).") as ".$fieldName;
 						break;
 
 					case 'concat':

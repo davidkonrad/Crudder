@@ -56,26 +56,27 @@ const join_tests = {
 }
 
 const string_tests = {
-	substr: require('./string/substr'),
-	instr: require('./string/instr'),
 	ascii: require('./string/ascii'),
 	char: require('./string/char'),
 	char_length: require('./string/char_length'),
-	length: require('./string/length'),
 	concat: require('./string/concat'),
 	group_concat: require('./string/group_concat'),
+	initcap: require('./string/initcap'),
+	instr: require('./string/instr'),
+	left: require('./string/left'),
+	length: require('./string/length'),
+	lower: require('./string/lower'),
+	lpad: require('./string/lpad'),
+	ltrim: require('./string/ltrim'),
+	replace: require('./string/replace'),
+	reverse: require('./string/reverse'),
+	right: require('./string/right'),
+	rpad: require('./string/rpad'),
+	rtrim: require('./string/rtrim'),
+	strcmp: require('./string/strcmp'),
+	substr: require('./string/substr'),
 	trim: require('./string/trim'),
 	upper: require('./string/upper'),
-	lower: require('./string/lower'),
-	ltrim: require('./string/ltrim'),
-	rtrim: require('./string/rtrim'),
-	replace: require('./string/replace'),
-	rpad: require('./string/rpad'),
-	lpad: require('./string/lpad'),
-	reverse: require('./string/reverse'),
-	left: require('./string/left'),
-	right: require('./string/right'),
-	strcmp: require('./string/strcmp'),
 }	
 
 const datetime_tests = {
@@ -166,19 +167,16 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 //if you not want to run all test, comment out test groups from the array below
 ;[
 	basic_tests,
-/*
 	andor_tests,
 	datetime_tests,
 	join_tests,
 	string_tests,
 	math_tests,
 	func_tests,
-*/
-	json_tests,
-/*
+	//json_tests,
 	expr_tests,
 	other_tests,
-*/
+
 ].forEach(function(tests) {
 	for (let test in tests) {
 		tests[test](crud, process)

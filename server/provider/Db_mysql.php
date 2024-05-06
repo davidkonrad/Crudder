@@ -29,7 +29,7 @@ class DbProvider extends DbAbstract {
 			//set db_quote_char
 			$this->db_quote_char = $this->s('')[0];
 
-			$this->pdo->exec("CREATE FUNCTION IF NOT EXISTS crudder_INITCAP (input VARCHAR(255))
+			$this->pdo->exec("CREATE FUNCTION IF NOT EXISTS INITCAP (input VARCHAR(255))
 RETURNS VARCHAR(255)
 DETERMINISTIC
 BEGIN
