@@ -87,6 +87,7 @@ define('Func', serialize(array(
 	'weekday' => array(']', ';'),
 
 	'json_extract' => array('[', ';'),
+	'json_array' => array('[', '*'),
 
 	'as' => array('=', '='),
 	'distinct' => array('$', '#'),

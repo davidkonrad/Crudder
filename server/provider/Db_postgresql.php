@@ -231,6 +231,15 @@ SQL;
 				return '('.$this->fieldOrStr($p[0]).'::json->>'.$this->s($p[1]).')';
 				break;
 
+			case 'json_array':
+				$params = '';
+				foreach ($p as $v) {
+					if ($params !== '') $params .= ',';
+						$params .= $this->fieldOrStr($v);
+					}
+				return "json_array_elements(".$params.")";
+				break;
+
 			case 'truncate':
 				if (Symbols::isNull($p[0])) return 'trunc()';
 				$v = Symbols::isNull($p[1]) ? '' : ','.$p[1];

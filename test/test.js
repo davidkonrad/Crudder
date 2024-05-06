@@ -142,6 +142,7 @@ const expr_tests = {
 
 const json_tests = {
 	json_extract: require('./json/json_extract'),
+	json_array: require('./json/json_array'),
 }
 
 const other_tests = {

@@ -416,6 +416,18 @@ class Crudder extends DbProvider {
 						return "json_extract(".$this->fieldOrStr($v[0]).", '$.".$v[1]."') as ".$fieldName;
 						break;
 
+					case 'json_array':
+						$v = explode(Symbols::$fieldParamSep, $value[1]);
+						$alias = $this->fnAlias($func, $v);
+						if ($alias !== false) return $alias.' as '.$fieldName;
+						$params = '';
+						foreach ($v as $p) {
+							if ($params !== '') $params .= ',';
+							$params .= $this->fieldOrStr($p);
+						}
+						return "json_array(".$params.") as ".$fieldName;
+						break;
+
 					case 'concat':
 					case 'date':					
 					case 'substr':

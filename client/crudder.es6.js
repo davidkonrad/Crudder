@@ -132,6 +132,7 @@ const Crudder = function(p) {
 		weekday: [']', ';'],
 
 		json_extract: ['[', ';'],
+		json_array: ['[', '*'],
 
 		as: ['=', '='],
 		//distinct: ['$', '#'],
@@ -147,6 +148,7 @@ const Crudder = function(p) {
 		current_timestamp: 'now',
 		day_name: 'dayname',
 		lcase: 'lower',
+		json_array_elements: 'json_array',
 		mid: 'substr',
 		month_name: 'monthname',
 		position: 'instr',
