@@ -47,6 +47,12 @@ class DbProvider extends DbAbstract {
 			//set db_quote_char
 			$this->db_quote_char = $this->s('')[0];
 
+			$this->pdo->exec("CREATE OR REPLACE FUNCTION crudder_char(VARIADIC int[])
+				RETURNS text AS $$
+				SELECT array_to_string(ARRAY(SELECT chr(unnest($1))),'')
+				$$ LANGUAGE sql;
+			");
+
 			$this->pdo->exec("CREATE OR REPLACE FUNCTION find_in_set(str text, strlist text)
 				RETURNS int AS $$
 				SELECT i
@@ -159,8 +165,15 @@ SQL;
 				break;
 
 			case 'char':
+/*
 				if (Symbols::isNull($p[0])) return "''";
-				return 'chr('.$this->fieldOrStr($p[0]).')';
+				if ($this->isField($p[0])) return 'chr('.$this->fieldOrstr($p[0]).')';
+				return 'chr('.implode(',', $p).')';
+				break;
+*/
+				if (Symbols::isNull($p[0])) return "''";
+				if ($this->isField($p[0])) return "crudder_char(".$this->fieldOrstr($p[0]).")";
+				return "crudder_char(".implode(',', $p).")";
 				break;
 
 			case 'group_concat' :

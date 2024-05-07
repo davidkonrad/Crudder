@@ -37,18 +37,18 @@ module.exports = function(crud) {
 		// char() list of numbers
 	  describe( f.header('char() list of numbers'), function() {
 			before(function() {
-				console.log( f.code("crud.readOne('test_table', {}, { fields: [{ test: { char: [65,66,67,68] }} ]} )") )
-				console.log( f.sql('select char(65) as test from test_table limit 1' ) )
+				console.log( f.code("crud.readOne('test_table', {}, { fields: [{ test: { char: [67, 82, 85, 68, 68, 69, 82] }} ]} )") )
+				console.log( f.sql('select char(67, 82, 85, 68, 68, 69, 82) as test from test_table limit 1' ) )
 	    })
-	    it( f.text('Should return 1 object with test == A'), function() {
+	    it( f.text('Should return 1 object with test == "CRUDDER"'), function() {
 				const param = { 
 					fields: [
-						{ test: { char: '65,66,67,68' } } //[65,66,67,68] } }
+						{ test: { char: [67, 82, 85, 68, 68, 69, 82] } } 
 					]
 				}
 				return crud.getOne('test_table', {}, param).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.test ).to.equal('A') 
+					expect( res.test ).to.equal('CRUDDER') 
 				})
 			})
 	  })
