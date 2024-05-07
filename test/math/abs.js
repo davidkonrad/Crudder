@@ -1,7 +1,7 @@
 /**
  * crudder test
  *
- * (c) 2019- David Konrad, <davidkonrad at gmail com>
+ * (c) 2024- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -51,6 +51,26 @@ module.exports = function(crud) {
 				return crud.getOne('test_table', { id : 1 }, param).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.test ).to.equal('42.42')
+				})
+
+			})
+	  })
+
+		// abs() function
+	  describe( f.header('abs() function'), function() {
+			before(function() {
+				console.log( f.code("crud.getOne('test_table', { }, { fields: [{ test: { abs: '-pi()' }} ] })") )
+				console.log( f.sql('select abs(-pi()) as test from test_table limit 1' ) )
+	    })
+	    it( f.text('Should return 1 object with test ~~ 3.1415 '), function() {
+				const param = { 
+					fields: [
+						{ test: { abs: '-pi()' } }
+					]
+				}
+				return crud.getOne('test_table', { id : 1 }, param).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( res.test.substring(0,6) ).to.equal('3.1415')
 				})
 
 			})
