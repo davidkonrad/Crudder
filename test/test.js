@@ -115,12 +115,13 @@ const math_tests = {
 	sign: require('./math/sign'),
 	sqrt: require('./math/sqrt'),
 	sum: require('./math/sum'),
+	truncate: require('./func/truncate'),
 }
 
 const func_tests = {
-	truncate: require('./func/truncate'),
-	md5: require('./func/md5'),
+	coalesce: require('./func/coalesce'),
 	find_in_set: require('./func/find_in_set'),
+	md5: require('./func/md5'),
 	$func: require('./func/$func.js'),
 }
 
@@ -168,15 +169,15 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 //if you not want to run all test, comment out test groups from the array below
 ;[
 	basic_tests,
-//	andor_tests,
-//	datetime_tests,
-//	join_tests,
+	andor_tests,
+	datetime_tests,
+	join_tests,
 	string_tests,
-//	math_tests,
-//	func_tests,
+	math_tests,
+	func_tests,
 	//json_tests,
-//	expr_tests,
-//	other_tests,
+	expr_tests,
+	other_tests,
 
 ].forEach(function(tests) {
 	for (let test in tests) {

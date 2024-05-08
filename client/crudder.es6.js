@@ -95,6 +95,7 @@ const Crudder = function(p) {
 		trim: ['|', ':'],
 		upper: ['|', '+'],
 
+		coalesce:['$', '%'],
 		count: ['$', '*'],
 		find_in_set: ['|', '='],
 		md5: ['|', '['],
@@ -227,11 +228,18 @@ const Crudder = function(p) {
 			case 'string':
 				return v.replace(/,/g, separator.paramParam)
 			case 'array':
+				return v.map(String).join(separator.noob)
+					.replace(/,/g, separator.paramParam)
+					.split(separator.noob)
+					.toString()
+					.replace(/,/g, separator.param)
+/*
 				return v.join(separator.noob)
 					.replace(/,/g, separator.paramParam)
 					.split(separator.noob)
 					.toString()
 					.replace(/,/g, separator.param)
+*/
 			case 'null':
 				return NULL
 			default:

@@ -51,6 +51,8 @@ define('Func', serialize(array(
 	'trim' => array('|', ':'),
 	'upper' => array('|', '+'),
 
+	'coalesce' => array('$', '%'),
+	'count' => array('$', '*'),
 	'find_in_set' => array('|', '='),
 	'md5' => array('|', '['),
 
@@ -94,7 +96,6 @@ define('Func', serialize(array(
 	'as' => array('=', '='),
 	'distinct' => array('$', '#'),
 	'having' => array('$', '&'),
-	'count' => array('$', '*'),
 )));
 
 $fu11d = unserialize(Func);

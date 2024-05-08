@@ -370,16 +370,15 @@ class Crudder extends DbProvider {
 	}
 
 	protected function fieldOrStr($param) {
-		Log::debug(array('param' => $param));
 		if ($this->isField($param)) return $this->TABLE_PREFIX.$this->quote_char(substr($param, 1));
 		if ($this->isFunction($param)) return $this->nativeAlias($param);
-
+/*
 		if (substr_count($param, Symbols::$fieldParamSep) > 0) {
 			$a = explode(Symbols::$fieldParamSep, $param);
 			Log::debug('array', $a);
 			return implode(',', explode(Symbols::$fieldParamSep, $param));
 		}
-
+*/
 		return $this->s($param);
 	}
 
@@ -559,12 +558,22 @@ class Crudder extends DbProvider {
 						break;
 							
 					case 'char':
+					case 'coalesce':
 						$v = explode(Symbols::$fieldParamSep, $value[1]);
 						$alias = $this->fnAlias($func, $v);
 						if ($alias !== false) return $alias.' as '.$fieldName;
 						if (Symbols::isEmpty($v[0])) return $func.'() as '.$fieldName;
-						if ($this->isField($v[0])) return $func.'('.$this->fieldOrstr($v[0]).') as '.$fieldName;
-						return $func.'('.implode(',', $v).') as '.$fieldName;
+						//if ($this->isField($v[0])) return $func.'('.$this->fieldOrStr($v[0]).') as '.$fieldName;
+						$param = '';
+						foreach($v as $p) {
+							if ($param !== '') $param .= ',';
+							if (Symbols::isNull($p)) {
+								$param .= Symbols::$NULL;
+							} else {
+								$param .= $this->fieldOrStr($p);
+							}
+						}
+						return $func.'('.$param.') as '.$fieldName;
 						break;
 				
 					case 'as':
