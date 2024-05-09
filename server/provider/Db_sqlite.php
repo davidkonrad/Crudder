@@ -133,7 +133,7 @@ class DbProvider extends DbAbstract {
 				break;	
 
 			case 'datediff':
-				return "(select julianday(".$this->fieldOrStr($p[0]).") - julianday(".$this->fieldOrStr($p[1])."))";
+				return "(round(julianday(".$this->fieldOrStr($p[0]).")) - round(julianday(".$this->fieldOrStr($p[1]).")))";
 				break;	
 
 			case 'date_format':

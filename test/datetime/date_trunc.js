@@ -1,7 +1,7 @@
 /**
  * crudder test
  *
- * (c) 2019- David Konrad, <davidkonrad at gmail com>
+ * (c) 2024- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -110,5 +110,30 @@ module.exports = function(crud, process) {
 				})
 			})
 	  })
+
+//date_trunc minute on field
+	  describe( f.header('date_trunc minute on date field'), function() {
+      let code = `crud.getOne('test_table', { id: 1 },
+     fields: [
+       { test: { date_trunc: ['minute', ':date_value'] } }
+     ]
+   })`
+			before(function() {
+				console.log( f.code( code ))
+				console.log( f.sql('select date_trunc("minute", date_value) as test from test_table where id = 1' ) )
+	    })
+	    it( f.text('Should return 1 object with test == 1942-12-12 12:42:00'), function() {
+				const param = { 
+					fields: [
+						{ test: { date_trunc: ['minute', ':date_value'] } }
+					]
+				}
+				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( res.test ).to.equal('1942-12-12 12:42:00')
+				})
+			})
+	  })
+
 	})
 }

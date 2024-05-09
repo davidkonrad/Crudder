@@ -33,13 +33,51 @@ module.exports = function(crud) {
 			})
 	  })
 
+		// datediff() on field one day before
+	  describe( f.header('datediff() field, same date'), function() {
+			before(function() {
+				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { datediff: [':date_value', '1942-12-12'] } }} )") )
+				console.log( f.sql('select datediff(date_value, "1942-12-12") as test from test_table where id = 1' ) )
+	    })
+	    it( f.text('Should return 1 object with test == 1'), function() {
+				const param = { 
+					fields: [
+						{ test: { datediff: [':date_value', '1942-12-11'] } }
+					]
+				}
+				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( parseInt(res.test) ).to.equal(1)
+				})
+			})
+	  })
+
+		// datediff() on field one day after
+	  describe( f.header('datediff() field, same date'), function() {
+			before(function() {
+				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { datediff: [':date_value', '1942-12-12'] } }} )") )
+				console.log( f.sql('select datediff(date_value, "1942-12-12") as test from test_table where id = 1' ) )
+	    })
+	    it( f.text('Should return 1 object with test == -1'), function() {
+				const param = { 
+					fields: [
+						{ test: { datediff: [':date_value', '1942-12-13'] } }
+					]
+				}
+				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( parseInt(res.test) ).to.equal(-1)
+				})
+			})
+	  })
+
 		// datediff() on field, before date
 	  describe( f.header('datediff() field, before date'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { datediff: [':date_value', '1941-12-12'] } }} )") )
 				console.log( f.sql('select datediff(date_value, "1941-12-12") as test from test_table where id = 1' ) )
 	    })
-	    it( f.text('Should return 1 object with test == -365'), function() {
+	    it( f.text('Should return 1 object with test == 365'), function() {
 				const param = { 
 					fields: [
 						{ test: { datediff: [':date_value', '1941-12-12'] } }
@@ -58,7 +96,7 @@ module.exports = function(crud) {
 				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { datediff: [':date_value', '1943-12-12'] } }} )") )
 				console.log( f.sql('select datediff(date_value, "1943-12-12") as test from test_table where id = 1' ) )
 	    })
-	    it( f.text('Should return 1 object with test == 365'), function() {
+	    it( f.text('Should return 1 object with test == -365'), function() {
 				const param = { 
 					fields: [
 						{ test: { datediff: [':date_value', '1943-12-12'] } }

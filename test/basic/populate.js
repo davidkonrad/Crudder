@@ -10,7 +10,7 @@ const expect = require('chai').expect
 const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
 
-module.exports = function(crud) {
+module.exports = function(crud, process) {
 
 	describe( f.sectionBasic('populate test data'), function() {
 
@@ -23,11 +23,15 @@ module.exports = function(crud) {
    })`
 			before(function() {
 				console.log( f.code( code ))
-				console.log( f.sql('insert into test_table (first_name, last_name, date_value) values("Arthur", "Dent", "1942-12-12")' ) )
+				console.log( f.sql('insert into test_table (first_name, last_name, date_value) values("Arthur", "Dent", "1942-12-12 12:42:42")' ) )
 	    })
 	    it( f.text('Should return 1 object with insertRecord == 1'), function(){
-				return crud.create('test_table', { first_name: 'Arthur', last_name: 'Dent', date_value: '1942-12-12' } ).then(function(res) {
-					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+				return crud.create('test_table', { first_name: 'Arthur', last_name: 'Dent', date_value: '1942-12-12 12:42:42' } ).then(function(res) {
+					if (res && res.failed || res.error) {
+						console.log( f.error( JSON.stringify(res) ) )
+						console.log( f.error( 'Provider error, quit test.' ) )
+						process.exit(1)
+					}
 					expect( res.insertRecord ).to.equal('1')
 				})
 			})
