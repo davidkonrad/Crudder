@@ -161,7 +161,7 @@ const crud = new Crudder({
 	delete: true,
 	update: true,
 	fetch: fetch,
-	console: console
+	console: console,
 })
 
 console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_version))

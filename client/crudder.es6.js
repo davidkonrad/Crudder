@@ -27,6 +27,7 @@ const Crudder = function(p) {
 	const _update = p.update || false
 	const _delete = p.delete || p.remove || false
 	const _reject_on_error = p.reject_on_error || false
+	const _plugins = p && p.plugins ? [] : false
 
 	let _encrypt = p.encrypt || false
 	let _token = toType(p.token) === 'function' ? p.token.call() : !p.token ? p.token : undefined
@@ -39,6 +40,27 @@ const Crudder = function(p) {
 	//inject fetch and/or console, needed for the nodejs test	
 	if (typeof fetch === 'undefined') window.fetch = p.fetch || fetch
 	if (typeof console === 'undefined') window.console = p.console || console  
+
+	//plugins
+	if (_plugins) {
+		function load(name) {
+			import(`./plugins/${name}.js`).then(function(module) {
+				_plugins[name] = module[name]
+				if (_plugins[name].init) _plugins[name].init(p)
+			})
+		}
+		if (typeof p.plugins ==='string') {
+			p.plugins.split(',').forEach(n => load(n))
+		}
+	}
+	const processPlugins = function(action, data) {
+		for (let p in _plugins) {
+			if (_plugins[p][action]) {
+				data = _plugins[p][action](data)
+			}
+		}
+		return data
+	}
 
 	const Err = {
 		ALREADY_INSTANTIATED: 'Crudder can only be instantiated once!',
@@ -150,6 +172,7 @@ const Crudder = function(p) {
 		current_time: 'curtime',
 		current_timestamp: 'now',
 		day_name: 'dayname',
+		extract: 'datediff',
 		lcase: 'lower',
 		json_array_elements: 'json_array',
 		mid: 'substr',
@@ -233,13 +256,6 @@ const Crudder = function(p) {
 					.split(separator.noob)
 					.toString()
 					.replace(/,/g, separator.param)
-/*
-				return v.join(separator.noob)
-					.replace(/,/g, separator.paramParam)
-					.split(separator.noob)
-					.toString()
-					.replace(/,/g, separator.param)
-*/
 			case 'null':
 				return NULL
 			default:
@@ -490,6 +506,7 @@ const Crudder = function(p) {
 	const process = function(data) {
 		const isGetter = ~['get', 'count', 'prepared'].indexOf(data.__action)
 		return new Promise( (resolve, reject) => {
+			data = processPlugins('beforeFetch', data)
 			const body = urlEncode(data)
 			window.fetch(_host + _api_path + _api_file, { 
 				method: 'POST',
@@ -498,8 +515,16 @@ const Crudder = function(p) {
 			}).then(r => r.text()).then(text => {
 				try {	
 					let json = JSON.parse(text)
+/*					
+					//json = processPlugins('afterFetch', json)
+					processPlugins('afterFetch', json)
+
 					if (json.error && _reject_on_error)	reject(_encrypt && isGetter ? decrypt(json) : json)
 					resolve(_encrypt && isGetter ? decrypt(json) : json)
+*/
+					if (json.error && _reject_on_error)	reject( processPlugins('afterFetch', json) )
+					resolve( processPlugins('afterFetch', json) )
+
 				} catch(e) {
 					reject(text)
 				}
