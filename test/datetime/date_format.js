@@ -6,18 +6,15 @@
  *
 **/
 
-
 const expect = require('chai').expect
-const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
-const p = require('../lib/prep')
 
 module.exports = function(crud, process) {
 
 	describe( f.sectionDateTime('date_format'), function() {
 
-//date_format() string
-	  describe( f.header('date_format() string'), function() {
+		//date_format() string
+		describe( f.header('date_format() string'), function() {
 			const day_month_year_syntax = {
 				mysql : '%Y/%m/%d',
 				postgresql: 'FMYYYY/FMmm/dd',
@@ -33,8 +30,8 @@ module.exports = function(crud, process) {
 			before(function() {
 				console.log( f.code( code ))
 				console.log( f.sql('select last_name, date_format("2019-10-04 22:23:00", "'+day_month_year+'") as test from test_table limit 1' ) )
-	    })
-	    it( f.text('Should return 1 object with test == 2019/10/04'), function() {
+			})
+			it( f.text('Should return 1 object with test == 2019/10/04'), function() {
 				const param = { 
 					fields: [
 						'last_name', 
@@ -46,10 +43,10 @@ module.exports = function(crud, process) {
 					expect( res.test ).to.equal('2019/10/04')
 				})
 			})
-	  })
+		})
 
-//date_format() field
-	  describe( f.header('date_format() field'), function() {
+		//date_format() field
+		describe( f.header('date_format() field'), function() {
 			const month_day_year_syntax = {
 				mysql : '%d %c %Y',
 				postgresql: 'mm dd YYYY',
@@ -66,8 +63,8 @@ module.exports = function(crud, process) {
 			before(function() {
 				console.log( f.code( code ))
 				console.log( f.sql("select last_name, date_format(date_value, '"+month_day_year+"') as test from test_table where id = 1" ) )
-	    })
-	    it( f.text('Should return 1 object with test == 12 12 1942'), function() {
+			})
+			it( f.text('Should return 1 object with test == 12 12 1942'), function() {
 				const param = { 
 					fields: [
 						'last_name', 
@@ -79,7 +76,7 @@ module.exports = function(crud, process) {
 					expect( res.test ).to.equal('12 12 1942')
 				})
 			})
-	  })
+		})
 
 	})
 

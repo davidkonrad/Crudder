@@ -8,7 +8,6 @@
 
 
 const expect = require('chai').expect
-const Promise = require('es6-promise').Promise
 const moment = require('moment')
 const f = require('../lib/formatter')
 
@@ -17,13 +16,13 @@ module.exports = function(crud) {
 	describe( f.sectionDateTime('monthname'), function() {
 
 		// monthname()
-	  describe( f.header('monthname()'), function() {
+		describe( f.header('monthname()'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { monthname: null } }] )") )
 				console.log( f.sql('select monthname() as test from test_table limit 1' ) )
-	    })
+			})
 			const monthname = moment().format('MMMM')
-	    it( f.text('Should return 1 object with test == '+monthname), function() {
+			it( f.text('Should return 1 object with test == '+monthname), function() {
 				const param = { 
 					fields: [
 						{ test: { monthname: null } }
@@ -34,16 +33,16 @@ module.exports = function(crud) {
 					expect( res.test ).to.equal(monthname)
 				})
 			})
-	  })
+		})
 
 		// monthname() value
-	  describe( f.header('monthname() value'), function() {
+		describe( f.header('monthname() value'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { monthname: '2019-10-04 22:23:00' } }] )") )
 				console.log( f.sql('select monthname("2019-10-04 22:23:00") as test from test_table limit 1' ) )
-	    })
+			})
 			const monthname = moment('2019-10-04 22:23:00').format('MMMM')
-	    it( f.text('Should return 1 object with test == '+monthname), function() {
+			it( f.text('Should return 1 object with test == '+monthname), function() {
 				const param = { 
 					fields: [
 						{ test: { monthname: '2019-10-04 22:23:00' } }
@@ -54,15 +53,15 @@ module.exports = function(crud) {
 					expect( res.test ).to.equal(monthname)
 				})
 			})
-	  })
+		})
 
 		// monthname() illegal value
-	  describe( f.header('monthname() illegal value'), function() {
+		describe( f.header('monthname() illegal value'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { monthname: 'abc' } }] )") )
 				console.log( f.sql('select monthname("abc") as test from test_table limit 1' ) )
-	    })
- 	    it( f.text('Should return 1 object with { error: msg }'), function() {
+			})
+			it( f.text('Should return 1 object with { error: msg }'), function() {
 				const param = { 
 					fields: [
 						{ test: { monthname: 'abc' } }
@@ -75,16 +74,16 @@ module.exports = function(crud) {
 					expect( res.test ).to.equal('null')
 				})
 			})
-	  })
+		})
 
 		// monthname() field
-	  describe( f.header('monthname() field'), function() {
+		describe( f.header('monthname() field'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', { id:1 }, { fields: [{ test: { monthname: ':date_value' } }] )") )
 				console.log( f.sql('select monthname(date_value) as test from test_table limit 1' ) )
-	    })
+			})
 			const monthname = moment('1942-12-12').format('MMMM')
- 	    it( f.text('Should return 1 object test == '+monthname), function() {
+			it( f.text('Should return 1 object test == '+monthname), function() {
 				const param = { 
 					fields: [
 						{ test: { monthname: ':date_value' } }
@@ -95,16 +94,16 @@ module.exports = function(crud) {
 					expect( res.test ).to.equal(monthname)
 				})
 			})
-	  })
+		})
 
 		// month_name() alias
-	  describe( f.header('monthname() alias month_name() on field'), function() {
+		describe( f.header('monthname() alias month_name() on field'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', { id:1 }, { fields: [{ test: { month_name: ':date_value' } }] )") )
 				console.log( f.sql('select month_name(date_value) as test from test_table limit 1' ) )
-	    })
+			})
 			const month_name = moment('1942-12-12').format('MMMM')
- 	    it( f.text('Should return 1 object test == '+month_name), function() {
+			it( f.text('Should return 1 object test == '+month_name), function() {
 				const param = { 
 					fields: [
 						{ test: { month_name: ':date_value' } }
@@ -115,7 +114,7 @@ module.exports = function(crud) {
 					expect( res.test ).to.equal(month_name)
 				})
 			})
-	  })
+		})
 
 	})
 

@@ -7,7 +7,6 @@
 **/
 
 const expect = require('chai').expect
-const Promise = require('es6-promise').Promise
 const moment = require('moment')
 const f = require('../lib/formatter')
 
@@ -16,13 +15,13 @@ module.exports = function(crud) {
 	describe( f.sectionDateTime('curtime'), function() {
 
 		// curtime() 
-	  describe( f.header('curtime()'), function() {
+		describe( f.header('curtime()'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: ['first_name', { test: { curtime: null } }] )") )
 				console.log( f.sql('select first_name, curtime() as test from test_table limit 1' ) )
-	    })
+			})
 			const curTime = moment()
-	    it( f.text('Should return 1 object with test == '+curTime.format('HH:mm:ss') ), function() {
+			it( f.text('Should return 1 object with test == '+curTime.format('HH:mm:ss') ), function() {
 				const param = { 
 					fields: [
 						'first_name',
@@ -38,16 +37,16 @@ module.exports = function(crud) {
 					expect( ct.valueOf() ).to.be.at.least( curTime.valueOf() )
 				})
 			})
-	  })
+		})
 
 		// curtime() alias current_time()
-	  describe( f.header('curtime() alias current_time()'), function() {
+		describe( f.header('curtime() alias current_time()'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { current_time: null } }] )") )
 				console.log( f.sql('select current_time() as test from test_table limit 1' ) )
-	    })
+			})
 			const curTime = moment()
-	    it( f.text('Should return 1 object with test == ' + curTime.format('HH:mm:ss') ), function() {
+			it( f.text('Should return 1 object with test == ' + curTime.format('HH:mm:ss') ), function() {
 				const param = { 
 					fields: [
 						{ test: { current_time: null } }
@@ -62,7 +61,7 @@ module.exports = function(crud) {
 					expect( ct.valueOf() ).to.be.at.least( curTime.valueOf() )
 				})
 			})
-	  })
+		})
 
 	})
 

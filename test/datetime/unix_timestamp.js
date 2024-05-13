@@ -8,7 +8,6 @@
 
 
 const expect = require('chai').expect
-const Promise = require('es6-promise').Promise
 const moment = require('moment')
 const f = require('../lib/formatter')
 
@@ -17,13 +16,13 @@ module.exports = function(crud) {
 	describe( f.sectionDateTime('unix_timestamp'), function() {
 
 		// unix_timestamp()
-	  describe( f.header('unix_timestamp()'), function() {
+		describe( f.header('unix_timestamp()'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { unix_timestamp: null } }] )") )
 				console.log( f.sql('select unix_timestamp() as test from test_table limit 1' ) )
-	    })
+			})
 			const today = moment().format('YYYY-MM-DD');
-	    it( f.text('Should return 1 object with test ~~ '+today), function() {
+			it( f.text('Should return 1 object with test ~~ '+today), function() {
 				const param = { 
 					fields: [
 						{ test: { unix_timestamp: null } }
@@ -35,7 +34,7 @@ module.exports = function(crud) {
 					expect( moment(ut).format('YYYY-MM-DD') ).to.equal(today)
 				})
 			})
-	  })
+		})
 
 	})
 
