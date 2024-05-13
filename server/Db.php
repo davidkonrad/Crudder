@@ -158,14 +158,14 @@ if (!isset($db_provider)) {
 switch ($db_provider) {
 	case 'mysql': 
 	case 'mariadb':
-		include 'Db_mysql.php';
+		include 'provider/Db_mysql.php';
 		break;
 	case 'sqlite': 
-		include 'Db_sqlite.php';
+		include 'provider/Db_sqlite.php';
 		break;
 	case 'postgre': 
 	case 'postgresql': 
-		include 'Db_postgresql.php';
+		include 'provider/Db_postgresql.php';
 		break;
 	default:
 		die( json_encode( array('error' => PROVIDER_ERR)) );

@@ -12,7 +12,7 @@
 	can be removed
 	see server/ for documentation of how to use the API
 **/	
-include 'Test.php';
+include 'test/Test.php';
 
 trait Prepared {
 	use Test;

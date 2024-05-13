@@ -12,5 +12,5 @@ todo.txt
 models
 noter.txt
 test/join/test.js
-server/py
+py
 mysqlcompat
