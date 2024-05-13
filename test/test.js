@@ -153,7 +153,7 @@ const other_tests = {
 	native: require('./other/native'),
 }
 
-const Crudder = require('../client/crudder.es6') 
+const Crudder = require('../client/Crudder') 
 const crud = new Crudder({ 
 	host: process.host,
 	api_path: process.api_path,

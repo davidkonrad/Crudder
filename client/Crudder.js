@@ -1,15 +1,8 @@
 /**
  * Crudder client
  *
- * @copyright Copyright (c) 2019-21 David Konrad, davidkonrad at gmail com
+ * (c) 2019- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
-
-
------------  HUSK FIND_IN_SET skal implementeres
------------
-husk en måde at rapportere fejl tilbage på, så man ikke behøver loggen
-t.ex ved 21:11:28 08:37:18	SQLSTATE[42S22]: Column not found: 1054 Unknown column 'type' in 'field list'
- *
  *
 **/
 
@@ -22,7 +15,7 @@ const Crudder = function(p) {
 
 	const _host = p.host || ''
 	const _api_path = p.api_path || 'crudder/server/'
-	const _api_file = 'crudder.php'
+	const _api_file = 'Crudder.php'
 	const _insert = p.insert || p.create || false
 	const _update = p.update || false
 	const _delete = p.delete || p.remove || false
