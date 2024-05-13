@@ -1,28 +1,27 @@
 /**
  * crudder test
  *
- * @copyright Copyright (c) 2020-  D.Konrad, davidkonrad at gmail com
+ * (c) 2020-  David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
 const expect = require('chai').expect
-const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
 
 module.exports = function(crud) {
 
 	describe( f.sectionJoin('left join'), function() {
 
-// basic 
-	  describe( f.header('Basic left join '), function() {
+		// basic 
+		describe( f.header('Basic left join '), function() {
 			const sql = 'select main.*, lj1.* from test_table main left join rel_table lj1 on lj1.table_id = main.id '
 			const code =  "crud.get('test_table', {}, { leftJoin: { table: 'rel_table', on: ['table_id', 'id' ] }}"
 			before(function() {
 				console.log( f.code(code) )
 				console.log( f.sql(sql) )
-	    })
-	    it( f.text('Should return 4 rows'), function(){
+			})
+			it( f.text('Should return 4 rows'), function(){
 				const selectParams = {
 					leftJoin: { table: 'rel_table', on: ['table_id', 'id' ] }
 				}
@@ -31,17 +30,17 @@ module.exports = function(crud) {
 					expect( res.length ).to.equal(4)
 				})
 			})
-	  })
+		})
 
-// multiple left joins
-	  describe( f.header('Multiple left joins '), function() {
+		// multiple left joins
+		describe( f.header('Multiple left joins '), function() {
 			const sql = 'select main.*, lj1.* from test_table main left join rel_table lj1 on lj1.table_id = main.id '
 			const code =  "crud.get('test_table', {}, { leftJoin: { table: 'rel_table', on: ['table_id', 'id' ] }}"
 			before(function() {
 				console.log( f.code(code) )
 				console.log( f.sql(sql) )
-	    })
-	    it( f.text('Should return 6 rows'), function(){
+			})
+			it( f.text('Should return 6 rows'), function(){
 				const selectParams = {
 					leftJoin: [
 						{ table: 'rel_table', on: ['table_id', 'id' ], fields: ['text_value'] },
@@ -53,11 +52,10 @@ module.exports = function(crud) {
 					expect( res.length ).to.equal(6)
 				})
 			})
-	  })
+		})
 
-
-// left join with field definitions
-	  describe( f.header('left join with field definitions'), function() {
+		// left join with field definitions
+		describe( f.header('left join with field definitions'), function() {
 
       let code = `crud.get('test_table', {}, { 
      fields: ['first_name', 'last_name'], 
@@ -75,8 +73,8 @@ module.exports = function(crud) {
 			before(function() {
 				console.log( f.code(code) )
 				console.log( f.sql(sql) )
-	    })
-	    it( f.text('Should return 4 rows'), function(){
+			})
+			it( f.text('Should return 4 rows'), function(){
 				const selectParams = {
 					fields: ['first_name', 'last_name'],
 					leftJoin: { table: 'rel_table', on: ['table_id', 'id' ], fields: ['table_id', 'text_value'] }
@@ -86,11 +84,10 @@ module.exports = function(crud) {
 					expect( res.length ).to.equal(4)
 				})
 			})
-	  })
+		})
 
-
-// left join with where clause and field definitions
-	  describe( f.header('left join with where clause and field definitions'), function() {
+		// left join with where clause and field definitions
+		describe( f.header('left join with where clause and field definitions'), function() {
 
       let code = `crud.get('test_table', { last_name: 'Doe' },
      fields: ['first_name', 'last_name'], 
@@ -110,8 +107,8 @@ module.exports = function(crud) {
 			before(function() {
 				console.log( f.code( code ))
 				console.log( f.sql( sql ))
-	    })
-	    it( f.text('Should return 2 row'), function(){
+			})
+			it( f.text('Should return 2 row'), function(){
 				const selectParams = {
 					fields: ['first_name', 'last_name'],
 					leftJoin: { 
@@ -123,10 +120,10 @@ module.exports = function(crud) {
 					expect( res.length ).to.equal(2)
 				})
 			})
-	  })
+		})
 
-// left outer join with where clause
-	  describe( f.header('left outer join with where clause'), function() {
+		// left outer join with where clause
+		describe( f.header('left outer join with where clause'), function() {
 
       let code = `crud.get('test_table', { last_name: { like: 'D%' } },
      fields: ['first_name', 'last_name'], 
@@ -146,8 +143,8 @@ module.exports = function(crud) {
 			before(function() {
 				console.log( f.code( code ))
 				console.log( f.sql( sql ))
-	    })
-	    it( f.text('Should return 3 rows'), function(){
+			})
+			it( f.text('Should return 3 rows'), function(){
 				const selectParams = {
 					fields: ['first_name', 'last_name'],
 					leftOuterJoin: { 
@@ -159,7 +156,7 @@ module.exports = function(crud) {
 					expect( res.length ).to.equal(3)
 				})
 			})
-	  })
+		})
 
 	})
 
