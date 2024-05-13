@@ -1,3 +1,12 @@
+/**
+ * crudder plugin
+ *
+ * (c) 2024- David Konrad, <davidkonrad at gmail com>
+ * @license MIT (https://opensource.org/licenses/MIT)
+ *
+**/
+
+'use strict';
 
 const schema = (function() {
 
@@ -14,16 +23,29 @@ const schema = (function() {
 	}
 
 	const processTable = function(data) {
-		console.log('afterFetch, processTable', data)
 		let ret = []
 		data.forEach(function(rec) {
-			console.log(rec)
-			//let r =
 			for (let field in rec) {
-				console.log(table, field, schemas[table][field])
-				if (schemas[table][field] !== undefined) {
-					console.log('ok')
-					rec[field] = schemas[table][field](rec[field]).valueOf()
+				const schema = schemas[table]
+				if (schema[field] !== undefined) {
+					if (typeof schema[field] === 'object') {
+						if (schema[field].type) {
+							switch (schema[field].type) {
+								case Number:
+									rec[field] = new Intl.NumberFormat(schema[field].locale, schema[field].options).format(rec[field])
+									break
+								case Date:
+									rec[field] = new Intl.DateTimeFormat(schema[field].locale, schema[field].options).format(new Date(rec[field]))
+									break
+								default:
+									rec[field] = schema[field].type(rec[field]).valueOf()
+									break
+							}
+						}
+					} else {
+						console.log(field, schema[field](rec[field]).valueOf())
+						rec[field] = schema[field](rec[field]).valueOf()
+					}
 				}
 			}
 			ret.push(rec)
@@ -32,7 +54,7 @@ const schema = (function() {
 	}
 	
 	const afterFetch = function(data) {
-		console.log('sch afterFecth', schemas, table)
+		console.log('sch afterFecth', schemas, table, schemas[table])
 		return schemas[table] ? processTable(data) : data
 	}
 

@@ -36,13 +36,16 @@ const Crudder = function(p) {
 
 	//plugins
 	if (_plugins) {
-		function load(name) {
+		const self = this
+		const load = function(name) {
 			import(`./plugins/${name}.js`).then(function(module) {
 				_plugins[name] = module[name]
-				if (_plugins[name].init) _plugins[name].init(p)
+				if (_plugins[name].init) _plugins[name].init(p, self)
 			})
 		}
-		if (typeof p.plugins ==='string') {
+		if (Array.isArray(p.plugins)) {
+			p.plugins.forEach(n => load(n))
+		} else if (typeof p.plugins ==='string') {
 			p.plugins.split(',').forEach(n => load(n))
 		}
 	}
@@ -500,6 +503,10 @@ const Crudder = function(p) {
 		const isGetter = ~['get', 'count', 'prepared'].indexOf(data.__action)
 		return new Promise( (resolve, reject) => {
 			data = processPlugins('beforeFetch', data)
+			if (!data.__action) {
+				resolve( data )
+				return
+			}
 			const body = urlEncode(data)
 			window.fetch(_host + _api_path + _api_file, { 
 				method: 'POST',
@@ -629,6 +636,12 @@ const Crudder = function(p) {
 		_encrypt = encrypt
 	}
 
+	//reveal function names and aliases
+	if (window.Crudder) window.Crudder.prototype.parseValues = {
+		funcMatcher: funcMatcher,
+		funcAliases: funcAliases
+	}
+		
 	//redeclare self into below exception
 	window.Crudder = function() {
 		throw new Error(Err.ALREADY_INSTANTIATED)
