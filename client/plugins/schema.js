@@ -9,7 +9,6 @@ const schema = (function() {
 	}
 
 	const beforeFetch = function(data) {
-		console.log('xxx', data.__table)
 		table = data.__table
 		return data
 	}
@@ -33,11 +32,8 @@ const schema = (function() {
 	}
 	
 	const afterFetch = function(data) {
-		console.log('schemas', schemas)
-		console.log('afterFetch', table)
-		console.log('afterFetch', data)
+		console.log('sch afterFecth', schemas, table)
 		return schemas[table] ? processTable(data) : data
-//		return data
 	}
 
 	return {

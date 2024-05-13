@@ -1,13 +1,12 @@
 /**
  * crudder test
  *
- * @copyright Copyright (c) 2020-  D.Konrad, davidkonrad at gmail com
+ * (c) 2024- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
 const expect = require('chai').expect
-const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
 
 module.exports = function(crud) {
@@ -15,35 +14,35 @@ module.exports = function(crud) {
 	describe( f.sectionBasic('order by tests'), function() {
 
 // order by on field as string
-	  describe( f.header('order by on field string'), function() {
+		describe( f.header('order by on field string'), function() {
 			before(function() {
 				console.log( f.code("crud.get('test_table', {}, { orderBy: 'int_value' } )" ) )
 				console.log( f.sql('select * from test_table order by int_value' ) )
-	    })
-	    it( f.text('Should return 3 rows with first row having int_value == 13'), function(){
+			})
+			it( f.text('Should return 3 rows with first row having int_value == 13'), function(){
 				return crud.get('test_table', {}, { orderBy: 'int_value' }).then(function(res) {
 					if (res && res.failed || res.error || res.updateError) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res[0].int_value) ).to.equal(13)
 				})
 			})
-	  })
+		})
 
 // order by literal with order
-	  describe( f.header('order by literal with order'), function() {
+		describe( f.header('order by literal with order'), function() {
 			before(function() {
 				console.log( f.code("crud.get('test_table', {}, { orderBy: { field: 'int_value', order: 'desc' } )" ) )
 				console.log( f.sql('select * from test_table order by int_value' ) )
-	    })
-	    it( f.text('Should return 3 rows with first row having int_value == 105'), function(){
+			})
+			it( f.text('Should return 3 rows with first row having int_value == 105'), function(){
 				return crud.get('test_table', {}, { orderBy: { field: 'int_value', order: 'desc' }}).then(function(res) {
 					if (res && res.failed || res.error || res.updateError) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res[0].int_value) ).to.equal(105)
 				})
 			})
-	  })
+		})
 
 // order by, multiple fields
-	  describe( f.header('order by, multiple fields'), function() {
+		describe( f.header('order by, multiple fields'), function() {
 			//code
       let code = `crud.get('test_table', {}, { 
      orderBy: [
@@ -56,15 +55,14 @@ module.exports = function(crud) {
 				//console.log( f.code("crud.get('test_table', {}, { orderBy: [{ field: 'int_value', order: 'asc' }, { field: 'first_name', order: 'desc' }] )" ) )
 				console.log( f.code( code ))
 				console.log( f.sql('select * from test_table order by int_value asc, first_name desc' ) )
-	    })
-	    it( f.text('Should return 3 records with first row having first_name == "John"'), function(){
+			})
+			it( f.text('Should return 3 records with first row having first_name == "John"'), function(){
 				return crud.get('test_table', {}, { orderBy: [{ field: 'int_value', order: 'asc' }, { field: 'first_name', order: 'desc' }] }).then(function(res) {
 					if (res && res.failed || res.error || res.updateError) console.log( f.error( JSON.stringify(res) ) )
 					expect( res[0].first_name ).to.equal('John')
 				})
 			})
-	  })
-
+		})
 
 	})
 

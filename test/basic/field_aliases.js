@@ -1,14 +1,12 @@
 /**
  * Crudder test
  *
- * @copyright Copyright (c) 2019-  D.Konrad, davidkonrad at gmail com
+ * 2024- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
-
 const expect = require('chai').expect
-const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
 const p = require('../lib/prep')
 
@@ -84,14 +82,14 @@ module.exports = function(crud, process) {
 //unicode test
 //アーサー
 //字段名称
-	  describe( f.header('field alias in unicode, i.e table.アーサー'), function() {
+		describe( f.header('field alias in unicode, i.e table.アーサー'), function() {
 			const code = "crud.readOne('test_table', {}, { fields: [ first_name, { 'アーサー': { sqrt: 4 }} ]} })"
 			const sql = 'select first_name, sqrt(4) as "アーサー" from test_table limit 1'
 			before(function() {
 				console.log( f.code( code ))
 				console.log( f.sql( sql ))
-	    })
-	    it( f.text('Should return object { error: message } '), function(){
+			})
+			it( f.text('Should return object { error: message } '), function(){
 				const param = { fields: [
 					'first_name', 
 					{ 'アーサー': { sqrt: 4 }}
@@ -101,7 +99,7 @@ module.exports = function(crud, process) {
 					expect( res.アーサー ).to.be.exist
 				})
 			})
-	  })
+		})
 	})
 }
 

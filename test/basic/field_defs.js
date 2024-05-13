@@ -1,29 +1,26 @@
 /**
  * Crudder test
  *
- * @copyright Copyright (c) 2019-  D.Konrad, davidkonrad at gmail com
+ * (c) 2024-  David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
-
 const expect = require('chai').expect
-const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
-
 
 module.exports = function(crud, process) {
 
 	describe( f.sectionBasic('good, bad and ugly field definitions'), function() {
 
-	  describe( f.header('use imaginary "echo()" func in field def'), function() {
+		describe( f.header('use imaginary "echo()" func in field def'), function() {
 			const code = "crud.readOne('test_table', {}, { fields: [ first_name, { test: { echo: null }} ]} })"
 			const sql = "select first_name, echo() as test from test_table limit 1" 
 			before(function() {
 				console.log( f.code( code ))
 				console.log( f.sql( sql ))
-	    })
-	    it( f.text('Should return object { error: message } '), function(){
+			})
+			it( f.text('Should return object { error: message } '), function(){
 				const param = { fields: [
 					'first_name', 
 					{ test: { echo: null } }
@@ -33,17 +30,17 @@ module.exports = function(crud, process) {
 					expect( res.error ).to.be.exist
 				})
 			})
-	  })
+		})
 
 //really odd alias name, treated different in different databases
-	  describe( f.header('really odd alias name, treated different in different databases'), function() {
+		describe( f.header('really odd alias name, treated different in different databases'), function() {
 			const code = "crud.readOne('test_table', {}, { fields: [ first_name, { '%¤! _ ': { sqrt: 4 }} ]} })"
 			const sql = 'select first_name, sqrt(4) as "%&! _ " from test_table limit 1'
 			before(function() {
 				console.log( f.code( code ))
 				console.log( f.sql( sql ))
-	    })
-	    it( f.text('Should return { error: message } or valid dataset'), function(){
+			})
+			it( f.text('Should return { error: message } or valid dataset'), function(){
 				const param = { fields: [
 					'first_name', 
 					{ '%¤! _ ': { sqrt: 4 }}
@@ -61,17 +58,17 @@ module.exports = function(crud, process) {
 					}
 				})
 			})
-	  })
+		})
 
 //number as field alias name
-	  describe( f.header('legal field definition with number as alias name'), function() {
+		describe( f.header('legal field definition with number as alias name'), function() {
 			const code = "crud.readOne('test_table', {}, { fields: [ first_name, { 42: { sqrt: 4 }} ] })"
 			const sql = 'select first_name, sqrt(4) as 42 from test_table limit 1'
 			before(function() {
 				console.log( f.code( code ))
 				console.log( f.sql( sql ))
-	    })
-	    it( f.text('Should return { error: message } or valid dataset '), function(){
+			})
+			it( f.text('Should return { error: message } or valid dataset '), function(){
 				const param = { fields: [
 					'first_name', 
 					{ 42: { sqrt: 4 }}
@@ -89,16 +86,16 @@ module.exports = function(crud, process) {
 					}
 				})
 			})
-	  })
+		})
 
-	  describe( f.header('legal field definition with typical reserved words as alias name'), function() {
+		describe( f.header('legal field definition with typical reserved words as alias name'), function() {
 			const code = "crud.readOne('test_table', {}, { fields: [ first_name, { SELECT: { sqrt: 4 }} ]} })"
 			const sql = 'select first_name, sqrt(4) as SELECT from test_table limit 1'
 			before(function() {
 				console.log( f.code( code ))
 				console.log( f.sql( sql ))
-	    })
-	    it( f.text('Should return { error: message } or valid dataset'), function(){
+			})
+			it( f.text('Should return { error: message } or valid dataset'), function(){
 				const param = { fields: [
 					'first_name', 
 					{ SELECT: { sqrt: 4 }}
@@ -119,7 +116,7 @@ module.exports = function(crud, process) {
 					}
 				})
 			})
-	  })
+		})
 	})
 }
 

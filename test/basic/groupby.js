@@ -1,13 +1,11 @@
 /**
  * crudder test
  *
- * @copyright Copyright (c) 2020-  D.Konrad, davidkonrad at gmail com
+ * (c) 2020- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
-const expect = require('chai').expect
-const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
 const p = require('../lib/prep')
 
