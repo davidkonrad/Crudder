@@ -1,13 +1,12 @@
 /**
  * crudder test
  *
- * @copyright Copyright (c) 2019 David Konrad, davidkonrad at gmail com
+ * (c) 2019- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
 const expect = require('chai').expect
-const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
 
 module.exports = function(crud) {
@@ -15,12 +14,12 @@ module.exports = function(crud) {
 	describe( f.sectionExpr('not in'), function() {
 
 		// not in
-	  describe( f.header('not in'), function() {
+		describe( f.header('not in'), function() {
 			before(function() {
 				console.log( f.code("crud.get('test_table', { first_name: { notIn: ['John', 'David'] } })") )
 				console.log( f.sql('select * from test_table where first_name not in ("John", "David")' ) )
-	    })
-	    it( f.text('Should return 2 rows'), function() {
+			})
+			it( f.text('Should return 2 rows'), function() {
 				const param = { 
 					first_name: { notIn: ['John', 'David'] }
 				}
@@ -29,7 +28,7 @@ module.exports = function(crud) {
 					expect( res.length ).to.equal(2)
 				})
 			})
-	  })
+		})
 
 	})
 
