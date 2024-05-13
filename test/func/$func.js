@@ -1,14 +1,12 @@
 /**
  * crudder test
  *
- * @copyright Copyright (c) 2019-  D.Konrad, davidkonrad at gmail com
+ * (c) 2019-  David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
-
 const expect = require('chai').expect
-const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
 
 module.exports = function(crud) {
@@ -40,12 +38,12 @@ module.exports = function(crud) {
            id = 1`
 
 		// celing, floor, abs, substr, field reverse
-	  describe( f.header('celing, floor, abs, substr, field, reverse'), function() {
+		describe( f.header('celing, floor, abs, substr, field, reverse'), function() {
 			before(function() {
 				console.log( f.code( code ))
 				console.log( f.sql( sql ))
-	    })
-	    it( f.text('Should return object as {a:"43", b:"42", c:"99.99", d:"abc", first_name:"Arthur", e:"tneD" }'), function() {
+			})
+			it( f.text('Should return object as {a:"43", b:"42", c:"99.99", d:"abc", first_name:"Arthur", e:"tneD" }'), function() {
 				const param = { fields: [
              { a: { ceiling: 42.42 }}, 
              { b: { floor: 42.42 }},
@@ -59,7 +57,7 @@ module.exports = function(crud) {
 					expect( res ).to.eql({ "a":"43", "b":"42", "c":"99.99", "d":"abc", "first_name":"Arthur", "e":"tneD" })
 				})
 			})
-	  })
+		})
 
 	})
 
