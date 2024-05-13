@@ -7,7 +7,6 @@
 **/
 
 const expect = require('chai').expect
-const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
 
 module.exports = function(crud) {
@@ -15,12 +14,12 @@ module.exports = function(crud) {
 	describe( f.sectionString('left'), function() {
 
 		// left() string
-	  describe( f.header('left() string'), function() {
+		describe( f.header('left() string'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { left: ['abcdefghij', 3] } }} )") )
 				console.log( f.sql('select left("abcdefgjij", 3) as test from test_table limit 1' ) )
-	    })
-	    it( f.text('Should return 1 object with test == abc'), function() {
+			})
+			it( f.text('Should return 1 object with test == abc'), function() {
 				const param = { 
 					fields: [
 						'last_name', 
@@ -32,7 +31,7 @@ module.exports = function(crud) {
 					expect( res.test ).to.equal('abc')
 				})
 			})
-	  })
+		})
 
 	})
 

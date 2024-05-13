@@ -6,9 +6,7 @@
  *
 **/
 
-
 const expect = require('chai').expect
-const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
 
 module.exports = function(crud) {
@@ -16,7 +14,7 @@ module.exports = function(crud) {
 	describe( f.sectionString('lpad'), function() {
 
 		// lpad() string
-	  describe( f.header('lpad() string'), function() {
+		describe( f.header('lpad() string'), function() {
 			//code
       let code = `crud.getOne('test_table', { id: 1 }, { 
      fields: [ 'first_name', { test: { lpad: ['ABC', 10, '.'] }} ] 
@@ -25,8 +23,8 @@ module.exports = function(crud) {
 			before(function() {
 				console.log( f.code( code ))
 				console.log( f.sql('select first_name, lpad(last_name, 10, ".") as test from test_table where id = 1' ) )
-	    })
-	    it( f.text('Should return 1 object with test == .......ABC'), function() {
+			})
+			it( f.text('Should return 1 object with test == .......ABC'), function() {
 				const param = { 
 					fields: [
 						'first_name', 
@@ -38,10 +36,10 @@ module.exports = function(crud) {
 					expect( res.test ).to.equal('.......ABC')
 				})
 			})
-	  })
+		})
 
 		// lpad() field
-	  describe( f.header('lpad() field'), function() {
+		describe( f.header('lpad() field'), function() {
 			//code
       let code = `crud.getOne('test_table', { id: 1 }, 
      fields: [
@@ -54,8 +52,8 @@ module.exports = function(crud) {
 				//console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: ['first_name', { test: { lpad: [':last_name', 10, '.'] }}] })") )
 				console.log( f.code( code ))
 				console.log( f.sql('select first_name, lpad(last_name, 10, ".") as test from test_table where id = 1' ) )
-	    })
-	    it( f.text('Should return 1 object with test == ......Dent'), function() {
+			})
+			it( f.text('Should return 1 object with test == ......Dent'), function() {
 				const param = { 
 					fields: [
 						'first_name', 
@@ -67,15 +65,15 @@ module.exports = function(crud) {
 					expect( res.test ).to.equal('......Dent')
 				})
 			})
-	  })
+		})
 
 		// lpad() null
-	  describe( f.header('lpad() null'), function() {
+		describe( f.header('lpad() null'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: ['first_name', { test: { lpad: null }}] })") )
 				console.log( f.sql('select first_name, lpad(last_name, 10, ".") as test from test_table where id = 1' ) )
-	    })
-	    it( f.text('Should return 1 object with { failed : msg }'), function() {
+			})
+			it( f.text('Should return 1 object with { failed : msg }'), function() {
 				const param = { 
 					fields: [
 						'first_name', 
@@ -88,7 +86,7 @@ module.exports = function(crud) {
 					expect( res.error ).to.exist
 				})
 			})
-	  })
+		})
 
 	})
 

@@ -6,9 +6,7 @@
  *
 **/
 
-
 const expect = require('chai').expect
-const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
 
 module.exports = function(crud) {
@@ -16,12 +14,12 @@ module.exports = function(crud) {
 	describe( f.sectionString('rtrim'), function() {
 
 		// rtrim() string
-	  describe( f.header('rtrim() string'), function() {
+		describe( f.header('rtrim() string'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: ['last_name', { test: { rtrim: 'abc  ' } }} )") )
 				console.log( f.sql('select last_name, ltrim("abc  ") as test from test_table limit 1' ) )
-	    })
-	    it( f.text('Should return 1 object with test == abc'), function() {
+			})
+			it( f.text('Should return 1 object with test == abc'), function() {
 				const param = { 
 					fields: [
 						'last_name', 
@@ -33,15 +31,15 @@ module.exports = function(crud) {
 					expect( res.test ).to.equal('abc')
 				})
 			})
-	  })
+		})
 
 		// rtrim() with pattern
-	  describe( f.header('rtrim() with pattern'), function() {
+		describe( f.header('rtrim() with pattern'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: ['last_name', { test: { rtrim: ['abc@@@', '@'] } }} )") )
 				console.log( f.sql('select last_name, rtrim("abc@@@", "@") as test from test_table limit 1' ) )
-	    })
-	    it( f.text('Should return 1 object with test == abc'), function() {
+			})
+			it( f.text('Should return 1 object with test == abc'), function() {
 				const param = { 
 					fields: [
 						'last_name', 
@@ -53,7 +51,7 @@ module.exports = function(crud) {
 					expect( res.test ).to.equal('abc')
 				})
 			})
-	  })
+		})
 
 	})
 

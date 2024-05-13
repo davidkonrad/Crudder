@@ -6,9 +6,7 @@
  *
 **/
 
-
 const expect = require('chai').expect
-const Promise = require('es6-promise').Promise
 const f = require('../lib/formatter')
 
 module.exports = function(crud) {
@@ -16,12 +14,12 @@ module.exports = function(crud) {
 	describe( f.sectionString('reverse'), function() {
 
 		// reverse() string
-	  describe( f.header('reverse() string'), function() {
+		describe( f.header('reverse() string'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { reverse: 'abc' } }] })") )
 				console.log( f.sql('select reverse("abc") as test from test_table limit 1' ) )
-	    })
-	    it( f.text('Should return 1 object with test == cba'), function() {
+			})
+			it( f.text('Should return 1 object with test == cba'), function() {
 				const param = { 
 					fields: [
 						{ test: { reverse: 'abc' } }
@@ -32,15 +30,15 @@ module.exports = function(crud) {
 					expect( res.test ).to.equal('cba')
 				})
 			})
-	  })
+		})
 
 		// reverse() field
-	  describe( f.header('reverse() field'), function() {
+		describe( f.header('reverse() field'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { reverse: ':first_name' } }] })") )
 				console.log( f.sql('select reverse(first_name) as test from test_table where id = 1' ) )
-	    })
-	    it( f.text('Should return 1 object with test == ruhtrA'), function() {
+			})
+			it( f.text('Should return 1 object with test == ruhtrA'), function() {
 				const param = { 
 					fields: [
 						{ test: { reverse: ':first_name' } }
@@ -51,15 +49,15 @@ module.exports = function(crud) {
 					expect( res.test ).to.equal('ruhtrA')
 				})
 			})
-	  })
+		})
 
 		// reverse() null value
-	  describe( f.header('reverse() null value'), function() {
+		describe( f.header('reverse() null value'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { reverse: null } }] })") )
 				console.log( f.sql('select reverse(null) as test from test_table where id = 1' ) )
-	    })
-	    it( f.text('Should return 1 object with test == ""'), function() {
+			})
+			it( f.text('Should return 1 object with test == ""'), function() {
 				const param = { 
 					fields: [
 						{ test: { reverse: null } }
@@ -70,7 +68,7 @@ module.exports = function(crud) {
 					expect( res.test ).to.equal('')
 				})
 			})
-	  })
+		})
 
 	})
 
