@@ -1,21 +1,13 @@
 <?php
 /**
  * PostgreSQL DbProvider for Crudder
- * @copyright Copyright (c) 2019- david konrad, davidkonrad at gmail com
+ *
+ * (c) 2019- David Konrad, <davidkonrad at gmail com>
  * @license Licensed under the MIT License; see LICENSE.md
+ *
  */
 
-error_reporting(E_ALL); 
-ini_set('display_errors', '1');
-
-/*
-class DbAbstract {
-}
-*/
-
 class DbProvider extends DbAbstract {
-	//private $pdo;
-	private $last_affected;
 	protected $quote_char = '';
 
 	public function __construct() { 
@@ -100,29 +92,9 @@ SQL;
 		return $this->queryJSON($SQL);
 	}
 
-	protected function query($SQL) {
-		if ($this->LOG_QUERY) Log::query($SQL);
-		try {
-			$result = $this->pdo->query($SQL);
-			if (is_object($result)) $this->last_affected = $result->rowCount();
-			return $result;
-		} catch(PDOException $e) {
-			if ($this->LOG_ERR) Log::err($e->getMessage());
-			return array('error' => $e->getMessage());
-		}
-	}
-
+	//override DbAbstract exec()
 	protected function exec($SQL) {
-		$SQL = Symbols::crlf($SQL);
-		if ($this->LOG_QUERY) Log::query($SQL);
-		try {
-			$result = $this->pdo->query($SQL);
-			$this->last_affected = is_object($result) ? $result->rowCount() : -1;
-			return null;
-		} catch(PDOException $e) {
-			if ($this->LOG_ERR) Log::err($e->getMessage());
-			return array('error' => $e->getMessage());
-		}
+		return parent::exec( Symbols::crlf($SQL) );
 	}
 
 	protected function nativeAlias($fn) {
@@ -350,21 +322,6 @@ SQL;
 			if ($this->LOG_ERR) Log::err($e->getMessage());
 			return array('error' => $e->getMessage());
 		}
-	}
-
-	protected function queryJSON($SQL) {
-		$result = $this->query($SQL);
-
-		if (!$result instanceof PDOStatement) {
-			return json_encode($result);
-		}
-
-		$return = array();
-		while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
-			$return[] = $row;
-		}
-
-		return json_encode($return);
 	}
 
 }

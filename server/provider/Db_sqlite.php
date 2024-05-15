@@ -1,14 +1,13 @@
 <?php
 /**
  * SQLite DbProvider for Crudder
- * (c) 2019- David konrad, <davidkonrad at gmail com>
  *
+ * (c) 2019- David Konrad, <davidkonrad at gmail com>
  * @license Licensed under the MIT License; see LICENSE.md
+ *
  */
 
 class DbProvider extends DbAbstract {
-	//private $pdo;
-	private $last_affected;
 
 	public function __construct() { 
 		parent::__construct();
@@ -346,28 +345,6 @@ class DbProvider extends DbAbstract {
 		return json_encode($ret);
 	}
 
-	protected function query($SQL) {
-		if ($this->LOG_QUERY) Log::query($SQL);
-		try {
-			$result = $this->pdo->query($SQL);
-			if (is_object($result)) $this->last_affected = $result->rowCount();
-			return $result;
-		} catch(Exception $e) {
-			if ($this->LOG_ERR) Log::err($e->getMessage());
-			return array('error' => $e->getMessage());
-		}
-	}
-
-	protected function exec($SQL) {
-		if ($this->LOG_QUERY) Log::query($SQL);
-		try {
-			$result = $this->pdo->query($SQL);
-			$this->last_affected = is_object($result) ? $result->rowCount() : -1;
-		} catch(Exception $e) {
-			if ($this->LOG_ERR) Log::err($e->getMessage());
-			return array('error' => $e->getMessage());
-		}
-	}
 
 /**
 	* Any string value is quoted, and inside quotes is escaped. 
@@ -392,18 +369,6 @@ class DbProvider extends DbAbstract {
 
 	protected function lastInsertId($args = null) {
 		return $this->pdo->lastInsertId();
-	}
-
-	protected function queryJSON($SQL) {
-		$result = $this->query($SQL);
-		if (!$result instanceof PDOStatement) {
-			return json_encode($result);
-		}
-		$return = array();
-		while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
-			$return[] = $row;
-		}
-		return json_encode($return);
 	}
 
 }

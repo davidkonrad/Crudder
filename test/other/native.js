@@ -14,12 +14,12 @@ module.exports = function(crud) {
 	const datediff = function(compare) {
 		compare = new Date(compare).valueOf()
 		const now = new Date().valueOf()
-		return Math.round((compare - now) / (1000 * 60 * 60 * 24)) + 1
+		return Math.round((compare - now) / (1000 * 60 * 60 * 24)) 
 	}
 
 	describe( f.sectionDateTime('use native functions as params'), function() {
 
-		// datediff() on field on curdate()
+		// datediff(), curdate() on field on curdate()
 		describe( f.header('datediff, curdate() as param'), function() {
 			before(function() {
 				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { datediff: [':date_value', 'curdate()'] } }} )") )

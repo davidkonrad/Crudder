@@ -1,8 +1,10 @@
 <?php
 /**
- * crudder database abstraction
- * @copyright Copyright (c) 2019-  D.Konrad davidkonrad at gmail com
+ * Crudder database abstraction
+ *
+ * (c) 2019- David Konrad, <davidkonrad at gmail com>
  * @license Licensed under the MIT License; see LICENSE.md
+ *
  */
 
 include dirname(__FILE__).'/settings.php';
@@ -20,17 +22,15 @@ abstract class DbAbstract {
 	protected $LOG_QUERY = false;
 	protected $LOG_ERR = false;
 	protected $pdo = null;
-	abstract protected function desc_db();										//describe database tables
-	abstract protected function desc($table);									//describe a table
-	abstract protected function s($s);												//escape a string
-	abstract protected function exec($SQL);										//perform a query on a fully qualified SQL statement and do not return the result
-	abstract protected function query($SQL);									//perform a query on a fully qualified SQL statement and return the result
-	abstract protected function queryJSON($SQL);							//return the result of a query() as JSON
-	abstract protected function error();											//return errorinfo
-	abstract protected function affected($args = null);				//return affected rows
-	abstract protected function lastInsertId($args = null);		//return last insert Id
-	abstract protected function fnAlias($fn, $p = array()); 	//return function alias
-	abstract protected function nativeAlias($fn);							//return native function alias
+	protected $last_affected = null;
+	abstract protected function desc_db();											//describe database tables
+	abstract protected function desc($table);										//describe a table
+	abstract protected function s($s);													//escape a string
+	abstract protected function error();												//return errorinfo
+	abstract protected function affected($args = null);					//return affected rows
+	abstract protected function lastInsertId($args = null);			//return last insert Id
+	abstract protected function fnAlias($fn, $p = array()); 		//return function alias
+	abstract protected function nativeAlias($fn);								//return native function alias
 	abstract protected function exprAlias($expr, $field, $value); //return expr alias
 
 	public function __construct() {
@@ -53,7 +53,7 @@ abstract class DbAbstract {
 	}
 
 	protected function isLocalhost() {
-		$host = $_SERVER["SERVER_ADDR"]; 
+		$host = isset($_SERVER["SERVER_ADDR"]) ? $_SERVER["SERVER_ADDR"] : true; 
 		if (($host=='127.0.0.1') || ($host=='::1')) {
 			return true;
 		} else {
@@ -69,14 +69,13 @@ abstract class DbAbstract {
 		return $s;
 	}
 
-//----------------------------------------------------
-/*
 	protected function exec($SQL) {
 		if ($this->LOG_QUERY) Log::query($SQL);
 		try {
 			$result = $this->pdo->query($SQL);
+			Log::debug($result);
 			$this->last_affected = is_object($result) ? $result->rowCount() : -1;
-		} catch(PDOException $e) {
+		} catch(Exception $e) {
 			if ($this->LOG_ERR) Log::err($e->getMessage());
 			return array('error' => $e->getMessage());
 		}
@@ -87,11 +86,8 @@ abstract class DbAbstract {
 		try {
 			$result = $this->pdo->query($SQL);
 			if (is_object($result)) $this->last_affected = $result->rowCount();
-			if (!$result instanceof PDOStatement) {
-				return array('error' => $this->pdo->errorInfo() );
-			}
 			return $result;
-		} catch(PDOException $e) {
+		} catch(Exception $e) {
 			if ($this->LOG_ERR) Log::err($e->getMessage());
 			return array('error' => $e->getMessage());
 		}
@@ -109,24 +105,28 @@ abstract class DbAbstract {
 		return $return;
 	}
 
-	protected function queryJSON($SQL) {
-		$result = $this->query($SQL);
-		if (!$result instanceof PDOStatement) {
-			return json_encode($result);
-		}
-		$return = array();
-		while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
-			$return[] = $row;
-		}
-		return json_encode($return);
+	protected function queryClass($SQL) {
+		$return = $this->queryArray($SQL);
+		return is_array($return) ? json_decode(json_encode($return)) : $return;
 	}
-*/
+
+	protected function queryJSON($SQL) {
+		$return = $this->queryArray($SQL);
+		return is_array($return) ? json_encode($return) : $return;
+	}
+
+	protected function queryObject($SQL) {
+		$return = $this->queryArray($SQL);
+		return is_array($return) ? (object) $return : $return;
+	}
 
 }
 
-
-//------------------------------------------------
-//A small log
+/**
+ * A small log
+ *
+ */
+ 
 class Log {
 	static private function ts() {
 		return date('y:m:d h:i:s', time())."\t";
@@ -148,7 +148,11 @@ class Log {
 
 }
 
-//load DbProvider
+/**
+ * Include DbProvider
+ *
+ */
+
 define('PROVIDER_ERR', '$db_provider not set or not set properly');
 
 if (!isset($db_provider)) {
