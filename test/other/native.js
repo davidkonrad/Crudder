@@ -12,8 +12,8 @@ const f = require('../lib/formatter')
 module.exports = function(crud) {
 
 	const datediff = function(compare) {
-		compare = new Date(compare).valueOf()
-		const now = new Date().valueOf()
+		compare = new Date(compare).setUTCHours(0).valueOf()
+		const now = new Date().setUTCHours(0).valueOf()
 		return Math.round((compare - now) / (1000 * 60 * 60 * 24)) 
 	}
 

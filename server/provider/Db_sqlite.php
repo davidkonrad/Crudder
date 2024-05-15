@@ -7,6 +7,11 @@
  *
  */
 
+
+/**
+ * does not support charset, timezone
+*/
+
 class DbProvider extends DbAbstract {
 
 	public function __construct() { 

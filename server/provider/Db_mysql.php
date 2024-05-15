@@ -14,11 +14,14 @@ class DbProvider extends DbAbstract {
 
 		$dsn = 'mysql:host='.$this->hostname.';dbname='.$this->database.';';
 		if (isset($this->collate)) $dsn .= 'collation_server='.$this->collate.';';
-		if (isset($this->charset)) $dsn .= 'character_set_server='.$this->charset.';charset='.$this->charset.';';
+		if (isset($this->charset)) $dsn .= 'character_set_server='.$this->charset.';charset='.$this->charset.';'; //
 		if (isset($this->useUnicode)) $dsn .= 'useUnicode='.$this->useUnicode.';';
 
 		try {
 			$this->pdo = new PDO($dsn, $this->username, $this->password);
+
+			if (isset($this->charset)) $this->pdo->exec('SET NAMES '.$this->charset);
+
 			/*
 				If you get no output, and no error messages:
 				$this->pdo->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
