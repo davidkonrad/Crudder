@@ -8,21 +8,13 @@
 
 require('console.table')
 const chalk = require('chalk')
-const fetch = require('node-fetch')
 
 //defaults
-process.show_sql = false
-process.show_code = false
+process.show_sql = process.env.npm_config_sql ? true : false
+process.show_code = process.env.npm_config_code ? true : false
 process.host = 'http://localhost/crudder'
 process.api_path = '/server/'
-process.db_provider = 'sqlite'
-
-const args = JSON.parse(process.env.npm_config_argv).original
-args.forEach(function(arg) {
-	if (~['-sqlite', '-postgresql', '-mysql'].indexOf(arg)) process.db_provider = arg.replace(/^-/, '')
-	if (arg === '-sql') process.show_sql = true
-	if (arg === '-code') process.show_code = true
-})
+process.db_provider = process.env.npm_config_provider ? process.env.npm_config_provider : 'sqlite'
 
 const basic_tests = {
 	reset : require('./basic/reset'),
@@ -160,7 +152,7 @@ const crud = new Crudder({
 	insert: true,
 	delete: true,
 	update: true,
-	fetch: fetch,
+	//fetch: node_fetch,
 	console: console,
 })
 

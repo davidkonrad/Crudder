@@ -1,6 +1,6 @@
 {
   "name": "crudder-test",
-  "version": "0.0.2",
+  "version": "0.0.4",
   "description": "Crudder tests",
   "main": "test.js",
   "scripts": {
@@ -10,12 +10,11 @@
   "license": "ISC",
   "devDependencies": {
     "chai": "^4.2.0",
-    "chai-datetime": "1.5.0",
-    "chalk": "^2.4.2",
+    "chai-datetime": "1.8.0",
+    "chalk": "^4.1.2",
     "es6-promise": "4.2.6",
-    "mocha": "^6.2.3",
-    "moment": "2.24.0",
-    "node-fetch": "^2.6.0"
+    "mocha": "^10.4.0",
+    "moment": "2.30.1"
   },
   "dependencies": {
     "console.table": "^0.10.0"

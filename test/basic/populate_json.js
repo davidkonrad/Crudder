@@ -28,14 +28,18 @@ module.exports = function(crud) {
 		})
 
 		describe( f.header('insert #2 array'), function() {
-			const json = JSON.stringify([
-				{ key1: "Value1" },
-				{ key2: "Value1" },
-				{ key3: "Value1" }
-			])
+			const json = JSON.stringify(
+				{
+					name: 'second record',
+					values: [
+						{ key1: 'value 1' },
+						{ key2: 'value 2' },
+						{ key3: 'value 3' },
+					]
+				})
 			before(function() {
 				console.log( f.code("crud.insert('json_table', { table_id: 2, json: '" + json + "' } })" ) )
-				console.log( f.sql("insert into rel_table (table_id, text_value) values(1, 'Related to test_table id #1')" ) )
+				console.log( f.sql('insert into rel_table (table_id, text_value) values(1, "' + json + '")' ) )
 			})
 			it( f.text('Should return object with insertRecord == 2'), function(){
 				return crud.insert('json_table', { table_id: 1, json: json } ).then(function(res) {

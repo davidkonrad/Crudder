@@ -31,8 +31,10 @@ const Crudder = function(p) {
 	}
 
 	//inject fetch and/or console, needed for the nodejs test	
-	if (typeof fetch === 'undefined') window.fetch = p.fetch || fetch
-	if (typeof console === 'undefined') window.console = p.console || console  
+/*
+	if (typeof fetch === undefined) window.fetch = p.fetch || fetch
+	if (typeof console === undefined) window.console = p.console || console  
+*/
 
 	//plugins
 	if (_plugins) {
@@ -509,7 +511,7 @@ const Crudder = function(p) {
 				return
 			}
 			const body = urlEncode(data)
-			window.fetch(_host + _api_path + _api_file, { 
+			fetch(_host + _api_path + _api_file, { 
 				method: 'POST',
 				headers: _headers,
 				body: body
