@@ -21,51 +21,34 @@ const Crudder = function(p) {
 	const _delete = p.delete || p.remove || false
 	const _reject_on_error = p.reject_on_error || false
 	const _plugins = p && p.plugins ? [] : false
-
-	let _encrypt = p.encrypt || false
-	let _token = toType(p.token) === 'function' ? p.token.call() : !p.token ? p.token : undefined
+	const _self = this
 
 	const _headers = {
 		'Accept': 'application/json, text/plain, application/crudder',
 		'Content-Type': 'application/x-www-form-urlencoded'
 	}
 
-	//inject fetch and/or console, needed for the nodejs test	
-/*
-	if (typeof fetch === undefined) window.fetch = p.fetch || fetch
-	if (typeof console === undefined) window.console = p.console || console  
-*/
-
 	//plugins
-	if (_plugins) {
-		const self = this
+	const loadPlugins = function() {
 		const load = function(name) {
 			import(`./plugins/${name}.js`).then(function(module) {
 				_plugins[name] = module[name]
-				if (_plugins[name].init) _plugins[name].init(p, self)
+				if (_plugins[name].init) _plugins[name].init(p, _self)
 			})
 		}
 		if (Array.isArray(p.plugins)) {
 			p.plugins.forEach(n => load(n))
 		} else if (typeof p.plugins ==='string') {
-			p.plugins.split(',').forEach(n => load(n))
+			p.plugins.split(',').forEach(n => load(n.trim()))
 		}
 	}
-	const processPlugins = function(action, data) {
-		for (let p in _plugins) {
-			if (_plugins[p][action]) {
-				data = _plugins[p][action](data)
-			}
-		}
-		return data
-	}
-
+	if (_plugins) loadPlugins()
+		
 	const Err = {
 		ALREADY_INSTANTIATED: 'Crudder can only be instantiated once!',
 		BAD_FIELD_DEF: (e) => Err.lit('Bad field definition: {${s}} '+Err.SKIP, e),
 		BAD_JOIN_DEF: (e) => Err.lit('Bad join definition: {${s}} '+Err.SKIP, e),
 		BAD_PARAM_EXPR: (e) => Err.lit('Unknown expression or operator: {${s}} '+Err.SKIP, e),
-		NO_CRYPTOJS: 'CryptoJS not loaded ... ',
 		SKIP: ' [..skip]',
 		arr: (a, b) => a + ' ► '+ b,
 		lit: (e, s) => e.replace(/\$\{s\}/g, s),
@@ -488,93 +471,61 @@ const Crudder = function(p) {
 		return data
 	}
 
-	const decrypt = function(data) {
-		if (!window.CryptoJS || !window.CryptoJS.enc) {
-			console.warn( Err.NO_CRYPTOJS )
-			return data
-		}
-		const encrypted = data.data
-		const salt = CryptoJS.enc.Hex.parse(data.salt)
-		const iv = CryptoJS.enc.Hex.parse(data.iv)
-		const key = CryptoJS.PBKDF2(_token, salt, { hasher: CryptoJS.algo.SHA512, keySize: 64/8, iterations: 99 })
-		const decrypted = CryptoJS.AES.decrypt(encrypted, key, { iv: iv })
-		const rawText = decrypted.toString(CryptoJS.enc.Utf8)
-		return JSON.parse(rawText)
+	const processPlugins = function(action, data) {
+		return new Promise(resolve => {
+			if (!_plugins || _plugins.length < 0) resolve(data)
+			const last = Object.keys(_plugins).pop()
+			for (let name in _plugins) {
+				if (_plugins[name][action]) {
+					_plugins[name][action](data, _self).then(function(pdata) {
+						if (name === last) {
+							resolve(pdata)
+							return
+						} else {
+							data = pdata
+						}
+					})
+				} else {
+					if (name === last) resolve(data)
+				}
+			}
+		})
 	}
 
 	const process = function(data) {
-		const isGetter = ~['get', 'count', 'prepared'].indexOf(data.__action)
 		return new Promise( (resolve, reject) => {
-			data = processPlugins('beforeFetch', data)
-			if (!data.__action) {
-				resolve( data )
-				return
-			}
-			const body = urlEncode(data)
-			fetch(_host + _api_path + _api_file, { 
-				method: 'POST',
-				headers: _headers,
-				body: body
-			}).then(r => r.text()).then(text => {
-				try {	
-					let json = JSON.parse(text)
-/*					
-					//json = processPlugins('afterFetch', json)
-					processPlugins('afterFetch', json)
-
-					if (json.error && _reject_on_error)	reject(_encrypt && isGetter ? decrypt(json) : json)
-					resolve(_encrypt && isGetter ? decrypt(json) : json)
-*/
-					if (json.error && _reject_on_error)	reject( processPlugins('afterFetch', json) )
-					resolve( processPlugins('afterFetch', json) )
-
-				} catch(e) {
-					reject(text)
+			processPlugins('beforeFetch', data).then(function(data) {
+				if (!data.__action) {
+					processPlugins('afterFetch', data).then(function(data) {
+						resolve(data)
+					})
+				} else {
+					fetch(_host + _api_path + _api_file, { 
+						method: 'POST',
+						headers: _headers,
+						body: urlEncode(data)
+					}).then(r => r.text()).then(text => {
+						try {	
+							let json = JSON.parse(text)
+							if (json.error && _reject_on_error)	return reject( processPlugins('afterFetch', json) )
+							resolve( processPlugins('afterFetch', json) )
+						} catch(e) {
+							console.log('reject', e)
+							reject(text)
+						}
+					}).catch( (error) => {
+						console.log(error)
+						reject( JSON.parse(error) )
+					})
 				}
-			}).catch( (error) => {
-				reject( JSON.parse(error) )
 			})
 		})
 	}
-
-	const getToken = function() {
-		console.log('get token')
-		return new Promise(function(resolve, reject) {
-			if (_token) {
-				resolve( _token )
-			} else {
-				window.fetch(_host + _api_path + _api_file, { 
-					method: 'POST',
-					headers: _headers,
-					body: '__action=init'
-				}).then(r => r.json()).then(res => {
-					const name = 'check'
-					const get = function() {
-						const value = `; ${document.cookie}`;
-						const parts = value.split(`; ${name}=`);
-						if (parts.length === 2) return parts.pop().split(';').shift()
-					}
-					setTimeout(function() {
-						const test = get()//document.cookie.match('(^|;)\\s*' + 'check' + '\\s*=\\s*([^;]+)')?.pop() || ''
-					//document.cookie = 'check=; Max-Age=0; path=/; domain=' + location.host;
-						console.log(test)
-						console.log(res)
-					})
-					//_token = res.t
-					resolve( _token )
-				}).catch(function(error) {
-					reject( error )
-				})
-			}
-		})
-	}
-	if (_encrypt && !_token) getToken()
 
 	const get_method = function(table, whereParams, selectParams, no_exec) {
 		let data = whereParams || {}
 		data = parseParams(data)
 		data.__action = 'get'
-		if (_encrypt) data.__crypt = true
 		if (typeof table === 'string') {
 			data.__table = table
 		} else {
@@ -641,19 +592,25 @@ const Crudder = function(p) {
 
 	const prepared_method = function(fnName, params) {
 		let data = params || {}
-		if (_encrypt && _token) data.__crypt = true
 		sanitizeData(data)
 		data.__action = 'prepared'
 		data.__table = fnName
 		return process(data)
 	}
 
-	const encrypt_method = function(encrypt) {
-		_encrypt = encrypt
-	}
-
 	//reveal function names and aliases
-	if (window.Crudder) window.Crudder.prototype.parseValues = {
+	if (window.Crudder) window.Crudder.prototype.essentials = {
+		settings: {
+			host: _host,
+			api_path: _api_path,
+			api_file: _api_file,
+			headers: _headers,
+			insert: _insert,
+			update: _update,
+			delete: _delete,
+			reject_on_error: _reject_on_error,
+			plugins: _plugins
+		},
 		funcMatcher: funcMatcher,
 		funcAliases: funcAliases
 	}
@@ -672,7 +629,6 @@ const Crudder = function(p) {
 		describe: describe_method,
 		tables: tables_method,
 		count: count_method,
-		getToken: getToken
 	}
 
 	//include a readonly settings object
@@ -680,7 +636,6 @@ const Crudder = function(p) {
 		settings: {
 			host: _host,
 			serverPath:  _api_path + _api_file,
-			encrypt: _encrypt
 		}
 	})
 
@@ -694,9 +649,6 @@ const Crudder = function(p) {
 	})
 	if (_update) Object.assign(_export, {
 		update: update_method
-	})
-	if (_encrypt) Object.assign(_export, {
-		encrypt: encrypt_method
 	})
 
 	return _export

@@ -30,23 +30,20 @@ class Crudder extends DbProvider {
 			return;
 		}
 		
-		if ($_SERVER['HTTP_ACCEPT'] !== 'application/json, text/plain, application/crudder') {
+		if (!isset($_SERVER['HTTP_ACCEPT']) || $_SERVER['HTTP_ACCEPT'] !== 'application/json, text/plain, application/crudder') {
 			echo json_encode( array('error' => 'restricted') );
 			return;
 		}
 
 		$this->table = isset($array['__table']) ? $this->quote_char($array['__table']) : false;
 		$this->action = isset($array['__action']) ? $array['__action'] : false;
-		$this->crypt = isset($array['__crypt']) ? $array['__crypt'] : false;
 		$this->primary = isset($array['__primary']) ? $array['__primary'] : 'id';
 		$this->join = isset($array['__join']) ? $array['__join'] : false;
 
 		unset($array['__table']);
 		unset($array['__action']);
-		unset($array['__crypt']);
 		unset($array['__primary']);
 		unset($array['__join']);
-
 		unset($array['_']); //jQuery cache bs
 
 		$this->TABLE_PREFIX = ''; //!!
@@ -86,10 +83,6 @@ class Crudder extends DbProvider {
 
 			case 'count' :
 				$this->get($array, true);
-				break;
-
-			case 'init' :
-				$this->getToken();
 				break;
 
 			default:
@@ -599,26 +592,6 @@ class Crudder extends DbProvider {
 		return $ret;
 	}
 
-	private function encrypt($s){
-		global $token; 
-    $salt = openssl_random_pseudo_bytes(256);
-    $iv = openssl_random_pseudo_bytes(16);
-    //on PHP7 random_bytes() can be used instead of openssl_random_pseudo_bytes()
-    //or PHP5x see https://github.com/paragonie/random_compat
-    $iterations = 99;  
-    $key = hash_pbkdf2("sha512", $token, $salt, $iterations, 64);
-    $encrypted_data = openssl_encrypt($s, 'aes-256-cbc', hex2bin($key), OPENSSL_RAW_DATA, $iv);
-    $data = array("data" => base64_encode($encrypted_data), "iv" => bin2hex($iv), "salt" => bin2hex($salt));
-    return json_encode($data);
-	}
-
-	private function getToken() {
-		global $token;
-		//setcookie("check","are cookies set") ;
-		setcookie('crudder-token', 'test token', time() + 1); //(86400 * 30), "/"); // 86400 = 1 day
-		echo json_encode(array('token' => 'sent'));
-	}
-
 	protected static function err($action, $message = '') {
 		$err = array(
 			'failed' => $action,
@@ -659,10 +632,6 @@ class Crudder extends DbProvider {
 		} else {
 			$res = json_encode(array($func => 'Not set' ));
 		}
-		if ($this->crypt) {
-			$res = $this->encrypt($res);
-		}
-
 		echo $res;
 	}
 
@@ -886,9 +855,6 @@ class Crudder extends DbProvider {
 		if (is_array($result)) {
 			echo json_encode($result);
 		} else {
-			if ($this->crypt) {
-				$result = $this->encrypt($result);
-			}
 			echo is_string($result) ? $result : json_encode($result);
 		}
 	}

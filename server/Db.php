@@ -34,7 +34,7 @@ abstract class DbAbstract {
 	abstract protected function exprAlias($expr, $field, $value); //return expr alias
 
 	public function __construct() {
-		global $local, $server, $collate, $charset, $token, $LOG_QUERY, $LOG_ERR, $useUnicode, $insert_return_records;
+		global $local, $server, $collate, $charset, $LOG_QUERY, $LOG_ERR, $useUnicode, $insert_return_records;
 
 		$target = $this->isLocalhost() ? $local : $server;
 		if (isset($target['port'])) $this->port = $target['port'];
@@ -44,7 +44,6 @@ abstract class DbAbstract {
 		if (isset($target['password'])) $this->password = $target['password'];
 
 		$this->charset = isset($target['charset']) ? $target['charset'] : 'utf8';
-		$this->token = $token;
 		$this->collate = isset($collate) ? ' COLLATE '.$collate : '';
 		$this->LOG_QUERY = $LOG_QUERY;
 		$this->LOG_ERR = $LOG_ERR;
