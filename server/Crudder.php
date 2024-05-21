@@ -614,7 +614,9 @@ class Crudder extends DbProvider {
 
 	private function getToken() {
 		global $token;
-		echo json_encode(array('t' => isset($token) ? $token : '' ));
+		//setcookie("check","are cookies set") ;
+		setcookie('crudder-token', 'test token', time() + 1); //(86400 * 30), "/"); // 86400 = 1 day
+		echo json_encode(array('token' => 'sent'));
 	}
 
 	protected static function err($action, $message = '') {

@@ -154,7 +154,7 @@ const Crudder = function(p) {
 		week: [']', '%'],
 		weekday: [']', ';'],
 
-		json_value: ['[', ';'],
+		json_extract: ['[', ';'],
 		json_query: ['[', '*'],
 		json_modify: ['[', '^'],
 
@@ -538,6 +538,7 @@ const Crudder = function(p) {
 	}
 
 	const getToken = function() {
+		console.log('get token')
 		return new Promise(function(resolve, reject) {
 			if (_token) {
 				resolve( _token )
@@ -547,7 +548,19 @@ const Crudder = function(p) {
 					headers: _headers,
 					body: '__action=init'
 				}).then(r => r.json()).then(res => {
-					_token = res.t
+					const name = 'check'
+					const get = function() {
+						const value = `; ${document.cookie}`;
+						const parts = value.split(`; ${name}=`);
+						if (parts.length === 2) return parts.pop().split(';').shift()
+					}
+					setTimeout(function() {
+						const test = get()//document.cookie.match('(^|;)\\s*' + 'check' + '\\s*=\\s*([^;]+)')?.pop() || ''
+					//document.cookie = 'check=; Max-Age=0; path=/; domain=' + location.host;
+						console.log(test)
+						console.log(res)
+					})
+					//_token = res.t
 					resolve( _token )
 				}).catch(function(error) {
 					reject( error )

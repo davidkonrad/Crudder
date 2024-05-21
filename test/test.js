@@ -15,6 +15,7 @@ process.show_code = process.env.npm_config_code ? true : false
 process.host = 'http://localhost/crudder'
 process.api_path = '/server/'
 process.db_provider = process.env.npm_config_provider ? process.env.npm_config_provider : 'sqlite'
+process.encrypt = process.env.npm_config_encrypt ? true : false
 
 const basic_tests = {
 	reset : require('./basic/reset'),
@@ -137,7 +138,8 @@ const expr_tests = {
 
 const json_tests = {
 	json_extract: require('./json/json_extract'),
-	json_array: require('./json/json_array'),
+	//json_array: require('./json/json_array'),
+	//json_value: require('./json/json_value'),
 }
 
 const other_tests = {
@@ -154,6 +156,7 @@ const crud = new Crudder({
 	update: true,
 	//fetch: node_fetch,
 	console: console,
+	encrypt: process.encrypt
 })
 
 console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_version))
@@ -161,15 +164,17 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 //if you not want to run all test, comment out test groups from the array below
 ;[
 	basic_tests,
+/*
 	andor_tests,
 	datetime_tests,
 	join_tests,
 	string_tests,
 	math_tests,
 	func_tests,
-	//json_tests,
 	expr_tests,
 	other_tests,
+*/
+	json_tests,
 
 ].forEach(function(tests) {
 	for (let test in tests) {
