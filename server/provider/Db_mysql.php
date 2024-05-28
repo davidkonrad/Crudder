@@ -208,6 +208,7 @@ class DbProvider extends DbAbstract {
 			case 'dayname':
 			case 'month':
 			case 'monthname':
+			case 'second':
 			case 'year':
 				return Symbols::isNull($p[0])
 					? $fn.'(localtimestamp())'

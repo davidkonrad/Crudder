@@ -180,6 +180,12 @@ class DbProvider extends DbAbstract {
 					: "strftime('%M', ".$this->fieldOrStr($p[0]).")";
 				break;
 
+			case 'second':
+				return Symbols::isNull($p[0])
+					? "strftime('%S', time('now', 'localtime'))"
+					: "strftime('%S', ".$this->fieldOrStr($p[0]).")";
+				break;
+
 			case 'hour':
 				return Symbols::isNull($p[0])
 					? "strftime('%H', time('now', 'localtime'))"

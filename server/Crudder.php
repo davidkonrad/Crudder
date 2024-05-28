@@ -529,6 +529,7 @@ class Crudder extends DbProvider {
 					case 'pi':
 					case 'rand':
 					case 'reverse':
+					case 'second':
 					case 'sign':
 					case 'sum':
 					case 'unix_timestamp':
@@ -784,6 +785,8 @@ class Crudder extends DbProvider {
 			$groupBy = !$joins ? ' group by '.$array['__groupBy'] : ' group by main.'.$array['__groupBy'];
 			unset($array['__groupBy']);
 		}
+
+		if (isset($array['__having'])) Log::debug('HAVING:'.$array['__having']);
 
 /*
 		if (isset($array['__having'])) {

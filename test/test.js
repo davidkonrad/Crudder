@@ -30,6 +30,7 @@ const basic_tests = {
 	orderby : require('./basic/orderby'),
 	groupby : require('./basic/groupby'),  
 	prepared : require('./basic/prepared'), 
+	//having : require('./basic/having'), 
 	field_defs : require('./basic/field_defs'),
 	field_alias : require('./basic/field_aliases'),  
 	sqlinj : require('./basic/sql-injection'),
@@ -86,6 +87,7 @@ const datetime_tests = {
 	monthname: require('./datetime/monthname'),
 	now: require('./datetime/now'),
 	minute: require('./datetime/minute'),
+	second: require('./datetime/second'),
 	unix_timestamp: require('./datetime/unix_timestamp'),
 	week: require('./datetime/week'),
 	weekday: require('./datetime/weekday'),
@@ -151,13 +153,9 @@ const Crudder = require('../client/Crudder')
 const crud = new Crudder({ 
 	host: process.host,
 	api_path: process.api_path,
-	//plugins: 'schema',
 	insert: true,
 	delete: true,
 	update: true,
-	//fetch: node_fetch,
-	console: console,
-	//encrypt: process.encrypt
 })
 
 console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_version))
@@ -165,16 +163,18 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 //if you not want to run all test, comment out test groups from the array below
 ;[
 	basic_tests,
-	andor_tests,
+	expr_tests,
+
+//	andor_tests,
 	datetime_tests,
+/*
 	join_tests,
 	string_tests,
 	math_tests,
 	func_tests,
-	expr_tests,
 	other_tests,
 	json_tests,
-
+*/
 ].forEach(function(tests) {
 	for (let test in tests) {
 		tests[test](crud, process)

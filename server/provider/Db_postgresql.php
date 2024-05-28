@@ -168,6 +168,12 @@ SQL;
 				return "to_char(".$this->fieldOrStr($p[0])."::date,'YYYY-MM-DD')::text";
 				break;
 
+			case 'second':
+				return Symbols::isNull($p[0])
+					? "extract(seconds from current_time)"
+					: "extract(seconds from ".$this->fieldOrStr($p[0])."::time)";
+				break;
+
 			case 'minute':
 			case 'hour':
 				return Symbols::isNull($p[0])
