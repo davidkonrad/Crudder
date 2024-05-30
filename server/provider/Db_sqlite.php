@@ -241,9 +241,9 @@ class DbProvider extends DbAbstract {
 				break;
 
 			case 'sign':
-				return Symbols::isNull($p[0])	|| !is_numeric($p[0])
-					? "force_error()"	
-					: false;
+				return isset($p[0]) && (is_numeric($p[0]) || Symbols::isField($p[0])) 
+					? false 
+					: 'forcerror()';
 				break;
 
 			case 'truncate' :

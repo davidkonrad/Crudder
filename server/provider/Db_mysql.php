@@ -227,8 +227,11 @@ class DbProvider extends DbAbstract {
 					: $fn.'('.$this->fieldOrStr($p[0]).') +1';
 				break;
 
+
 			case 'sign': 
-				return is_numeric($p[0]) ? false : 'forcerror(0)';
+				return isset($p[0]) && (is_numeric($p[0]) || Symbols::isField($p[0])) 
+					? false 
+					: 'forcerror()';
 				break;
 
 			/*
