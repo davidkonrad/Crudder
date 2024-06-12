@@ -338,9 +338,16 @@ const Crudder = function(p) {
 			} else {
 				const aowData = data[param]
 				const op = separator[param]
-				for (let i=0, l=aowData.length; i<l; i++) {
-					const p = parseParam(aowData[i])
-					parsedData[ op[0] + getKey(p) ] = getValue(p)
+				if (toType(aowData) === 'array') {
+					for (let i=0, l=aowData.length; i<l; i++) {
+						const p = parseParam(aowData[i])
+						parsedData[ op[0] + getKey(p) ] = getValue(p)
+					}
+				} else {
+					Object.keys(aowData).forEach(function(key) {
+						const p = parseParam({ [key]: aowData[key] })
+						parsedData[ op[0] + getKey(p) ] = getValue(p)
+					})
 				}
 			}
 		}
