@@ -11,15 +11,15 @@
 const encrypt = (function() {
 
 	let counter = 0
-	let settings = undefined
+	let instance = undefined
 	let token = undefined
 
 	const init = function(params, self) {
-		if (token || !params || !self || !self.essentials) return
-		settings = self.essentials.settings
-		fetch(settings.host + settings.api_path + settings.api_file, { 
+		if (token || !params || !self || !self.instance) return
+		instance = self.instance
+		fetch(instance.settings.host + instance.settings.api_path + instance.settings.api_file, { 
 			method: 'POST',
-			headers: settings.headers,
+			headers: instance.settings.headers,
 			body: '__action=prepared&__table=Encrypt_GetToken'
 		}).then(r => r.json()).then(res => {
 			token = res.token
@@ -74,11 +74,12 @@ const encrypt = (function() {
 		nd.__action = 'prepared'
 		nd.__table = 'Encrypt_Encrypt'
 		let result = undefined
-		await fetch( settings.host + settings.api_path + settings.api_file, { 
+		await fetch( instance.settings.host + instance.settings.api_path + instance.settings.api_file, { 
 			method: 'POST',
-			headers: settings.headers,
+			headers: instance.settings.headers,
 			body: urlEncode(nd)
 		}).then(r => r.text()).then(text => {
+			instance.processPlugins('afterFetch', text)
 			result = decrypt(JSON.parse(text))
 		}).catch( (error) => {
 			console.log(error)

@@ -29,20 +29,22 @@ const Crudder = function(p) {
 	}
 
 	//plugins
-	const loadPlugins = function() {
+	async function loadPlugins() {
 		const load = function(name) {
-			import(`./plugins/${name}.js`).then(function(module) {
+			import('./plugins/' + name + '.js').then(function(module) {
 				_plugins[name] = module[name]
 				if (_plugins[name].init) _plugins[name].init(p, _self)
 			})
 		}
-		if (Array.isArray(p.plugins)) {
-			p.plugins.forEach(n => load(n))
-		} else if (typeof p.plugins ==='string') {
-			p.plugins.split(',').forEach(n => load(n.trim()))
+		const a = Array.isArray(p.plugins) ? p.plugins : p.plugins.split(',')
+		for (const i in a) {
+			await load(a[i]) 
+			if (i === a.length - 1) {
+				return true
+			}
 		}
 	}
-	if (_plugins) loadPlugins()
+	if (_plugins) this._plugins_ready = loadPlugins()
 		
 	const Err = {
 		ALREADY_INSTANTIATED: 'Crudder can only be instantiated once!',
@@ -226,9 +228,6 @@ const Crudder = function(p) {
 	const getKey = (o) => Object.keys(o)[0]
 	const getValue = (o) => Object.values(o)[0]
 
-	//const fieldNameReg = new RegExp(/^[a-zA-Z_][a-zA-Z0-9_]*$/)
-	//const isValidFieldName = (s) => fieldNameReg.test(s)
-
 	const sanitizeFieldValue = function(v) {
 		switch (toType(v)) {
 			case 'string':
@@ -410,7 +409,6 @@ const Crudder = function(p) {
 		if (selectParams) {
 			if (selectParams.limit) data.__limit = selectParams.limit
 			if (selectParams.offset) data.__offset = selectParams.offset
-
 			//orderBy
 			if (selectParams.orderBy) {
 				data.__orderBy = ''
@@ -437,7 +435,6 @@ const Crudder = function(p) {
 						break
 				}
 			}
-
 			//groupBy
 			if (selectParams.groupBy) {
 				data.__groupBy = ''
@@ -453,7 +450,6 @@ const Crudder = function(p) {
 						break
 				}
 			}
-
 			//fields
 			if (selectParams.fields) {
 				if ( selectParams.fields.constructor === Array) {
@@ -463,7 +459,6 @@ const Crudder = function(p) {
 					data.__fields = selectParams.fields.split(',').map(s => s.trim()).join(',')
 				}
 			}
-
 			//joins
 			joinTypes.forEach(function(j) {
 				const key = getKey(j)
@@ -481,32 +476,41 @@ const Crudder = function(p) {
 
 	const processPlugins = function(action, data) {
 		return new Promise(resolve => {
-			if (!_plugins || _plugins.length < 0) resolve(data)
-			const last = Object.keys(_plugins).pop()
-			for (let name in _plugins) {
-				if (_plugins[name][action]) {
-					_plugins[name][action](data, _self).then(function(pdata) {
+			if (!_plugins) return resolve(data)
+			const process = function() {
+				const last = Object.keys(_plugins).pop()
+				for (let name in _plugins) {
+					if (_plugins[name][action]) {
+						return _plugins[name][action](data, _self).then(function(pdata) {
+							if (!pdata.__action) {
+								return resolve(pdata)
+							} else {
+								data = pdata
+							}
+						})
+					} else {
 						if (name === last) {
-							resolve(pdata)
-							return
-						} else {
-							data = pdata
+							return resolve(data)
 						}
-					})
-				} else {
-					if (name === last) resolve(data)
+					}
 				}
 			}
+			const test = function() {
+				if (!_self._plugins_ready) {
+					setTimeout(() => test(), 1)
+				} else {
+					process()
+				}
+			}
+			test()
 		})
 	}
 
 	const process = function(data) {
 		return new Promise( (resolve, reject) => {
-			processPlugins('beforeFetch', data).then(function(data) {
-				if (!data.__action) {
-					processPlugins('afterFetch', data).then(function(data) {
-						resolve(data)
-					})
+			processPlugins('beforeFetch', data).then(function(bdata) {
+				if (!bdata.__action) {
+					return resolve( processPlugins('afterFetch', bdata) )
 				} else {
 					fetch(_host + _api_path + _api_file, { 
 						method: 'POST',
@@ -606,8 +610,8 @@ const Crudder = function(p) {
 		return process(data)
 	}
 
-	//reveal function names and aliases
-	if (window.Crudder) window.Crudder.prototype.essentials = {
+	//reveal essentials
+	if (window.Crudder) window.Crudder.prototype.instance = {
 		settings: {
 			host: _host,
 			api_path: _api_path,
@@ -620,7 +624,8 @@ const Crudder = function(p) {
 			plugins: _plugins
 		},
 		funcMatcher: funcMatcher,
-		funcAliases: funcAliases
+		funcAliases: funcAliases,
+		processPlugins: processPlugins
 	}
 		
 	//redeclare self into below exception
