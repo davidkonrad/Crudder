@@ -54,7 +54,7 @@ module.exports = function(crud) {
            ]}
 				return crud.readOne('test_table', { id: 1 }, param).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res ).to.eql({ "a":"43", "b":"42", "c":"99.99", "d":"abc", "first_name":"Arthur", "e":"tneD" })
+					expect( res ).to.eql({ "a":43, "b":42, "c":99.99, "d":"abc", "first_name":"Arthur", "e":"tneD" })
 				})
 			})
 		})

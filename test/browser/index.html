@@ -1,0 +1,42 @@
+<!doctype html>
+<head>
+<meta charset="utf-8">
+<script src="../../client/Crudder.js"></script>
+</head>
+<body>
+
+<h2>Test</h2>
+
+<script>
+const crud = new Crudder({
+	api_path: '../../server/',
+	encrypt: false,
+	token: 'a570e965e87a3c1',
+	insert: true,
+	update: true,
+	delete: true
+})
+
+crud.insert('rel_table', { table_id: 2, text_value: 'Browser' } ).then(function(r) {
+	console.log(r)
+})
+
+crud.update('rel_table', { id: 2, text_value: 'Browser UPDATE' } ).then(function(r) {
+	console.log(r)
+})
+
+crud.prepared('TestParam', { id: 42 } ).then(function(r) {
+	console.log(r)
+})
+
+crud.insert('test_table', { first_name: 'delete me not', last_name: 'me' } )
+crud.insert('test_table', { first_name: 'delete', last_name: 'me' } ).then(function() {
+	crud.delete('test_table', { where: [{ first_name: "delete" }] } ).then(function(res) {
+		console.log(res)
+	})
+})
+
+</script>
+
+</body>
+</html>

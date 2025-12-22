@@ -8,6 +8,7 @@
  */
 
 class DbProvider extends DbAbstract {
+	public $pdo;
 
 	public function __construct() { 
 		parent::__construct();

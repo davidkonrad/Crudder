@@ -23,6 +23,13 @@ abstract class DbAbstract {
 	protected $LOG_ERR = false;
 	protected $pdo = null;
 	protected $last_affected = null;
+
+	//dynamic properties deprecated from PHP 8.2
+	protected $token;
+	protected $collate;
+	protected $useUnicode;
+	//
+
 	abstract protected function desc_db();											//describe database tables
 	abstract protected function desc($table);										//describe a table
 	abstract protected function s($s);													//escape a string

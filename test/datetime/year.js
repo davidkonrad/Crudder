@@ -20,8 +20,8 @@ module.exports = function(crud) {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { year: null } }] )") )
 				console.log( f.sql('select year() as test from test_table limit 1' ) )
 			})
-			const year = moment().format('Y')
-			it( f.text('Should return 1 object with test == '+year), function() {
+			const year = parseInt(moment().format('Y'))
+			it( f.text('Should return 1 object with test == ' + year), function() {
 				const param = { 
 					fields: [
 						'first_name',
@@ -41,7 +41,7 @@ module.exports = function(crud) {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { year: '2019-10-04 22:23:00' } }] )") )
 				console.log( f.sql('select year() as test from test_table limit 1' ) )
 			})
-			const year = moment('2019-10-04 22:23:00').format('Y')
+			const year = parseInt(moment('2019-10-04 22:23:00').format('Y'))
 			it( f.text('Should return 1 object with test == '+year), function() {
 				const param = { 
 					fields: [
@@ -69,7 +69,7 @@ module.exports = function(crud) {
 				}
 				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.test ).to.equal('1942')
+					expect( res.test ).to.equal(1942)
 				})
 			})
 		})

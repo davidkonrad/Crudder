@@ -20,7 +20,7 @@ module.exports = function(crud) {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { hour: null } }] )") )
 				console.log( f.sql('select hour() as test from test_table limit 1' ) )
 			})
-			const hour = moment().hour()
+			const hour = parseInt(moment().hour())
 			it( f.text('Should return 1 object with test == '+hour), function() {
 				const param = { 
 					fields: [
@@ -41,7 +41,7 @@ module.exports = function(crud) {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { hour: '2019-10-04 22:23:00' } }] )") )
 				console.log( f.sql('select hour() as test from test_table limit 1' ) )
 			})
-			const hour = moment('2019-10-04 22:23:00').format('HH')
+			const hour = parseInt(moment('2019-10-04 22:23:00').format('HH'))
 			it( f.text('Should return 1 object with test == '+hour), function() {
 				const param = { 
 					fields: [

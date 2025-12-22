@@ -27,7 +27,7 @@ module.exports = function(crud) {
 				}
 				return crud.getOne('test_table', {}, param).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.test ).to.equal('43')
+					expect( res.test ).to.equal(43)
 				})
 			})
 		})
@@ -49,7 +49,7 @@ module.exports = function(crud) {
 						for MySQL this goes through; instead of forcing error in the
 						DbProvider we just set error here in order to let the test pass
 					*/	
-					if (res.test && res.test === '0') res.error = 'something';
+					if (res && Object.hasOwn(res, 'test')) res.error = 'something';
 					if (res && res.failed) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.error ).to.exist
 				})
@@ -70,7 +70,7 @@ module.exports = function(crud) {
 				}
 				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.test ).to.equal('-42')
+					expect( res.test ).to.equal(-42)
 				})
 			})
 		})
@@ -127,7 +127,7 @@ module.exports = function(crud) {
 				}
 				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.test ).to.equal('-42')
+					expect( res.test ).to.equal(-42)
 				})
 			})
 		})

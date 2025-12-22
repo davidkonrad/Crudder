@@ -14,7 +14,7 @@ process.show_sql = process.env.npm_config_sql ? true : false
 process.show_code = process.env.npm_config_code ? true : false
 process.host = 'http://localhost/crudder'
 process.api_path = '/server/'
-process.db_provider = process.env.npm_config_provider ? process.env.npm_config_provider : 'sqlite'
+process.db_provider = process.env.npm_config_provider ? process.env.npm_config_provider : 'mysql'
 process.encrypt = process.env.npm_config_encrypt ? true : false
 
 const basic_tests = {

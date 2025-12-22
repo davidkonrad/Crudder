@@ -22,6 +22,18 @@ include dirname(__FILE__).'/Prepared.php';
 class Crudder extends DbProvider {
 	use Prepared;
 
+	//dynamic properties deprecated from PHP 8.2
+	private $table;
+	private $action;
+	private $crypt;
+	private $primary;
+	private $join;
+	private $TABLE_PREFIX;
+	private $where;
+	private $array;
+	private $params;
+	//
+
 	public function __construct($array) {
 		$err = parent::__construct();
 
@@ -134,13 +146,24 @@ class Crudder extends DbProvider {
 		used by delete() and update() to prevent "delete from table" by accident (or evil purpose) 
 	**/
 	private function testCondition($expr) {
+		return false;
+		/*
+			THIS SHOULD BE REFACTORED
+			SHOULD LOOK UP HOW MANY ROWS ARE INFLICTED INSTEAD
+		*/
+		//Log::debug($expr);
+/*
 		try {
 			$expr = str_replace('=', '==', $expr);
 			$expr = str_replace($this->db_quote_char, '', $expr);
-			return @eval('return '.$expr.';');
-		} catch (Exception $e) {
+
+			$test = @eval($expr. '; return true;');
+			//$test = @eval('return '.$expr.';');
+			return $test;
+		} catch (ParseError $e) { //Exception prior PHP 7
 			return false;
 		}
+*/
 	}
 
 	private function operator($key, $value) {
@@ -285,7 +308,7 @@ class Crudder extends DbProvider {
 		$r = '';
 		foreach ($array as $key => $value) {
 			$match = false;
-			$value = utf8_decode($value);
+			//$value = utf8_decode($value); //utf8_decode deprecated from PHP 8.2
 			$key = $this->sanitizeKey($key);
 			if (substr($key, 0, 1) === $this->where) {
 				$alias = substr($key, 1);
@@ -329,7 +352,7 @@ class Crudder extends DbProvider {
 
 		foreach ($array as $key => $value) {
 			$match = false;
-			$value = utf8_decode($value);
+			//$value = utf8_decode($value); //utf8_decode deprecated from PHP 8.2
 			$key = $this->sanitizeKey($key);
 			$op = array_search($key[0], Symbols::andOrWhere());
 
@@ -656,6 +679,12 @@ class Crudder extends DbProvider {
 		echo $tables === '[]' ? json_encode( array('tablesError' => 'Empty result set')) : $tables;
 	}
 
+	private function testDeleteCondition($table, $params) {
+		$SQL = 'select count(*) as c, (select count(*) from '.$table.') as total from '.$table.$params;
+		$result = $this->queryClass($SQL)[0];
+		return is_object($result) ? $result->c == $result->total : true;
+	}
+
 	private function delete($array) {
 		$where = $this->getWhereParams($array);
 		$id = isset($array['id']) ? $array['id'] : false;
@@ -664,11 +693,14 @@ class Crudder extends DbProvider {
 			$this->err('deleteError', 'An id or a where section must be specified.');
 			return;
 		}
+
+/*
 		if ($this->testCondition($where)) {
 			$this->err('deleteError', 'Aborted: "'.str_replace('"', '', $where).'" would delete all rows.');
 			return;
 		}
-		
+*/
+	
 		$params = $this->arrayFilter($array, Symbols::andOrWhere());
 		$params = $this->getParams($params);
 		if ($params !== '') {
@@ -677,6 +709,12 @@ class Crudder extends DbProvider {
 		} elseif ($where !== '') {
 			$params = ' where '.$where;
 		}
+
+		if ($this->testDeleteCondition($this->table, $params)) {
+			$this->err('deleteError', 'Aborted: "'.str_replace('"', '', $where).'" would delete all rows.');
+			return;
+		}
+		
 		$SQL = 'delete from '.$this->table.$params;
 
 		$error = $this->exec($SQL);
