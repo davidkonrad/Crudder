@@ -414,8 +414,12 @@ const Crudder = function(p) {
 				data.__orderBy = ''
 				switch (toType(selectParams.orderBy)) {
 					case 'object':
-						data.__orderBy += selectParams.orderBy.field
-						if (selectParams.orderBy.order) data.__orderBy += ' '+selectParams.orderBy.order
+						data.__orderBy += selectParams.orderBy.field ? selectParams.orderBy.field : getKey(selectParams.orderBy)
+						if (selectParams.orderBy.order) {
+							data.__orderBy += ' ' + selectParams.orderBy.order
+						} else {
+							if (getValue(selectParams.orderBy)) data.__orderBy += ' ' + getValue(selectParams.orderBy)
+						}
 						break
 					case 'array':
 						selectParams.orderBy.forEach(function(o) {

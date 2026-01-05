@@ -27,8 +27,8 @@ module.exports = function(crud) {
 			})
 		})
 
-// order by literal with order
-		describe( f.header('order by literal with order'), function() {
+// order by literal 
+		describe( f.header('order by literal { field: "field", order: "order" }'), function() {
 			before(function() {
 				console.log( f.code("crud.get('test_table', {}, { orderBy: { field: 'int_value', order: 'desc' } )" ) )
 				console.log( f.sql('select * from test_table order by int_value' ) )
@@ -37,6 +37,21 @@ module.exports = function(crud) {
 				return crud.get('test_table', {}, { orderBy: { field: 'int_value', order: 'desc' }}).then(function(res) {
 					if (res && res.failed || res.error || res.updateError) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res[0].int_value) ).to.equal(105)
+				})
+			})
+		})
+
+// order by literal simple
+		describe( f.header('order by literal simple { field: order }'), function() {
+			before(function() {
+				console.log( f.code("crud.get('test_table', {}, { orderBy: { first_name: 'desc' } } )" ) )
+				console.log( f.sql('select * from test_table order by first_name desc' ) )
+			})
+			it( f.text('Should return 3 rows with first row having first_name == "John"'), function(){
+				return crud.get('test_table', {}, { orderBy: { first_name: 'desc' }}).then(function(res) {
+					if (res && res.failed || res.error || res.updateError) console.log( f.error( JSON.stringify(res) ) )
+					expect( res.length ).to.equal(3)
+					expect( res[0].first_name ).to.equal('John')
 				})
 			})
 		})
@@ -57,7 +72,11 @@ module.exports = function(crud) {
 				console.log( f.sql('select * from test_table order by int_value asc, first_name desc' ) )
 			})
 			it( f.text('Should return 3 records with first row having first_name == "John"'), function(){
-				return crud.get('test_table', {}, { orderBy: [{ field: 'int_value', order: 'asc' }, { field: 'first_name', order: 'desc' }] }).then(function(res) {
+				return crud.get('test_table', {}, { 
+						orderBy: [
+							{ field: 'int_value', order: 'asc' }, 
+							{ field: 'first_name', order: 'desc' }] 
+				}).then(function(res) {
 					if (res && res.failed || res.error || res.updateError) console.log( f.error( JSON.stringify(res) ) )
 					expect( res[0].first_name ).to.equal('John')
 				})

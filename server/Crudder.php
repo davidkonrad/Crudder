@@ -56,7 +56,7 @@ class Crudder extends DbProvider {
 		unset($array['__action']);
 		unset($array['__primary']);
 		unset($array['__join']);
-		unset($array['_']); //jQuery cache bs
+		unset($array['_']); 
 
 		$this->TABLE_PREFIX = ''; //!!
 		$this->where = Symbols::$_where;
@@ -139,31 +139,6 @@ class Crudder extends DbProvider {
 			$key = str_replace('&dot;', '.', $key);
 		}
 		return $key;
-	}
-
-	/**
-		Try to test if a condition (where clause) is all positive, i.e. "..where 1=1", "..where true" and so on.  
-		used by delete() and update() to prevent "delete from table" by accident (or evil purpose) 
-	**/
-	private function testCondition($expr) {
-		return false;
-		/*
-			THIS SHOULD BE REFACTORED
-			SHOULD LOOK UP HOW MANY ROWS ARE INFLICTED INSTEAD
-		*/
-		//Log::debug($expr);
-/*
-		try {
-			$expr = str_replace('=', '==', $expr);
-			$expr = str_replace($this->db_quote_char, '', $expr);
-
-			$test = @eval($expr. '; return true;');
-			//$test = @eval('return '.$expr.';');
-			return $test;
-		} catch (ParseError $e) { //Exception prior PHP 7
-			return false;
-		}
-*/
 	}
 
 	private function operator($key, $value) {
@@ -679,7 +654,8 @@ class Crudder extends DbProvider {
 		echo $tables === '[]' ? json_encode( array('tablesError' => 'Empty result set')) : $tables;
 	}
 
-	private function testDeleteCondition($table, $params) {
+	// Sanity test for delete() and update();-	return true if the action inflicts on all rows in the table 
+	private function testCondition($table, $params) {
 		$SQL = 'select count(*) as c, (select count(*) from '.$table.') as total from '.$table.$params;
 		$result = $this->queryClass($SQL)[0];
 		return is_object($result) ? $result->c == $result->total : true;
@@ -694,13 +670,6 @@ class Crudder extends DbProvider {
 			return;
 		}
 
-/*
-		if ($this->testCondition($where)) {
-			$this->err('deleteError', 'Aborted: "'.str_replace('"', '', $where).'" would delete all rows.');
-			return;
-		}
-*/
-	
 		$params = $this->arrayFilter($array, Symbols::andOrWhere());
 		$params = $this->getParams($params);
 		if ($params !== '') {
@@ -710,7 +679,7 @@ class Crudder extends DbProvider {
 			$params = ' where '.$where;
 		}
 
-		if ($this->testDeleteCondition($this->table, $params)) {
+		if ($this->testCondition($this->table, $params)) {
 			$this->err('deleteError', 'Aborted: "'.str_replace('"', '', $where).'" would delete all rows.');
 			return;
 		}
@@ -782,13 +751,14 @@ class Crudder extends DbProvider {
 			}
 		}
 		$update = implode(',', $set);
+		$where = $id !== false ? 'where id = '.$id : 'where '.$where;
 
-		$SQL = 'update '.$this->table.' set ';
-		if ($id !== false) {
-			$SQL.=$update.' where id='.$id;
-		} else {
-			$SQL.=$update.' where '.$where;
+		if ($this->testCondition($this->table, $where)) {
+			$this->err('updateError', 'Aborted: "'.str_replace('"', '', $where).'" would update all rows.');
+			return;
 		}
+		
+		$SQL = 'update '.$this->table.' set '.$update.' '.$where;
 
 		$error = $this->exec($SQL);
 
