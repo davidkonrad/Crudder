@@ -10,8 +10,15 @@ require('console.table')
 const chalk = require('chalk')
 
 //defaults
+console.log(process.env)
+console.log(process.argv)
+
 process.show_sql = process.env.npm_config_sql ? true : false
 process.show_code = process.env.npm_config_code ? true : false
+
+//console.log(process.env.npm_config_sql, process.env.npm_config_code)
+//console.log(process.show_sql, process.show_code)
+
 process.host = 'http://localhost/crudder'
 process.api_path = '/server/'
 process.db_provider = process.env.npm_config_provider ? process.env.npm_config_provider : 'mysql'
@@ -163,7 +170,6 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 //if you not want to run all test, comment out test groups from the array below
 ;[
 	basic_tests,
-/*
 	expr_tests,
 	andor_tests,
 	datetime_tests,
@@ -172,8 +178,8 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 	func_tests,
 	other_tests,
 	json_tests,
-*/
 	join_tests,
+
 ].forEach(function(tests) {
 	for (let test in tests) {
 		tests[test](crud, process)

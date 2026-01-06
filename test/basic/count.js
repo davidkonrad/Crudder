@@ -13,8 +13,8 @@ module.exports = function(crud) {
 
 	describe( f.sectionBasic('count() tests'), function() {
 
-// count()
-		describe( f.header('count()'), function() {
+// count() on table
+		describe( f.header('count() on table'), function() {
 			before(function() {
 				console.log( f.code("crud.count('test_table')" ) )
 				console.log( f.sql('select count(*) from test_table' ) )
@@ -23,6 +23,34 @@ module.exports = function(crud) {
 				return crud.count('test_table').then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res.count) ).to.equal(3)
+				})
+			})
+		})
+
+// count() with on table with citerias
+		describe( f.header('count() on table with criterias'), function() {
+			before(function() {
+				console.log( f.code("f.code('crud.count('test_table', { last_name: { like: '%dent%' } })"))
+				console.log( f.sql('select count(*) from test_table where last_name like "%dent%"' ) )
+			})
+			it( f.text('Should return 1 object with count == 2'), function(){
+				return crud.count('test_table', { last_name: { like: '%dent%' } }).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( parseInt(res.count) ).to.equal(2)
+				})
+			})
+		})
+
+// count() with on table with bad citerias
+		describe( f.header('count() on table with bad criterias'), function() {
+			before(function() {
+				console.log( f.code("f.code('crud.count('test_table', { no_field: { like: '%dent%' } })"))
+				console.log( f.sql('select count(*) from test_table where no_field like "%dent%"' ) )
+			})
+			it( f.text('Should return 1 object with error message'), function(){
+				return crud.count('test_table', { no_field: { like: '%dent%' } }).then(function(res) {
+					if (res && res.failed ) console.log( f.error( JSON.stringify(res) ) )
+					expect( res.error ).to.exist
 				})
 			})
 		})

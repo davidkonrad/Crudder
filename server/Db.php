@@ -95,7 +95,7 @@ abstract class DbAbstract {
 			return $result;
 		} catch(Exception $e) {
 			if ($this->LOG_ERR) Log::err($e->getMessage());
-			return array('error' => $e->getMessage());
+			return array(array('error' => $e->getMessage()));
 		}
 	}
 

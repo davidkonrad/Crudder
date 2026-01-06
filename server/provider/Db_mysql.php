@@ -81,10 +81,10 @@ class DbProvider extends DbAbstract {
 
 	protected function desc($table) {
 		$res = json_decode( $this->queryJSON('describe '.$table) );
-		$ret = array();
-		if (isset($res->error)) {
-			return json_encode( array('describeError' => $res->error) );
+		if (isset($res[0]->error)) {
+			return json_encode( array('describeError' => $res[0]->error) );
 		}
+		$ret = array();
 		foreach($res as $r) {
 			$ret[] = array(
 				'name' => $r->Field,
