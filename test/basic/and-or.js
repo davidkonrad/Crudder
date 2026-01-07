@@ -25,7 +25,6 @@ module.exports = function(crud) {
 					first_name: 'John', and: [{ 'last_name': 'Dent' }]
 				}
 				return crud.get('test_table', param).then(function(res) {
-					console.log(res)
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.length ).to.equal(0)
 				})
@@ -48,26 +47,6 @@ module.exports = function(crud) {
 				})
 			})
 		})
-
-/*
-		// not <> null
-		describe( f.header('not <> null'), function() {
-			before(function() {
-				console.log( f.code("crud.get('test_table', { float_value: { not: null } })") )
-				console.log( f.sql('select * from test_table where float_value <> null' ) )
-			})
-			it( f.text('Should return 2 rows'), function() {
-				const param = { 
-					float_value: { not: null }
-				}
-				return crud.get('test_table', param).then(function(res) {
-					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.length ).to.equal(2)
-				})
-			})
-		})
-*/
-
 	})
 
 }

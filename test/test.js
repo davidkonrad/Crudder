@@ -122,7 +122,7 @@ const math_tests = {
 
 const func_tests = {
 	coalesce: require('./func/coalesce'),
-	//find_in_set: require('./func/find_in_set'), should be deprecated
+	find_in_set: require('./func/find_in_set'), 
 	md5: require('./func/md5'),
 	$func: require('./func/$func.js'),
 }
@@ -160,6 +160,7 @@ const Crudder = require('../client/Crudder')
 const crud = new Crudder({ 
 	host: process.host,
 	api_path: process.api_path,
+	//console_raw_response: true,
 	insert: true,
 	delete: true,
 	update: true,

@@ -69,7 +69,6 @@ module.exports = function(crud) {
 					]
 				}
 				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
-					console.log(res)
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res.test) ).to.equal(-42)
 				})

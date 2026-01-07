@@ -360,13 +360,6 @@ class Crudder extends DbProvider {
 	protected function fieldOrStr($param) {
 		if ($this->isField($param)) return $this->TABLE_PREFIX.$this->quote_char(substr($param, 1));
 		if ($this->isFunction($param)) return $this->nativeAlias($param);
-/*
-		if (substr_count($param, Symbols::$fieldParamSep) > 0) {
-			$a = explode(Symbols::$fieldParamSep, $param);
-			Log::debug('array', $a);
-			return implode(',', explode(Symbols::$fieldParamSep, $param));
-		}
-*/
 		return $this->s($param);
 	}
 
@@ -653,14 +646,8 @@ class Crudder extends DbProvider {
 
 	// Sanity test for delete() and update();-	return true if the action inflicts on all rows in the table 
 	private function testCondition($table, $params) {
-		//$SQL = 'select count(*) as c, (select count(*) from '.$table.') as total from '.$table.$params;
 		$SQL = 'select (select count(*) from '.$table.') as total, count(*) as c from '.$table.$params;
 		$result = $this->queryClass($SQL)[0];
-		if (is_string($result)) {
-			Log::debug('TC '.$params.' '.$result);
-		} else {
-			Log::debug('TC '.$params.' '.$result->c.' '.$result->total);
-		}
 		return is_object($result) ? $result->c == $result->total : true;
 	}
 

@@ -61,13 +61,12 @@ module.exports = function(crud) {
 				console.log( f.sql('select find_in_set(id, "1,2,3,4,5) as test limit 1' ) )
 			})
 			it( f.text('Should return 1 object with test == 1'), function() {
-				const param = { 
+				const selectParams = { 
 					fields: [
 						{ test: { find_in_set: [':id', '1,2,3,4,5,6,7,8,9'] } }
 					]
 				}
-				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
-					console.log(res)
+				return crud.getOne('test_table', { id: '1' }, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res.test) ).to.equal(1)
 				})
@@ -81,18 +80,17 @@ module.exports = function(crud) {
 				console.log( f.code( code ))
 				console.log( f.sql('select find_in_set(first_name, "Joe,Elvira,Pia,Xi,Adam,Arthur,John") as test limit 1' ) )
 			})
-			it( f.text('Should return 1 object with test == 6'), function() {
-				const param = { 
+			it( f.text('Should return 1 object with test == 7'), function() {
+				const selectParams = { 
 					fields: [
-						//{ test: { find_in_set: [':first_name', ['Joe','Elvira','Pia','Xi','Adam','Arthur','John']] } }
-						//{ test: { find_in_set: [':first_name', 'Joe,Elvira,Pia,Xi,Adam,Arthur,John'] } }
-						{ test: { find_in_set: [':first_name', '"Joe","Elvira","Pia","Xi","Adam","Arthur","John"'] } }
+						{ test: { find_in_set: [':first_name', 'Joe,Elvira,Pia,Xi,Adam,Arthur,John'] } }
+						//we should support sets ['','',...]
+						//{ test: { find_in_set: [':first_name', ['Joe', ...,'John']] } }
 					]
 				}
-				return crud.getOne('test_table', { id: 2 }, param).then(function(res) {
-					console.log(res)
+				return crud.getOne('test_table', { id: 2 }, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( parseInt(res.test) ).to.equal(6)
+					expect( parseInt(res.test) ).to.equal(7)
 				})
 			})
 		})

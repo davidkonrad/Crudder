@@ -24,7 +24,6 @@ module.exports = function(crud) {
 			})
 			it( f.text('Should return 1 object with recordsDeleted == 1'), function(){
 				return crud.delete('test_table', { id: 4 } ).then(function(res) {
-					console.log(res)
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res.recordsDeleted) ).to.equal(1)
 				})
@@ -148,7 +147,6 @@ module.exports = function(crud) {
 			})
 			it( f.text('Should return 1 object with { recordsDeleted: 0 } '), function(){
 				return crud.delete('test_table', { where: [ { 1: true } ]} ).then(function(res) {
-					console.log(res)
 					if (res && res.error) console.log( f.error( JSON.stringify(res) ) )
 					/* 
 						--- different correct answers ---

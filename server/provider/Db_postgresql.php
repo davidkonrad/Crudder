@@ -45,6 +45,8 @@ class DbProvider extends DbAbstract {
 				$$ LANGUAGE sql;
 			");
 
+			$this->pdo->exec("DROP FUNCTION IF EXISTS find_in_set;");
+
 			$this->pdo->exec("CREATE OR REPLACE FUNCTION find_in_set(str text, strlist text)
 				RETURNS int AS $$
 				SELECT i

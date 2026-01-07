@@ -21,6 +21,7 @@ const Crudder = function(p) {
 	const _delete = p.delete || p.remove || false
 	const _reject_on_error = p.reject_on_error || false
 	const _plugins = p && p.plugins ? [] : false
+	const _console_raw_response = false || p.console_raw_response
 	const _self = this
 
 	const _headers = {
@@ -522,7 +523,7 @@ const Crudder = function(p) {
 						body: urlEncode(data)
 					}).then(r => r.text()).then(text => {
 						try {	
-							console.log(text)
+							if (_console_raw_response) console.log(text)
 							let json = JSON.parse(text)
 							if (json.error && _reject_on_error)	return reject( processPlugins('afterFetch', json) )
 							resolve( processPlugins('afterFetch', json) )
