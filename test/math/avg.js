@@ -47,6 +47,7 @@ module.exports = function(crud) {
 					]
 				}
 				return crud.getOne('test_table', {}, param).then(function(res) {
+					console.log(res)
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseFloat(res.test) ).to.be.closeTo(53.3, 53.4)
 				})

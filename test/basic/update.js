@@ -35,7 +35,6 @@ module.exports = function(crud) {
 			})
 			it( f.text('Should return either { failed: "updateError"..} or { recordsUpdated: 0 }'), () => {
 				return crud.update('test_table', { int_value: 77, last_name: 'Dent', where: [{ 1: 1 }]  } ).then( res=> {
-					console.log(res)
 					if (res && res.error) console.log( f.error( JSON.stringify(res) ) )
 					/* 
 						--- different correct answers ---

@@ -154,9 +154,8 @@ SQL;
 				return "string_agg(distinct ".$this->fieldOrStr($p[0])."::text, ".$this->fieldOrStr($p[1]).")";
 				break;
 
-/*
+/*	now replaced with function 
 			case 'find_in_set':
-				//return $this->fieldOrStr($p[0])."::text = array_position(string_to_array(".$this->s($p[1]).", ','), ".$this->s($p[0]).")";
 				return "array_position(string_to_array(".$this->s($p[1]).", ','), ".$this->fieldOrStr($p[0]).")";
 				break;
 */
@@ -216,6 +215,17 @@ SQL;
 
 			case 'count':
 				return '(select count('.$this->fieldOrStr($p[0]).') from '.$this->table.')';
+				break;
+
+			case 'power' :
+				if (count($p) !== 2) return 'force_error()'; 
+				return false;
+				break;
+
+			case 'min':
+				return Symbols::isNull($p[0])
+					? 'like(null)'
+					: false;
 				break;
 
 			case 'json_extract':

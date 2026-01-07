@@ -148,8 +148,18 @@ module.exports = function(crud) {
 			})
 			it( f.text('Should return 1 object with { recordsDeleted: 0 } '), function(){
 				return crud.delete('test_table', { where: [ { 1: true } ]} ).then(function(res) {
+					console.log(res)
 					if (res && res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.recordsDeleted ).to.equal(0)
+					/* 
+						--- different correct answers ---
+						SQLite, MySQL does not consider 1=true target all rows, thus no records are deleted
+						Postgresql consider 1=true to target all rows, and the action is aborted (failed)
+					*/
+					expect(res).to.satisfy(function(res) { 
+						if (res.hasOwnProperty('recordsDeleted') && res.recordsDeleted == 0) return true
+						if (res.hasOwnProperty('failed')) return true
+						return false
+					})
 				})
 			})
 		})

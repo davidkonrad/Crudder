@@ -54,7 +54,9 @@ module.exports = function(crud) {
            ]}
 				return crud.readOne('test_table', { id: 1 }, param).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res ).to.eql({ "a":43, "b":42, "c":99.99, "d":"abc", "first_name":"Arthur", "e":"tneD" })
+					//can be the case the server have responded with quoted numbers
+					;['a','b','c'].forEach( i => res[i] = parseFloat(res[i]))
+					expect( JSON.stringify(res) ).to.equal(JSON.stringify({ a:43, b:42, c:99.99, d:'abc', first_name:'Arthur', e:'tneD' }))
 				})
 			})
 		})

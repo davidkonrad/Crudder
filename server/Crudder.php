@@ -1,17 +1,14 @@
 <?php
-
 /*
  * Crudder
- *
  * (c) 2019- David Konrad <davidkonrad at gmail com>
- *
  * Licensed under the MIT License; see LICENSE
- *
- */
+**/
 
 /** Uncomment if you need it */
 //header('Access-Control-Allow-Origin: *');
 
+/** Comment if you not need it */
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 
@@ -23,7 +20,7 @@ class Crudder extends DbProvider {
 	use Prepared;
 
 	//dynamic properties deprecated from PHP 8.2
-	private $table;
+	protected $table;
 	private $action;
 	private $crypt;
 	private $primary;
@@ -660,9 +657,9 @@ class Crudder extends DbProvider {
 		$SQL = 'select (select count(*) from '.$table.') as total, count(*) as c from '.$table.$params;
 		$result = $this->queryClass($SQL)[0];
 		if (is_string($result)) {
-			Log::debug('testCondition STR '.$result);
+			Log::debug('TC '.$params.' '.$result);
 		} else {
-			Log::debug('testCondition '.$result->c.' '.$result->total);
+			Log::debug('TC '.$params.' '.$result->c.' '.$result->total);
 		}
 		return is_object($result) ? $result->c == $result->total : true;
 	}
@@ -757,7 +754,7 @@ class Crudder extends DbProvider {
 			}
 		}
 		$update = implode(',', $set);
-		$where = $id !== false ? 'where id = '.$id : 'where '.$where;
+		$where = $id !== false ? ' where id = '.$id : ' where '.$where;
 
 		if ($this->testCondition($this->table, $where)) {
 			$this->err('updateError', 'Aborted: "'.str_replace('"', '', $where).'" would update all rows.');

@@ -54,7 +54,7 @@ module.exports = function(crud) {
 		})
 
 		// find_in_set field against comma separated string 
-		describe( f.header('find_in_set, field, comma separated list'), function() {
+		describe( f.header('find_in_set, field, comma separated list of numbers'), function() {
       let code = `crud.getOne('test_table', {}, { fields: [ { test: { find_in_set: [':id', '1,2,3,4,5,6,7,8,9'] } }] })`
 			before(function() {
 				console.log( f.code( code ))
@@ -67,6 +67,7 @@ module.exports = function(crud) {
 					]
 				}
 				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
+					console.log(res)
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res.test) ).to.equal(1)
 				})
@@ -83,10 +84,13 @@ module.exports = function(crud) {
 			it( f.text('Should return 1 object with test == 6'), function() {
 				const param = { 
 					fields: [
-						{ test: { find_in_set: [':first_name', 'Joe,Elvira,Pia,Xi,Adam,Arthur,John'] } }
+						//{ test: { find_in_set: [':first_name', ['Joe','Elvira','Pia','Xi','Adam','Arthur','John']] } }
+						//{ test: { find_in_set: [':first_name', 'Joe,Elvira,Pia,Xi,Adam,Arthur,John'] } }
+						{ test: { find_in_set: [':first_name', '"Joe","Elvira","Pia","Xi","Adam","Arthur","John"'] } }
 					]
 				}
-				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
+				return crud.getOne('test_table', { id: 2 }, param).then(function(res) {
+					console.log(res)
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res.test) ).to.equal(6)
 				})

@@ -522,6 +522,7 @@ const Crudder = function(p) {
 						body: urlEncode(data)
 					}).then(r => r.text()).then(text => {
 						try {	
+							console.log(text)
 							let json = JSON.parse(text)
 							if (json.error && _reject_on_error)	return reject( processPlugins('afterFetch', json) )
 							resolve( processPlugins('afterFetch', json) )

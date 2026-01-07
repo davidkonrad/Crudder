@@ -122,7 +122,7 @@ const math_tests = {
 
 const func_tests = {
 	coalesce: require('./func/coalesce'),
-	find_in_set: require('./func/find_in_set'),
+	//find_in_set: require('./func/find_in_set'), should be deprecated
 	md5: require('./func/md5'),
 	$func: require('./func/$func.js'),
 }

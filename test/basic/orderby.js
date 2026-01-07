@@ -74,9 +74,10 @@ module.exports = function(crud) {
 			it( f.text('Should return 3 records with first row having first_name == "John"'), function(){
 				return crud.get('test_table', {}, { 
 						orderBy: [
-							{ field: 'int_value', order: 'asc' }, 
-							{ field: 'first_name', order: 'desc' }] 
+							{ field: 'int_value', order: 'ASC' }, 
+							{ field: 'first_name', order: 'DESC' }] 
 				}).then(function(res) {
+					console.log(res)
 					if (res && res.failed || res.error || res.updateError) console.log( f.error( JSON.stringify(res) ) )
 					expect( res[0].first_name ).to.equal('John')
 				})
