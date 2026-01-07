@@ -20,7 +20,7 @@ class DbProvider extends DbAbstract {
 			$pg = "pgsql:host={$this->hostname};port={$this->port};dbname={$this->database};user={$this->username};password={$this->password}";
 			//if (isset($this->charset)) $pg.= ";options=\'--client_encoding=".$this->charset;
 			$this->pdo = new PDO($pg);
-			$this->pdo->exec('set names '.$this->charset);
+			//$this->pdo->exec('set names '.$this->charset);
 			//$this->pdo->exec('set names '.$this->charset);
 			//new PDO('pgsql:host=' .  $db_host . ';dbname=' . $db_name . ';options=\'--client_encoding=UTF8\'', $db_username, $db_password, array(PDO::ATTR_PERSISTENT => true));
 

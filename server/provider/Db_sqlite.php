@@ -35,7 +35,7 @@ class DbProvider extends DbAbstract {
 				so a real exception can be raised, in order to maintain homogeneity across DbProviders
 			*/
 			$this->pdo->sqliteCreateFunction('ascii', function($s = null) {
-				return ord($s);
+				return !Symbols::isNull($s) ? ord($s) : 0;
 			});
 
 			$this->pdo->sqliteCreateFunction('dayname', function($s = null) {
@@ -82,13 +82,15 @@ class DbProvider extends DbAbstract {
 			});
 
 			$this->pdo->sqliteCreateFunction('reverse', function($s = null) {
-				return strrev($s);
+				return !Symbols::isNull($s) ? strrev($s) : '';
 			});
+
 			$this->pdo->sqliteCreateFunction('sign', function($s = null) {
 				if ((int)$s > 0) return '+1';
 				if ((int)$s < 0) return '-1';
 				return '0';
 			});
+
 			$this->pdo->sqliteCreateFunction('sqrt', function($s = null) {
 				return sprintf('%g', sqrt($s));
 			});
@@ -212,8 +214,8 @@ class DbProvider extends DbAbstract {
 
 			case 'week':
 				return Symbols::isNull($p[0])
-					? "strftime('%W', date('now', 'localtime'))"
-					: "strftime('%W', ".$this->fieldOrStr($p[0]).")+1";
+					? "strftime('%W', date('now', 'localtime'))+1"
+					: "strftime('%W', ".$this->fieldOrStr($p[0]).")+1"; 
 				break;
 
 			case 'weekday':

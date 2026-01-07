@@ -32,7 +32,7 @@ module.exports = function(crud) {
 				}
 				return crud.getOne('test_table', {}, param).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.test ).to.equal(3.141)
+					expect( parseFloat(res.test) ).to.equal(3.141)
 				})
 			})
 		})
@@ -70,7 +70,7 @@ module.exports = function(crud) {
 				}
 				return crud.getOne('test_table', {}, param).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.test ).to.equal(1.2)
+					expect( parseFloat(res.test) ).to.equal(1.2)
 				})
 			})
 		})

@@ -84,6 +84,7 @@ module.exports = function(crud, process) {
 			})
 			it( f.text('Should return recordsUpdated == 1'), function(){
 				return crud.update('test_table', { id: 1, int_value: 42, float_value: -42.42 } ).then(function(res) {
+					console.log(res)
 					if (res && res.failed || res.error || res.updateError) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.recordsUpdated ).to.equal(1)
 				})

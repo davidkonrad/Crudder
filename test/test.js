@@ -10,8 +10,8 @@ require('console.table')
 const chalk = require('chalk')
 
 //defaults
-console.log(process.env)
-console.log(process.argv)
+//console.log(process.env)
+//console.log(process.argv)
 
 process.show_sql = process.env.npm_config_sql ? true : false
 process.show_code = process.env.npm_config_code ? true : false
@@ -117,7 +117,7 @@ const math_tests = {
 	sign: require('./math/sign'),
 	sqrt: require('./math/sqrt'),
 	sum: require('./math/sum'),
-	truncate: require('./func/truncate'),
+	truncate: require('./math/truncate'),
 }
 
 const func_tests = {

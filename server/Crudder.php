@@ -656,8 +656,14 @@ class Crudder extends DbProvider {
 
 	// Sanity test for delete() and update();-	return true if the action inflicts on all rows in the table 
 	private function testCondition($table, $params) {
-		$SQL = 'select count(*) as c, (select count(*) from '.$table.') as total from '.$table.$params;
+		//$SQL = 'select count(*) as c, (select count(*) from '.$table.') as total from '.$table.$params;
+		$SQL = 'select (select count(*) from '.$table.') as total, count(*) as c from '.$table.$params;
 		$result = $this->queryClass($SQL)[0];
+		if (is_string($result)) {
+			Log::debug('testCondition STR '.$result);
+		} else {
+			Log::debug('testCondition '.$result->c.' '.$result->total);
+		}
 		return is_object($result) ? $result->c == $result->total : true;
 	}
 

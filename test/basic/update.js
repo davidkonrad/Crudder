@@ -33,10 +33,20 @@ module.exports = function(crud) {
 				console.log( f.code("crud.update('test_table', { int_value: 77, last_name: 'Dent', where: [{ 1: 1 }] } )" ))
 				console.log( f.sql('update test_table set int_value = 77, last_name = "Dent" where 1=1' ))
 			})
-			it( f.text('Should return { failed: "updateError", message: ...  }'), () => {
+			it( f.text('Should return either { failed: "updateError"..} or { recordsUpdated: 0 }'), () => {
 				return crud.update('test_table', { int_value: 77, last_name: 'Dent', where: [{ 1: 1 }]  } ).then( res=> {
+					console.log(res)
 					if (res && res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.failed ).to.be.exist
+					/* 
+						--- different correct answers ---
+						SQLite does not consider 1=1 (1='1') to target all rows, thus no records are updated
+						MySQL consider 1=1 to target all rows, and the action is aborted (failed)
+					*/
+					expect(res).to.satisfy(function(res) { 
+						if (res.hasOwnProperty('recordsUpdated') && res.recordsUpdated == 0) return true
+						if (res.hasOwnProperty('failed')) return true
+						return false
+					})
 				})
 			})
 		})

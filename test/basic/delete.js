@@ -98,10 +98,19 @@ module.exports = function(crud) {
 				console.log( f.code("crud.delete('test_table', { where: [ { 1: 1 } ]})" ))
 				console.log( f.sql("delete from test_table where 1 = 1" ))
 			})
-			it( f.text('Should return 1 object with { failed: "deleteError"} '), function(){
+			it( f.text('Should return 1 object { failed: "deleteError"} or { recordsDeleted: 0 } '), function(){
 				return crud.delete('test_table', { where: [ { 1: 1 } ]} ).then(function(res) {
 					if (res && res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.failed ).to.be.exist
+					/* 
+						--- different correct answers ---
+						SQLite does not consider 1=1 (1='1') to target all rows, thus no records are deleted
+						MySQL consider 1=1 to target all rows, and the action is aborted (failed)
+					*/
+					expect(res).to.satisfy(function(res) { 
+						if (res.hasOwnProperty('recordsDeleted') && res.recordsDeleted == 0) return true
+						if (res.hasOwnProperty('failed')) return true
+						return false
+					})
 				})
 			})
 		})
@@ -153,7 +162,16 @@ module.exports = function(crud) {
 			it( f.text('Should return 1 object with { failed: "deleteError"} '), function(){
 				return crud.delete('test_table', { where: [ { false: false } ]} ).then(function(res) {
 					if (res && res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.failed ).to.be.exist
+					/* 
+						--- different correct answers ---
+						SQLite does not consider false=false (false='false') to target all rows, thus no records are deleted
+						MySQL consider false=false to target all rows, and the action is aborted (failed)
+					*/
+					expect(res).to.satisfy(function(res) { 
+						if (res.hasOwnProperty('recordsDeleted') && res.recordsDeleted == 0) return true
+						if (res.hasOwnProperty('failed')) return true
+						return false
+					})
 				})
 			})
 		})
