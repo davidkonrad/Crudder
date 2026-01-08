@@ -161,7 +161,7 @@ const Crudder = require('../client/Crudder')
 const crud = new Crudder({ 
 	host: process.host,
 	api_path: process.api_path,
-	//console_raw_response: true,
+//	console_raw_response: true,
 	insert: true,
 	delete: true,
 	update: true,

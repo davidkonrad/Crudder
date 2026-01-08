@@ -56,6 +56,10 @@ abstract class DbAbstract {
 		$this->LOG_ERR = $LOG_ERR;
 		$this->insert_return_records = isset($insert_return_records) ? $insert_return_records : false;
 		$this->useUnicode = isset($useUnicode) ? $useUnicode : null;
+
+		Log::debug('records '.$this->insert_return_records);
+
+
 	}
 
 	protected function isLocalhost() {

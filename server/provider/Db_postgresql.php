@@ -37,7 +37,7 @@ class DbProvider extends DbAbstract {
 				If you get no output, and no error messages:
 				$this->pdo->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
 			*/
-			$this->pdo->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
+			//$this->pdo->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
 
 			//set db_quote_char
 			$this->db_quote_char = $this->s('')[0];

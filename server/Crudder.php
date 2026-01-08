@@ -8,7 +8,7 @@
 /** Uncomment if you need it */
 //header('Access-Control-Allow-Origin: *');
 
-/** Comment if you not need it */
+/** Comment out if you not need it */
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 
@@ -714,6 +714,7 @@ class Crudder extends DbProvider {
 		} else {
 			echo !$this->insert_return_records
 				? json_encode( array( 'insertRecord' => $id ))
+				//: json_encode( array( 'insertRecord' => $id ));
 				: $this->queryJSON('select * from '.$this->table.' where '.$this->primary.' = '.$id );
 		}
 	}

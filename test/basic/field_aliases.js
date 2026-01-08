@@ -9,7 +9,7 @@
 const expect = require('chai').expect
 const f = require('../lib/formatter')
 
-module.exports = function(crud, process) {
+module.exports = function(crud) {
 
 	describe( f.sectionBasic('good, bad and ugly field definitions'), function() {
 
@@ -51,8 +51,8 @@ module.exports = function(crud, process) {
 					if (res && res.failed) console.log( f.error( JSON.stringify(res) ) )
 					expect(res).to.satisfy(function(res) { 
 						//postgresql always lowercase field names (unless quoted)
-						if (res.hasOwnProperty('fullName') && res.fullName === 'Arthur Dent') return true
-						if (res.hasOwnProperty('fullname') && res.fullname === 'Arthur Dent') return true
+						if (res.fullName && res.fullName === 'Arthur Dent') return true 
+						if (res.fullname && res.fullname === 'Arthur Dent') return true 
 						return false
 					})
 				})

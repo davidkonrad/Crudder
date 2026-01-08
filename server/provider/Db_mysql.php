@@ -27,7 +27,10 @@ class DbProvider extends DbAbstract {
 				If you get no output, and no error messages:
 				$this->pdo->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
 			*/
-			$this->pdo->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
+			//$this->pdo->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
+			//$this->pdo->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_SILENT );
+			//$this->pdo->setAttribute( PDO::ATTR_ERRMODE, isset($this-> PDO::ERRMODE_SILENT );
+
 
 			//set db_quote_char
 			$this->db_quote_char = $this->s('')[0];
@@ -83,6 +86,9 @@ class DbProvider extends DbAbstract {
 		$res = json_decode( $this->queryJSON('describe '.$table) );
 		if (isset($res[0]->error)) {
 			return json_encode( array('describeError' => $res[0]->error) );
+		}
+		if (is_bool($res)) {
+			return json_encode( array('describeError' => '') );
 		}
 		$ret = array();
 		foreach($res as $r) {

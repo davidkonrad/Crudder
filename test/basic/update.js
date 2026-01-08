@@ -42,8 +42,8 @@ module.exports = function(crud) {
 						MySQL consider 1=1 to target all rows, and the action is aborted (failed)
 					*/
 					expect(res).to.satisfy(function(res) { 
-						if (res.hasOwnProperty('recordsUpdated') && res.recordsUpdated == 0) return true
-						if (res.hasOwnProperty('failed')) return true
+						if (res.hasOwnProperty('recordsUpdated') && res.recordsUpdated === 0) return true // eslint-disable-line no-prototype-builtins
+						if (res.failed) return true
 						return false
 					})
 				})
