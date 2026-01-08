@@ -18,8 +18,10 @@ class DbProvider extends DbAbstract {
 
 		try {
 			$pg = "pgsql:host={$this->hostname};port={$this->port};dbname={$this->database};user={$this->username};password={$this->password}";
-			//if (isset($this->charset)) $pg.= ";options=\'--client_encoding=".$this->charset;
+
+			if (isset($this->charset)) $pg.= ";options='--client_encoding=".$this->charset."'";
 			$this->pdo = new PDO($pg);
+
 			//$this->pdo->exec('set names '.$this->charset);
 			//$this->pdo->exec('set names '.$this->charset);
 			//new PDO('pgsql:host=' .  $db_host . ';dbname=' . $db_name . ';options=\'--client_encoding=UTF8\'', $db_username, $db_password, array(PDO::ATTR_PERSISTENT => true));
@@ -29,6 +31,7 @@ class DbProvider extends DbAbstract {
 			//13, '!first_name': 'John' }
      // {"error":"SQLSTATE[08006] [7] FATAL:  invalid command-line argument for server process: '--client_encoding=utf8\nHINT:  Try
 
+//new PDO('pgsql:host=' .  $db_host . ';dbname=' . $db_name . ';options=\'--client_encoding=UTF8\'', $db_username, $db_password, array(PDO::ATTR_PERSISTENT => true));
 
 			/*
 				If you get no output, and no error messages:
