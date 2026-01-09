@@ -152,6 +152,10 @@ const json_tests = {
 	//json_value: require('./json/json_value'),
 }
 
+const alias_tests = {
+	functions: require('./alias/functions'),
+}
+
 const other_tests = {
 	nullupdate: require('./other/nullupdate'),
 	native: require('./other/native'),
@@ -167,11 +171,12 @@ const crud = new Crudder({
 	update: true,
 })
 
-console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_version))
+console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_version))
 
-//if you not want to run all test, comment out test groups from the array below
 ;[
+	// mandatory
 	basic_tests,
+	// comment not needed tests out
 	expr_tests,
 	andor_tests,
 	datetime_tests,
@@ -181,6 +186,7 @@ console.log(chalk.underline.bold(' Crudder test '+process.env.npm_package_versio
 	other_tests,
 	json_tests,
 	join_tests,
+	alias_tests,
 
 ].forEach(function(tests) {
 	for (let test in tests) {

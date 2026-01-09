@@ -36,26 +36,6 @@ module.exports = function(crud) {
 			})
 		})
 
-		// current_date() alias
-		describe( f.header('curdate() alias current_date()'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { current_date: null } }] )") )
-				console.log( f.sql('select first_name, curdate() as test from test_table limit 1' ) )
-			})
-			const today = moment().format('YYYY-MM-DD')
-			it( f.text('Should return 1 object with test == '+today), function() {
-				const param = { 
-					fields: [
-						{ test: { current_date: null } }
-					]
-				}
-				return crud.getOne('test_table', {}, param).then(function(res) {
-					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.test ).to.equal( today )
-				})
-			})
-		})
-
 	})
 
 }

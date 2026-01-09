@@ -97,25 +97,6 @@ module.exports = function(crud) {
 			})
 		})
 
-		// substr() alias mid on field
-		describe( f.header('substr() alias mid() on field'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { mid: [':first_name', 1, 3] }})") )
-				console.log( f.sql('select last_name, mid(first_name, 1, 3) as test from test_table where id = 1 limit 1' ) )
-			})
-			it( f.text('Should return 1 object with test == Art'), function() {
-				const param = { 
-					fields: [
-						{ test: { mid: [':first_name', 1, 3] } }
-					]
-				}
-				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
-					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.test ).to.equal('Art')
-				})
-			})
-		})
-
 		// substr() in where clause
 		describe( f.header('substr() in where clause'), function() {
       let code = `crud.getOne('test_table', 

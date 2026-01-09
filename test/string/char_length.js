@@ -52,25 +52,6 @@ module.exports = function(crud) {
 			})
 		})
 
-		// character_length() alias field
-		describe( f.header('char_length() alias character_length() field'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { character_length: ':last_name' } }} )") )
-				console.log( f.sql('select last_name, character_length(last_name) as test from test_table where id = 1' ) )
-			})
-			it( f.text('Should return 1 object with test == 4'), function() {
-				const param = { 
-					fields: [
-						{ test: { character_length: ':last_name' } }
-					]
-				}
-				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
-					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( parseInt(res.test) ).to.equal(4)
-				})
-			})
-		})
-
 	})
 
 }

@@ -96,26 +96,6 @@ module.exports = function(crud) {
 			})
 		})
 
-		// month_name() alias
-		describe( f.header('monthname() alias month_name() on field'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', { id:1 }, { fields: [{ test: { month_name: ':date_value' } }] )") )
-				console.log( f.sql('select month_name(date_value) as test from test_table limit 1' ) )
-			})
-			const month_name = moment('1942-12-12').format('MMMM')
-			it( f.text('Should return 1 object test == '+month_name), function() {
-				const param = { 
-					fields: [
-						{ test: { month_name: ':date_value' } }
-					]
-				}
-				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
-					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.test ).to.equal(month_name)
-				})
-			})
-		})
-
 	})
 
 }

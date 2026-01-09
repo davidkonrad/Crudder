@@ -53,25 +53,6 @@ module.exports = function(crud) {
 			})
 		})
 
-		// upper() alias ucase() on field
-		describe( f.header('upper() alias ucase() on field'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { ucase: ':last_name' }} ]} )") )
-				console.log( f.sql('select ucase(last_name) as test from test_table where id = 1' ) )
-			})
-			it( f.text('Should return 1 object with test == DENT'), function() {
-				const param = { 
-					fields: [
-						{ test: { ucase: ':last_name' } }
-					]
-				}
-				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
-					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.test ).to.equal('DENT')
-				})
-			})
-		})
-
 	})
 
 }

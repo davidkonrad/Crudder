@@ -51,25 +51,6 @@ module.exports = function(crud) {
 			})
 		})
 
-		// instr() alias position(), field, search
-		describe( f.header('position() alias, field, search'), function() {
-			before(function() {
-				console.log( f.code("crud.readOne('test_table', { id: 1 }, { fields: [{ test: { position: ':first_name', 'hur'] } }] )") )
-				console.log( f.sql('select position(first_name, "hur") as test from test_table where id = 1' ) )
-			})
-			it( f.text('Should return 1 object with test == 4'), function() {
-				const param = { 
-					fields: [
-						{ test: { position: [':first_name', 'hur'] } }
-					]
-				}
-				return crud.readOne('test_table', { id: 1 }, param).then(function(res) {
-					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( parseInt(res.test) ).to.equal(4)
-				})
-			})
-		})
-
 	})
 
 }

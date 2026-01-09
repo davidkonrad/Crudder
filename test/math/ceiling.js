@@ -113,25 +113,6 @@ module.exports = function(crud) {
 			})
 		})
 
-		// ceil() alias ceiling() field
-		describe( f.header('ceil() alias ceiling() field'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { ceiling: ':float_value' } }] })") )
-				console.log( f.sql('select ceil(float_value) as test from test_table limit 1' ) )
-			})
-			it( f.text('Should return 1 object with test == -42'), function() {
-				const param = { 
-					fields: [
-						{ test: { ceiling: ':float_value' } }
-					]
-				}
-				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
-					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( parseInt(res.test) ).to.equal(-42)
-				})
-			})
-		})
-
 	})
 
 }

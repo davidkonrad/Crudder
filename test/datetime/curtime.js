@@ -39,30 +39,6 @@ module.exports = function(crud) {
 			})
 		})
 
-		// curtime() alias current_time()
-		describe( f.header('curtime() alias current_time()'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { current_time: null } }] )") )
-				console.log( f.sql('select current_time() as test from test_table limit 1' ) )
-			})
-			const curTime = moment()
-			it( f.text('Should return 1 object with test == ' + curTime.format('HH:mm:ss') ), function() {
-				const param = { 
-					fields: [
-						{ test: { current_time: null } }
-					]
-				}
-				return crud.getOne('test_table', {}, param).then(function(res) {
-					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					//should sanity check
-					const t = res.test.split(':')
-					const ct = moment()
-					ct.set({ hour:t[0], minute:t[1], second:t[2] })
-					expect( ct.valueOf() ).to.be.at.least( curTime.valueOf() )
-				})
-			})
-		})
-
 	})
 
 }

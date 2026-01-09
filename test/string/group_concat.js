@@ -70,25 +70,6 @@ module.exports = function(crud) {
 			})
 		})
 
-		// group_concat() as string_agg field
-		describe( f.header('group_concat() alias string_agg() on field'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [ { test: { string_agg: ':id' }}] })") )
-				console.log( f.sql('select group_concat(id) as test from test_table' ) )
-			})
-			it( f.text('Should return 1 object with test == "1,2,3"'), function() {
-				const param = {
-					fields: [
-						{ test: { string_agg: ':id' }}
-					]
-				}
-				return crud.getOne('test_table', {}, param).then(function(res) {
-					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.test ).to.equal('1,2,3')
-				})
-			})
-		})
-
 	})
 
 

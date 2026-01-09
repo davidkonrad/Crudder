@@ -56,25 +56,6 @@ module.exports = function(crud) {
 			})
 		})
 
-		// trunc() alias truncate() value, dec
-		describe( f.header('trunc() alias value, decimal'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { truncate: [1.23456789, 1] }} ]} )") )
-				console.log( f.sql('select last_name, trunc(1.23456789, 1) as test from test_table limit 1' ) )
-			})
-			it( f.text('Should return 1 object with test == 1.2'), function() {
-				const param = { 
-					fields: [
-						{ test: { trunc: [1.23456789, 1] } }
-					]
-				}
-				return crud.getOne('test_table', {}, param).then(function(res) {
-					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( parseFloat(res.test) ).to.equal(1.2)
-				})
-			})
-		})
-
 	})
 
 }
