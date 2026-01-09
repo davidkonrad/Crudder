@@ -32,7 +32,7 @@ const basic_tests = {
 	populate_rel : require('./basic/populate_rel'),
 	populate_json : require('./basic/populate_json'),
 	count : require('./basic/count'), 
-	delete : require('./basic/delete'),
+	//delete : require('./basic/delete'),
 	update : require('./basic/update'),
 	orderby : require('./basic/orderby'),
 	groupby : require('./basic/groupby'),
@@ -159,6 +159,7 @@ const other_tests = {
 	field_alias : require('./other/field_aliases'),
 	meaningsless : require('./other/meaningsless'),
 	sqlinj : require('./other/sql-injection'),
+	delete_catch_all_positives: require('./other/delete-catch-all-positives'),
 }
 
 const Crudder = require('../client/Crudder') 
@@ -189,7 +190,7 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 	alias_tests,
 
 ].forEach(function(tests) {
-	for (let test in tests) {
+	for (const test in tests) {
 		tests[test](crud, process)
 	}
 })
