@@ -55,6 +55,34 @@ module.exports = function(crud) {
 			})
 		})
 
+// count() with on specific field 
+		describe( f.header('count() on specific field'), function() {
+			before(function() {
+				console.log( f.code("f.code('crud.count('test_table', { }, { field: 'first_name' })"))
+				console.log( f.sql('select count(first_name) from test_table ') )
+			})
+			it( f.text('Should return 1 object with count == 3'), function(){
+				return crud.count('test_table', {}, { field: 'first_name' } ).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( parseInt(res.count) ).to.equal(3)
+				})
+			})
+		})
+
+// count() with on specific field with distinct
+		describe( f.header('count() on specific field with distinct'), function() {
+			before(function() {
+				console.log( f.code("f.code('crud.count('test_table', { }, { field: 'first_name', distinct: true })"))
+				console.log( f.sql('select count(distinct first_name) from test_table ') )
+			})
+			it( f.text('Should return 1 object with count == 1'), function(){
+				return crud.count('test_table', {}, { field: 'date_value', distinct: true } ).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( parseInt(res.count) ).to.equal(1)
+				})
+			})
+		})
+
 	})
 
 }

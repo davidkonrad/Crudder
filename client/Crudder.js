@@ -564,10 +564,12 @@ const Crudder = function(p) {
 		})
 	}
 
-	const count_method = function(table, whereParams) {
+	const count_method = function(table, whereParams, countParams) {
 		return new Promise((resolve) => {
 			const data = get_method(table, whereParams, {}, true)
 			data.__action = 'count'
+			if (countParams && countParams.field)	data.__fields = countParams.field
+			if (countParams && countParams.distinct) data.__distinct = countParams.distinct	
 			process(data).then(res => resolve(res[0]) )
 		})
 	}

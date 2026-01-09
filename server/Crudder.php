@@ -22,9 +22,9 @@ class Crudder extends DbProvider {
 	//dynamic properties deprecated from PHP 8.2
 	protected $table;
 	private $action;
-	private $crypt;
 	private $primary;
 	private $join;
+	private $distinct;
 	private $TABLE_PREFIX;
 	private $where;
 	private $array;
@@ -48,11 +48,13 @@ class Crudder extends DbProvider {
 		$this->action = isset($array['__action']) ? $array['__action'] : false;
 		$this->primary = isset($array['__primary']) ? $array['__primary'] : 'id';
 		$this->join = isset($array['__join']) ? $array['__join'] : false;
+		$this->distinct = isset($array['__distinct']) ? $array['__distinct'] : false;
 
 		unset($array['__table']);
 		unset($array['__action']);
 		unset($array['__primary']);
 		unset($array['__join']);
+		unset($array['__distinct']);
 		unset($array['_']); 
 
 		$this->TABLE_PREFIX = ''; //!!
@@ -714,7 +716,6 @@ class Crudder extends DbProvider {
 		} else {
 			echo !$this->insert_return_records
 				? json_encode( array( 'insertRecord' => $id ))
-				//: json_encode( array( 'insertRecord' => $id ));
 				: $this->queryJSON('select * from '.$this->table.' where '.$this->primary.' = '.$id );
 		}
 	}
@@ -815,8 +816,13 @@ class Crudder extends DbProvider {
 				$fields = !!$joins ? 'main.*' : '*';
 			}
 		} else {
+			$field = isset($array['__fields']) ? $array['__fields'] : '*';
 			unset($array['__fields']);
-			$fields = 'count(*) as '.$this->quote_char('count');
+			if ($this->distinct == true) {
+				$fields = 'count(distinct '.$field.') as '.$this->quote_char('count');
+			} else {
+				$fields = 'count('.$field.') as '.$this->quote_char('count');
+			}
 		}
 
 		$params = $this->getParams( $this->arrayFilter($array, array($this->where)) );
