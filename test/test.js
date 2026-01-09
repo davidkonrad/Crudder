@@ -32,7 +32,7 @@ const basic_tests = {
 	populate_rel : require('./basic/populate_rel'),
 	populate_json : require('./basic/populate_json'),
 	count : require('./basic/count'), 
-	//delete : require('./basic/delete'),
+	delete : require('./basic/delete'),
 	update : require('./basic/update'),
 	orderby : require('./basic/orderby'),
 	groupby : require('./basic/groupby'),
