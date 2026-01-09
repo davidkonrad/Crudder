@@ -364,6 +364,7 @@ const Crudder = function(p) {
 			+ o 
 			+ f
 	}
+
 	const parseJoin = function(join, prefix, data) {
 		const check = function(j) {
 			if (!j.table) {
@@ -644,12 +645,14 @@ const Crudder = function(p) {
 	const _export = {
 		read: get_method,
 		get: get_method,
+		select: get_method,
 		readOne: getone_method,
 		getOne: getone_method,
+		selectOne: getone_method,
 		prepared: prepared_method,
 		describe: describe_method,
 		tables: tables_method,
-		count: count_method,
+		count: count_method
 	}
 
 	//include a readonly settings object
@@ -681,7 +684,6 @@ if (typeof module === 'object' && module && typeof module.exports === 'object') 
 	window.Crudder = Crudder
 }
 
-//end of strict 
 }(this));
 
 
