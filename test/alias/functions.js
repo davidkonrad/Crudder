@@ -257,7 +257,7 @@ module.exports = function(crud) {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: ['last_name', { test: { random: 0.5 } }] })") )
 				console.log( f.sql('select last_name, random(0.5) as test from test_table limit 1' ) )
 			})
-			it( f.text('Should return 1 object with test = float > 0'), function() {
+			it( f.text('Should return 1 object with test == float > 0'), function() {
 				const selectParams = { 
 					fields: [
 						'last_name', 

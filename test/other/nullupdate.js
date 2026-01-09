@@ -11,7 +11,7 @@ const f = require('../lib/formatter')
 
 module.exports = function(crud) {
 
-	describe( f.sectionExpr('Various NULL updates'), function() {
+	describe( f.sectionOther('Various NULL updates'), function() {
 
 		//update field using 'null'
 		describe( f.header("update field to null (using 'null' string)"), function() {

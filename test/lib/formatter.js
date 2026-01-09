@@ -58,6 +58,9 @@ module.exports = {
 	sectionJSON: function(s) {
 		return chalk.yellow.bgMagenta.bold( b(s) )
 	},
+	sectionOther: function(s) {
+		return chalk.blue.yellow.bold( b(s) )
+	},
 	header: function(s) {
 		return chalk.white.bold(s)
 	},

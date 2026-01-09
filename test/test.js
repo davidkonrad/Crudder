@@ -39,9 +39,6 @@ const basic_tests = {
 	limitOffset : require('./basic/limit-offset'),
 	prepared : require('./basic/prepared'), 
 	//having : require('./basic/having'), 
-	field_defs : require('./basic/field_defs'),
-	field_alias : require('./basic/field_aliases'),  
-	sqlinj : require('./basic/sql-injection'),
 }
 
 const andor_tests = {
@@ -125,7 +122,6 @@ const func_tests = {
 	coalesce: require('./func/coalesce'),
 	find_in_set: require('./func/find_in_set'), 
 	md5: require('./func/md5'),
-	$func: require('./func/$func.js'),
 }
 
 const expr_tests = {
@@ -159,6 +155,10 @@ const alias_tests = {
 const other_tests = {
 	nullupdate: require('./other/nullupdate'),
 	native: require('./other/native'),
+	field_defs : require('./other/field_defs'),
+	field_alias : require('./other/field_aliases'),
+	meaningsless : require('./other/meaningsless'),
+	sqlinj : require('./other/sql-injection'),
 }
 
 const Crudder = require('../client/Crudder') 
@@ -183,9 +183,9 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 	string_tests,
 	math_tests,
 	func_tests,
-	other_tests,
 	json_tests,
 	join_tests,
+	other_tests,
 	alias_tests,
 
 ].forEach(function(tests) {

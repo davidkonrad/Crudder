@@ -11,7 +11,7 @@ const f = require('../lib/formatter')
 
 module.exports = function(crud) {
 
-	describe( f.section('Structured meaninglessness'), function() {
+	describe( f.sectionOther('Structured meaninglessness'), function() {
 
 			//code
 		let code = `crud.readOne('test_table', { id: 1 }, {

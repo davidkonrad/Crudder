@@ -11,7 +11,7 @@ const f = require('../lib/formatter')
 
 module.exports = function(crud) {
 
-	describe( f.sectionBasic('good, bad and ugly field definitions'), function() {
+	describe( f.sectionOther('good, bad and ugly field definitions'), function() {
 
 		describe( f.header('basic field alias, a as b'), function() {
 			const code = "crud.readOne('test_table', { id: 1 }, { fields: [ { test: ':first_name' }, last_name ]} )"

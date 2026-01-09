@@ -11,7 +11,7 @@ const f = require('../lib/formatter')
 
 module.exports = function(crud) {
 
-	describe( f.sectionBasic('try test some SQL injection attempts'), function() {
+	describe( f.sectionOther('try test some SQL injection attempts'), function() {
 
 		// drop table 
 		describe( f.header('drop table in where'), function() {

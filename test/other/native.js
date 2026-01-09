@@ -17,7 +17,7 @@ module.exports = function(crud) {
 		return Math.round((compare - now) / (1000 * 60 * 60 * 24)) 
 	}
 
-	describe( f.sectionDateTime('use native functions as params'), function() {
+	describe( f.sectionOther('use native functions as params'), function() {
 
 		// datediff(), curdate() on field on curdate()
 		describe( f.header('datediff, curdate() as param'), function() {
