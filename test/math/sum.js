@@ -1,7 +1,7 @@
 /**
  * crudder test
  *
- * (c) 2019- David Konrad, <davidkonrad at gmail com>
+ * (c) 2026- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -19,7 +19,7 @@ module.exports = function(crud) {
 				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { sum: ':int_value' } }} )") )
 				console.log( f.sql('select sum(int_value) as test from test_table limit 1' ) )
 			})
-			it( f.text('Should return 1 object with test == 55'), function() {
+			it( f.text('Should return 1 object with test == 160'), function() {
 				const param = { 
 					fields: [
 						{ test: { sum: ':int_value' } }

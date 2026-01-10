@@ -12,7 +12,7 @@ const f = require('../lib/formatter')
 
 module.exports = function(crud) {
 
-	describe( f.sectionAlias('Aliases'), function() {
+	describe( f.sectionAlias('function aliases'), function() {
 
 		// average
 		describe( f.header('average (for avg)'), function() {

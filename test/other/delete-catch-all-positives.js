@@ -26,7 +26,7 @@ module.exports = function(crud) {
 			})
 		})
 
-		describe( f.header('delete() 1=1'), function() {
+		describe( f.header('delete() 1 = 1'), function() {
 			before(function() {
 				console.log( f.code("crud.delete('test_table', { where: [ { 1: 1 } ]})" ))
 				console.log( f.sql("delete from test_table where 1 = 1" ))
@@ -48,7 +48,7 @@ module.exports = function(crud) {
 			})
 		})
 
-		describe( f.header('delete() 1=2'), function() {
+		describe( f.header('delete() 1 = 2'), function() {
 			before(function() {
 				console.log( f.code("crud.delete('test_table', { where: [ { 1: 2 } ]})" ))
 				console.log( f.sql("delete from test_table where 1 = 2" ))
@@ -61,7 +61,7 @@ module.exports = function(crud) {
 			})
 		})
 
-		describe( f.header('delete() a=true'), function() {
+		describe( f.header('delete() a = true'), function() {
 			before(function() {
 				console.log( f.code("crud.delete('test_table', { where: [ { a: true } ]})" ))
 				console.log( f.sql('delete from test_table where "a" = true' ))
@@ -74,7 +74,7 @@ module.exports = function(crud) {
 			})
 		})
 
-		describe( f.header('delete() 1=true'), function() {
+		describe( f.header('delete() 1 = true'), function() {
 			before(function() {
 				console.log( f.code("crud.delete('test_table', { where: [ { 1: true } ]})" ))
 				console.log( f.sql('delete from test_table where 1 = "true"' ))
@@ -96,7 +96,7 @@ module.exports = function(crud) {
 			})
 		})
 
-		describe( f.header('delete() false=false'), function() {
+		describe( f.header('delete() false = false'), function() {
 			before(function() {
 				console.log( f.code("crud.delete('test_table', { where: [ { false: false } ]})" ))
 				console.log( f.sql('delete from test_table where false = false' ))

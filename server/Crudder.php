@@ -381,15 +381,6 @@ class Crudder extends DbProvider {
 						return $fieldMatch === false ? $func.'('.$fieldDef.') as '.$fieldName	: $fieldDef;
 						break;
 
-/*
-					case 'having':
-						$v = explode($this->fieldParamSep, $value[1]);
-						$opMatch = $this->operator($v[0]);
-						$fieldDef = $fieldMatch === false ? $this->fieldOrStr($v[0]) : $fieldMatch;
-						return $fieldMatch === false ? $func.'('.$fieldDef.') as '.$fieldName	: $fieldDef;
-						break;
-*/
-
 					case 'instr':
 					case 'strcmp':
 						$v = explode(Symbols::$fieldParamSep, $value[1]);
@@ -786,17 +777,17 @@ class Crudder extends DbProvider {
 			unset($array['__groupBy']);
 		}
 
-		if (isset($array['__having'])) Log::debug('HAVING:'.$array['__having']);
-
-/*
 		if (isset($array['__having'])) {
-			$clause = explode('||', urldecode($array['__having']));
-			$params = $this->getParams($clause);
-			file_put_contents('debug.txt', 'HAVING: '.$params."\n", FILE_APPEND | LOCK_EX);		
-			if ($params !== '') $having = 'having '.$params;
+			$hparams = explode(Symbols::$fieldSep, $array['__having']);
+			$harr = array();
+			foreach($hparams as $param) {
+				$h = explode(Symbols::$fieldParamSep, $param);
+				$harr[$h[0]] = $h[1];
+			}
+			$hparams = $this->getParams($harr); 
+			if ($hparams !== '') $having = ' having ('.$hparams.')';
 			unset($array['__having']);
 		}
-*/
 
 		if ($count == false) {
 			if (isset($array['__fields'])) {
@@ -852,6 +843,10 @@ class Crudder extends DbProvider {
 
 		if (isset($groupBy)) {
 			$SQL .= $groupBy;
+		}
+
+		if (isset($having)) {
+			$SQL .= $having;
 		}
 
 		if ($count === false) {

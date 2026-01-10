@@ -56,10 +56,6 @@ abstract class DbAbstract {
 		$this->LOG_ERR = $LOG_ERR;
 		$this->insert_return_records = isset($insert_return_records) ? $insert_return_records : false;
 		$this->useUnicode = isset($useUnicode) ? $useUnicode : null;
-
-		Log::debug('records '.$this->insert_return_records);
-
-
 	}
 
 	protected function isLocalhost() {
@@ -83,7 +79,7 @@ abstract class DbAbstract {
 		if ($this->LOG_QUERY) Log::query($SQL);
 		try {
 			$result = $this->pdo->query($SQL);
-			Log::debug($result);
+			//Log::debug($result);
 			$this->last_affected = is_object($result) ? $result->rowCount() : -1;
 		} catch(Exception $e) {
 			if ($this->LOG_ERR) Log::err($e->getMessage());
@@ -186,21 +182,5 @@ switch ($db_provider) {
 		break;
 }	
 
-/*
-//$conn = new PDO('odbc:sample', 'db2inst1', 'ibmdb2');
-$attributes = array(
-    "AUTOCOMMIT", "ERRMODE", "CASE", "CLIENT_VERSION", "CONNECTION_STATUS",
-    "ORACLE_NULLS", "PERSISTENT", "PREFETCH", "SERVER_INFO", "SERVER_VERSION",
-    "TIMEOUT"
-);
-
-foreach ($attributes as $val) {
-    //echo "PDO::ATTR_$val: ";
-    //echo $conn->getAttribute(constant("PDO::ATTR_$val")) . "\n";
-//	Log::debug('PDO::ATTR_'.$val.': '.$this->pdo->getAttribute(constant('PDO::ATTR_'.$val)));
-	//Log::debug('PDO::ATTR_'.$val.': '.$this->pdo->getAttribute('PDO::ATTR_'.$val));
-	Log::debug($val);
-}
-*/
 
 ?>

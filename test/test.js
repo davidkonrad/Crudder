@@ -9,6 +9,10 @@
 require('console.table')
 const chalk = require('chalk')
 
+console.json = function(json) {
+	console.log( JSON.stringify(json, null, 4))
+}
+
 //defaults
 //console.log(process.env)
 //console.log(process.argv)
@@ -38,7 +42,7 @@ const basic_tests = {
 	groupby : require('./basic/groupby'),
 	limitOffset : require('./basic/limit-offset'),
 	prepared : require('./basic/prepared'), 
-	//having : require('./basic/having'), 
+	having : require('./basic/having'),
 }
 
 const andor_tests = {
@@ -150,6 +154,7 @@ const json_tests = {
 
 const alias_tests = {
 	functions: require('./alias/functions'),
+	methods: require('./alias/methods'),
 }
 
 const other_tests = {

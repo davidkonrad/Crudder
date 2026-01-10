@@ -146,8 +146,6 @@ const Crudder = function(p) {
 		json_modify: ['[', '^'],
 
 		as: ['=', '='],
-		//distinct: ['$', '#'],
-		having: ['$', '&'],
 	}
 
 	const funcAliases = {
@@ -447,13 +445,22 @@ const Crudder = function(p) {
 				switch (toType(selectParams.groupBy)) {
 					case 'object':
 						data.__groupBy += selectParams.groupBy.field
-						if (selectParams.groupBy.order) data.__groupBy += ' '+selectParams.groupBy.order
+						if (selectParams.groupBy.order) data.__groupBy += ' ' + selectParams.groupBy.order
 						break
 					case 'string':
 						data.__groupBy += selectParams.groupBy
 						break
 					default:
 						break
+				}
+			}
+			//having
+			if (selectParams.having) {
+				data.__having = ''
+				const params = parseParams( selectParams.having )
+				for (const [fieldDef, val] of Object.entries(params)) {
+					if (data.__having) data.__having += separator.field
+					data.__having += `${fieldDef}${separator.param}${val}`
 				}
 			}
 			//fields
@@ -474,7 +481,6 @@ const Crudder = function(p) {
 				}
 			})
 
-			if (selectParams.having) data.__having = parseParams( selectParams.having )
 			if (selectParams.primaryKey) data.__primary = selectParams.primaryKey
 		}
 		return data

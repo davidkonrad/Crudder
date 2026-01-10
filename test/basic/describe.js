@@ -14,7 +14,7 @@ module.exports = function(crud) {
 	describe( f.sectionBasic('describe'), function() {
 
 		// describe() table exists 
-		describe( f.header('describe() table exists '), function() {
+		describe( f.header('describe() `test_table` '), function() {
 			before(function() {
 				console.log( f.code("crud.describe('test_table')" ) )
 				console.log( f.sql('[desc] test_table' ) )

@@ -91,13 +91,13 @@ module.exports = function(crud, process) {
 		})
 
 // read() without params
-		describe( f.header('read() without params'), function() {
+		describe( f.header('get() without params'), function() {
 			before(function() {
-				console.log( f.code("crud.read('test_table')" ) )
+				console.log( f.code("crud.get('test_table')" ) )
 				console.log( f.sql('select * from test_table' ) )
 			})
 			it( f.text('Should return 3 rows'), function(){
-				return crud.read('test_table').then( res => { //function(res) {
+				return crud.get('test_table').then( res => { //function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.length ).to.equal(3)
 				})
@@ -105,13 +105,13 @@ module.exports = function(crud, process) {
 		})
 
 // read() with expression
-		describe( f.header('read() with expression'), function() {
+		describe( f.header('get() with expression'), function() {
 			before(function() {
-				console.log( f.code("crud.read('test_table', { id: { gt: 2 }})" ) )
+				console.log( f.code("crud.get('test_table', { id: { gt: 2 }})" ) )
 				console.log( f.sql('select * from test_table where id > 2' ) )
 			})
 			it( f.text('Should return 1 row'), function(){
-				return crud.read('test_table', { id: { gt: 2 }}).then( res => { 
+				return crud.get('test_table', { id: { gt: 2 }}).then( res => { 
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.length ).to.equal(1)
 				})

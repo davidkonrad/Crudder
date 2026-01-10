@@ -95,8 +95,6 @@ define('Func', serialize(array(
 	'json_array' => array('[', '*'),
 
 	'as' => array('=', '='),
-	'distinct' => array('$', '#'),
-	'having' => array('$', '&'),
 )));
 
 $fu11d = unserialize(Func);
