@@ -4,7 +4,7 @@
  * 
  * Backend / server methods used by Test to demonstrate the prepared() feature
  *
- * @copyright Copyright (c) 2019-21  D.Konrad, davidkonrad at gmail com
+ * @copyright Copyright (c) 2019-  David Konrad, davidkonrad at gmail com
  * @license Licensed under the MIT License; see LICENSE
  */
 
@@ -53,6 +53,11 @@ $SQL = <<<SQL
 			id = $id
 SQL;
 		return $this->queryJSON($SQL);
+	}
+
+	public function GetDbProvider() {
+		global $db_provider;
+		return array( 'db_provider' => $db_provider );
 	}
 
 	public function ResetTestTables() {

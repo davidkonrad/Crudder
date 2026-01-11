@@ -31,6 +31,10 @@ module.exports = {
 			? chalk.blue.bold( indent + '~~ ') + chalk.magentaBright.bold(s)
 			: ''
 	},
+	db_provider: function(s) {
+		//return chalk.rgb(69, 191, 85).underline(s)
+		return chalk.rgb(69, 191, 85).bold(s)
+	},
 	section: function(s) {
 		return chalk.white.bgBlue.bold( b(s) )
 	},

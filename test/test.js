@@ -9,22 +9,17 @@
 require('console.table')
 const chalk = require('chalk')
 
+/*
 console.json = function(json) {
 	console.log( JSON.stringify(json, null, 4))
 }
-
-//-- does not work in newer nodejs?
-//process.show_sql = process.env.npm_config_sql ? true : false
-//process.show_code = process.env.npm_config_code ? true : false
-
-process.show_code = process.env.hasOwnProperty('code')
-process.show_sql = process.env.hasOwnProperty('sql') 
+*/
 
 process.host = 'http://localhost/crudder'
 process.api_path = '/server/'
-process.db_provider = process.env.npm_config_provider ? process.env.npm_config_provider : 'mysql'
 
 const basic_tests = {
+	start: require('./basic/db_provider'), //set process.db_provider 
 	reset : require('./basic/reset'),
 	tables : require('./basic/tables'),
 	describe : require('./basic/describe'),
@@ -181,7 +176,6 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 	// mandatory
 	basic_tests,
 	// comment not needed tests out
-
 	expr_tests,
 	andor_tests,
 	datetime_tests,
@@ -193,7 +187,6 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 	join_tests,
 	other_tests,
 	alias_tests,
-
 ].forEach(function(tests) {
 	for (const test in tests) {
 		tests[test](crud, process)
