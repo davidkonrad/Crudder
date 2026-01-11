@@ -167,8 +167,8 @@ const Crudder = require('../client/Crudder')
 const crud = new Crudder({ 
 	host: process.host,
 	api_path: process.api_path,
-//	console_raw_response: true,
-//	console_get_data: true,
+	console_raw_response: true,
+	console_get_data: true,
 	insert: true,
 	delete: true,
 	update: true,
@@ -180,7 +180,7 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 	// mandatory
 	basic_tests,
 	// comment not needed tests out
-/*
+
 	expr_tests,
 	andor_tests,
 	datetime_tests,
@@ -188,12 +188,11 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 	math_tests,
 	func_tests,
 	json_tests,
-*/
+
 	join_tests,
-/*
 	other_tests,
 	alias_tests,
-*/
+
 ].forEach(function(tests) {
 	for (const test in tests) {
 		tests[test](crud, process)
