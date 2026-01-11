@@ -19,7 +19,7 @@ process.host = 'http://localhost/crudder'
 process.api_path = '/server/'
 
 const basic_tests = {
-	start: require('./basic/db_provider'), //set process.db_provider 
+	begin: require('./basic/db_provider'), //set process.db_provider 
 	reset : require('./basic/reset'),
 	tables : require('./basic/tables'),
 	describe : require('./basic/describe'),
@@ -187,6 +187,7 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 	join_tests,
 	other_tests,
 	alias_tests,
+
 ].forEach(function(tests) {
 	for (const test in tests) {
 		tests[test](crud, process)

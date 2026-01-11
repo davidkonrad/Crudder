@@ -522,7 +522,7 @@ const Crudder = function(p) {
 		})
 	}
 
-	const process = function(data) {
+	const process = function(data, silent) {
 		return new Promise( (resolve, reject) => {
 			processPlugins('beforeFetch', data).then(function(bdata) {
 				if (!bdata.__action) {
@@ -534,7 +534,7 @@ const Crudder = function(p) {
 						body: urlEncode(data)
 					}).then(r => r.text()).then(text => {
 						try {	
-							if (_console_raw_response) console.log(text)
+							if (_console_raw_response && !silent) console.log( JSON.parse(text) )
 							let json = JSON.parse(text)
 							if (json.error && _reject_on_error)	return reject( processPlugins('afterFetch', json) )
 							resolve( processPlugins('afterFetch', json) )
@@ -556,7 +556,7 @@ const Crudder = function(p) {
 			if (_console_sql) {
 				const debug = Object.assign({}, data)
 				debug.__debug_sql = true
-				return process(debug).then(function(res) {
+				return process(debug, true).then(function(res) {
 					console.log(res.sql ? res.sql : '<No SQL provided>')
 					resolve(process(data))
 				})
