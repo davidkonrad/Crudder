@@ -67,8 +67,10 @@ class DbProvider extends DbAbstract {
 		}
 	}
 
-	protected function desc_db() {
-		$res = json_decode( $this->queryJSON('select schemaname, relname, n_live_tup from pg_stat_user_tables') );
+	protected function desc_db($return_sql = false) {
+		$sql = 'select schemaname, relname, n_live_tup from pg_stat_user_tables';
+		if ($return_sql) return $sql;
+		$res = json_decode( $this->queryJSON( $sql) );
 		$ret = array();
 		if (isset($res->error)) {
 			return json_encode( array('describeError' => $res->error) );
@@ -82,19 +84,19 @@ class DbProvider extends DbAbstract {
 		return json_encode($ret);
 	}
 
-	protected function desc($table) {
-		$SQL = <<<SQL
-		  select 
-        column_name as name,
-				data_type as type,
-				is_nullable as null,
-				column_default as default
-			from 
-				INFORMATION_SCHEMA.COLUMNS 
-			where 
-				table_name = '$table'
+	protected function desc($table, $return_sql = false) {
+		$sql = <<<SQL
+select 
+  column_name as name,
+  data_type as type,
+  is_nullable as null,
+  column_default as default
+from 
+  INFORMATION_SCHEMA.COLUMNS 
+where 
+  table_name = '$table'
 SQL;
-		return $this->queryJSON($SQL);
+		return $return_sql ? $sql : $this->queryJSON($sql);
 	}
 
 	//override DbAbstract exec()

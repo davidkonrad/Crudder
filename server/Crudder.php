@@ -133,10 +133,8 @@ class Crudder extends DbProvider {
 		return $a;
 	}
 
-	/**
-		https://www.php.net/variables.external
-		[ (open square bracket) and ASCII 128-159 are avoided in symbol tables
-	**/
+	// https://www.php.net/variables.external
+	// [ (open square bracket) and ASCII 128-159 are avoided in symbol tables
 	private function sanitizeKey($key) {
 		if (strpos($key, '&dot;') != false) {
 			$key = str_replace('&dot;', '.', $key);
@@ -286,7 +284,6 @@ class Crudder extends DbProvider {
 		$r = '';
 		foreach ($array as $key => $value) {
 			$match = false;
-			//$value = utf8_decode($value); //utf8_decode deprecated from PHP 8.2
 			$key = $this->sanitizeKey($key);
 			if (substr($key, 0, 1) === $this->where) {
 				$alias = substr($key, 1);
@@ -330,7 +327,6 @@ class Crudder extends DbProvider {
 
 		foreach ($array as $key => $value) {
 			$match = false;
-			//$value = utf8_decode($value); //utf8_decode deprecated from PHP 8.2
 			$key = $this->sanitizeKey($key);
 			$op = array_search($key[0], Symbols::andOrWhere());
 
@@ -622,6 +618,10 @@ class Crudder extends DbProvider {
 	}
 
 	private function describe() {
+		if ($this->debug_sql) {
+			echo json_encode( array('sql' => $this->desc($this->table, true) ));
+			return;
+		}
 		$desc = $this->desc($this->table);
 		$err = $this->error();
 		if ($err !== false) {
@@ -632,6 +632,10 @@ class Crudder extends DbProvider {
 	}
 
 	private function tables() {
+		if ($this->debug_sql) {
+			echo json_encode( array('sql' => $this->desc_db(true) ));
+			return;
+		}
 		$tables = $this->desc_db();
 		$err = $this->error();
 		if ($err !== false) {
@@ -641,7 +645,6 @@ class Crudder extends DbProvider {
 		echo $tables === '[]' ? json_encode( array('tablesError' => 'Empty result set')) : $tables;
 	}
 
-	// Sanity test for delete() and update();-	return true if the action inflicts on all rows in the table 
 	private function testCondition($table, $params) {
 		$SQL = 'select (select count(*) from '.$table.') as total, count(*) as c from '.$table.$params;
 		$result = $this->queryClass($SQL)[0];
@@ -666,11 +669,6 @@ class Crudder extends DbProvider {
 			$params = ' where '.$where;
 		}
 
-		if ($this->testCondition($this->table, $params)) {
-			$this->err('deleteError', 'Aborted: "'.str_replace('"', '', $where).'" would delete all rows.');
-			return;
-		}
-		
 		$SQL = 'delete from '.$this->table.$params;
 
 		if ($this->debug_sql) {
@@ -678,6 +676,11 @@ class Crudder extends DbProvider {
 			return;
 		}
 
+		if ($this->testCondition($this->table, $params)) {
+			$this->err('deleteError', 'Aborted: "'.str_replace('"', '', $where).'" would delete all rows.');
+			return;
+		}
+		
 		$error = $this->exec($SQL);
 
 		if ($error) {
@@ -750,13 +753,18 @@ class Crudder extends DbProvider {
 		$update = implode(',', $set);
 		$where = $id !== false ? ' where id = '.$id : ' where '.$where;
 
+		$SQL = 'update '.$this->table.' set '.$update.' '.$where;
+
+		if ($this->debug_sql) {
+			echo json_encode( array('sql' => $SQL ));
+			return;
+		}
+
 		if ($this->testCondition($this->table, $where)) {
 			$this->err('updateError', 'Aborted: "'.str_replace('"', '', $where).'" would update all rows.');
 			return;
 		}
 		
-		$SQL = 'update '.$this->table.' set '.$update.' '.$where;
-
 		$error = $this->exec($SQL);
 
 		if ($error) {

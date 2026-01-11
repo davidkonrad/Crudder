@@ -30,15 +30,15 @@ abstract class DbAbstract {
 	protected $useUnicode;
 	//
 
-	abstract protected function desc_db();											//describe database tables
-	abstract protected function desc($table);										//describe a table
-	abstract protected function s($s);													//escape a string
-	abstract protected function error();												//return errorinfo
-	abstract protected function affected($args = null);					//return affected rows
-	abstract protected function lastInsertId($args = null);			//return last insert Id
-	abstract protected function fnAlias($fn, $p = array()); 		//return function alias
-	abstract protected function nativeAlias($fn);								//return native function alias
-	abstract protected function exprAlias($expr, $field, $value); //return expr alias
+	abstract protected function desc_db($return_sql = false);				//describe database tables
+	abstract protected function desc($table, $return_sql = false);	//describe a table
+	abstract protected function s($s);															//escape a string
+	abstract protected function error();														//return errorinfo
+	abstract protected function affected($args = null);							//return affected rows
+	abstract protected function lastInsertId($args = null);					//return last insert Id
+	abstract protected function fnAlias($fn, $p = array()); 				//return function alias
+	abstract protected function nativeAlias($fn);										//return native function alias
+	abstract protected function exprAlias($expr, $field, $value); 	//return expr alias
 
 	public function __construct() {
 		global $local, $server, $collate, $charset, $LOG_QUERY, $LOG_ERR, $useUnicode, $insert_return_records;
@@ -156,7 +156,6 @@ class Log {
 
 /**
  * Include DbProvider
- *
  */
 
 define('PROVIDER_ERR', '$db_provider not set or not set properly');

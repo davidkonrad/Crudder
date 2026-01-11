@@ -169,7 +169,7 @@ const crud = new Crudder({
 	api_path: process.api_path,
 //	console_raw_response: true,
 //	console_get_data: true,
-	console_sql: true,
+//	console_sql: true,
 	insert: true,
 	delete: true,
 	update: true,

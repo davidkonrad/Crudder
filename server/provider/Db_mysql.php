@@ -67,8 +67,10 @@ class DbProvider extends DbAbstract {
 		}
 	}
 
-	protected function desc_db() {
-		$res = json_decode( $this->queryJSON('select * from information_schema.tables where table_schema = "'.$this->database.'"') );
+	protected function desc_db($return_sql = false) {
+		$sql = 'select * from information_schema.tables where table_schema = "'.$this->database.'"';
+		if ($return_sql) return $sql;
+		$res = json_decode( $this->queryJSON( $sql) );
 		$ret = array();
 		if (isset($res->error)) {
 			return json_encode( array('describeError' => $res->error) );
@@ -82,7 +84,8 @@ class DbProvider extends DbAbstract {
 		return json_encode($ret);
 	}
 
-	protected function desc($table) {
+	protected function desc($table, $return_sql = false) {
+		if ($return_sql) return 'describe '.$table;
 		$res = json_decode( $this->queryJSON('describe '.$table) );
 		if (isset($res[0]->error)) {
 			return json_encode( array('describeError' => $res[0]->error) );

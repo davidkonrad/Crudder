@@ -328,8 +328,10 @@ class DbProvider extends DbAbstract {
 		return false;
 	}
 
-	protected function desc_db() {
-		$res = json_decode( $this->queryJSON('select name from sqlite_master where type="table"') );
+	protected function desc_db($return_sql = false) {
+		$sql = 'select name from sqlite_master where type="table"';
+		if ($return_sql) return  $sql;
+		$res = json_decode( $this->queryJSON( $sql ));
 		$ret = array();
 		if (isset($res->error)) {
 			return json_encode( array('describeError' => $res->error) );
@@ -343,9 +345,10 @@ class DbProvider extends DbAbstract {
 		return json_encode($ret);
 	}
 
-
-	protected function desc($table) {
-		$res = json_decode( $this->queryJSON('PRAGMA table_info(['.$this->un_quote_char($table).'])') );
+	protected function desc($table, $return_sql = false) {
+		$sql = 'PRAGMA table_info(['.$this->un_quote_char($table).'])';
+		if ($return_sql) return $sql;
+		$res = json_decode( $this->queryJSON( $sql) );
 		$ret = array();
 		foreach($res as $r) {
 			$ret[] = array(
@@ -357,7 +360,6 @@ class DbProvider extends DbAbstract {
 		}
 		return json_encode($ret);
 	}
-
 
 /**
 	* Any string value is quoted, and inside quotes is escaped. 
