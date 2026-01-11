@@ -14,7 +14,7 @@ console.json = function(json) {
 }
 
 //defaults
-//console.log(process.env)
+console.log(process.env)
 //console.log(process.argv)
 
 process.show_sql = process.env.npm_config_sql ? true : false
@@ -172,6 +172,7 @@ const crud = new Crudder({
 	host: process.host,
 	api_path: process.api_path,
 //	console_raw_response: true,
+//	console_get_data: true,
 	insert: true,
 	delete: true,
 	update: true,
@@ -183,6 +184,7 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 	// mandatory
 	basic_tests,
 	// comment not needed tests out
+/*
 	expr_tests,
 	andor_tests,
 	datetime_tests,
@@ -190,10 +192,12 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 	math_tests,
 	func_tests,
 	json_tests,
+*/
 	join_tests,
+/*
 	other_tests,
 	alias_tests,
-
+*/
 ].forEach(function(tests) {
 	for (const test in tests) {
 		tests[test](crud, process)

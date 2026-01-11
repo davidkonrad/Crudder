@@ -778,13 +778,20 @@ class Crudder extends DbProvider {
 		}
 
 		if (isset($array['__having'])) {
+			Log::debug($array['__having']);
 			$hparams = explode(Symbols::$fieldSep, $array['__having']);
 			$harr = array();
 			foreach($hparams as $param) {
 				$h = explode(Symbols::$fieldParamSep, $param);
+				Log::debug($h);
 				$harr[$h[0]] = $h[1];
 			}
 			$hparams = $this->getParams($harr); 
+			$wparams = $this->getParams($harr); 
+
+			Log::debug('getParams: '.$hparams);
+			Log::debug('whereParams: '.$wparams);
+
 			if ($hparams !== '') $having = ' having ('.$hparams.')';
 			unset($array['__having']);
 		}

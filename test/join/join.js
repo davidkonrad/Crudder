@@ -71,6 +71,36 @@ module.exports = function(crud) {
 			})
 		})
 
+		// multiple join
+		describe( f.header('multiple join'), function() {
+			const sql = 'select substr(`first_name`,"1","3") as `test`, main.`last_name`, j1.`text_value`, j2.`json` from `test_table` as main '
+			const code =  `crud.get('test_table', {}, {
+  fields: [ { test: { substr: [':first_name', 1, 3] }}, 'last_name' ],
+  join: [
+    { table: 'rel_table', on: ['table_id', 'id'], fields: ['text_value'] },
+    { table: 'json_table', on: ['table_id', 'id'], fields: ['json'] },
+  ]})`
+
+			before(function() {
+				console.log( f.code(code) )
+				console.log( f.sql(sql) )
+			})
+			it( f.text('Should return 2 rows with forst row having json == {"qwerty":"Test"}'), function(){
+				const selectParams = {
+					fields: [ { test: { substr: [':first_name', 1, 3] }}, 'last_name' ],
+					join: [
+						{ table: 'rel_table', on: ['table_id', 'id'], fields: ['text_value'] },
+						{ table: 'json_table', on: ['table_id', 'id'], fields: ['json'] },
+					]
+				}
+				return crud.get('test_table', {}, selectParams).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( res.length ).to.equal(2)
+					expect( res[0].json ).to.equal('{"qwerty":"Test"}')
+				})
+			})
+		})
+
 	})
 
 }

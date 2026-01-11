@@ -22,6 +22,7 @@ const Crudder = function(p) {
 	const _reject_on_error = p.reject_on_error || false
 	const _plugins = p && p.plugins ? [] : false
 	const _console_raw_response = false || p.console_raw_response
+	const _console_get_data = false || p.console_get_data
 	const _self = this
 
 	const _headers = {
@@ -457,6 +458,7 @@ const Crudder = function(p) {
 			//having
 			if (selectParams.having) {
 				data.__having = ''
+				//const params = parseParams( { where: [selectParams.having] })
 				const params = parseParams( selectParams.having )
 				for (const [fieldDef, val] of Object.entries(params)) {
 					if (data.__having) data.__having += separator.field
@@ -558,6 +560,7 @@ const Crudder = function(p) {
 			data.__fields = table[data.__table].toString()
 		}
 		Object.assign({}, data, parseSelectParams(data, selectParams) )
+		if (_console_get_data) console.log(data)
 		return !no_exec ? process(data) : data
 	}
 
@@ -635,8 +638,10 @@ const Crudder = function(p) {
 			insert: _insert,
 			update: _update,
 			delete: _delete,
+			plugins: _plugins,
 			reject_on_error: _reject_on_error,
-			plugins: _plugins
+			console_get_data: _console_get_data,
+			console_raw_response: _console_raw_response,
 		},
 		funcMatcher: funcMatcher,
 		funcAliases: funcAliases,
