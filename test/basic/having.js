@@ -36,7 +36,6 @@ module.exports = function(crud) {
 					having: { date_value: { not: null }, int_value: { gt: 15 }}
 				}
 				return crud.getOne('test_table', {}, selectParams ).then(function(res) {
-					console.log(res)
 					if (res && res.failed || res.error || res.updateError) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res.test) ).to.equal(42)
 				})
@@ -66,7 +65,6 @@ module.exports = function(crud) {
 					having: { int_value: { lt: 15 }}
 				}
 				return crud.getOne('test_table', {}, selectParams ).then(function(res) {
-					console.log(res)
 					if (res && res.failed || res.error || res.updateError) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res.test) ).to.equal(13)
 				})

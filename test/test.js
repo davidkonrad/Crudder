@@ -13,20 +13,16 @@ console.json = function(json) {
 	console.log( JSON.stringify(json, null, 4))
 }
 
-//defaults
-console.log(process.env)
-//console.log(process.argv)
+//-- does not work in newer nodejs?
+//process.show_sql = process.env.npm_config_sql ? true : false
+//process.show_code = process.env.npm_config_code ? true : false
 
-process.show_sql = process.env.npm_config_sql ? true : false
-process.show_code = process.env.npm_config_code ? true : false
-
-//console.log(process.env.npm_config_sql, process.env.npm_config_code)
-//console.log(process.show_sql, process.show_code)
+process.show_code = process.env.hasOwnProperty('code')
+process.show_sql = process.env.hasOwnProperty('sql') 
 
 process.host = 'http://localhost/crudder'
 process.api_path = '/server/'
 process.db_provider = process.env.npm_config_provider ? process.env.npm_config_provider : 'mysql'
-process.encrypt = process.env.npm_config_encrypt ? true : false
 
 const basic_tests = {
 	reset : require('./basic/reset'),
@@ -203,9 +199,4 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 		tests[test](crud, process)
 	}
 })
-
-
-
-
-
 
