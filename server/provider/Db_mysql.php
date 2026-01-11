@@ -233,10 +233,9 @@ class DbProvider extends DbAbstract {
 
 			case 'weekday':	
 				return Symbols::isNull($p[0])
-					? $fn.'(localtimestamp()) +1' 
+					? $fn.'(localtimestamp()) +1' //mysql weekdays goes from 0=monday to sunday=6, +1 for iso weekday
 					: $fn.'('.$this->fieldOrStr($p[0]).') +1';
 				break;
-
 
 			case 'sign': 
 				return isset($p[0]) && (is_numeric($p[0]) || Symbols::isField($p[0])) 

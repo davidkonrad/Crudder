@@ -9,12 +9,6 @@
 require('console.table')
 const chalk = require('chalk')
 
-/*
-console.json = function(json) {
-	console.log( JSON.stringify(json, null, 4))
-}
-*/
-
 process.host = 'http://localhost/crudder'
 process.api_path = '/server/'
 
@@ -183,7 +177,6 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 	math_tests,
 	func_tests,
 	json_tests,
-
 	join_tests,
 	other_tests,
 	alias_tests,

@@ -162,18 +162,25 @@ define('PROVIDER_ERR', '$db_provider not set or not set properly');
 
 if (!isset($db_provider)) {
 	die( json_encode( array('error' => PROVIDER_ERR)) );
+} else {
+	$db_provider = strtolower($db_provider);
 }
 
 switch ($db_provider) {
 	case 'mysql': 
 	case 'mariadb':
+		$db_provider = 'mysql';
 		include 'provider/Db_mysql.php';
 		break;
 	case 'sqlite': 
+	case 'sqlite3': 
+		$db_provider = 'sqlite';
 		include 'provider/Db_sqlite.php';
 		break;
+	case 'pgsql' :
 	case 'postgre': 
 	case 'postgresql': 
+		$db_provider = 'postgresql';
 		include 'provider/Db_postgresql.php';
 		break;
 	default:
