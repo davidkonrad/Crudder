@@ -30,6 +30,8 @@ class Crudder extends DbProvider {
 	private $array;
 	private $params;
 	//
+	private $debug_sql;
+	//
 
 	public function __construct($array) {
 		$err = parent::__construct();
@@ -49,12 +51,14 @@ class Crudder extends DbProvider {
 		$this->primary = isset($array['__primary']) ? $array['__primary'] : 'id';
 		$this->join = isset($array['__join']) ? $array['__join'] : false;
 		$this->distinct = isset($array['__distinct']) ? $array['__distinct'] : false;
+		$this->debug_sql = isset($array['__debug_sql']) ? true : false;
 
 		unset($array['__table']);
 		unset($array['__action']);
 		unset($array['__primary']);
 		unset($array['__join']);
 		unset($array['__distinct']);
+		unset($array['__debug_sql']);
 		unset($array['_']); 
 
 		$this->TABLE_PREFIX = ''; //!!
@@ -669,6 +673,11 @@ class Crudder extends DbProvider {
 		
 		$SQL = 'delete from '.$this->table.$params;
 
+		if ($this->debug_sql) {
+			echo json_encode( array('sql' => $SQL ));
+			return;
+		}
+
 		$error = $this->exec($SQL);
 
 		if ($error) {
@@ -696,6 +705,11 @@ class Crudder extends DbProvider {
 		$insertValues = ' values ('. $insertValues. ')';
 
 		$SQL = 'insert into '.$this->table.$keys.$insertValues;
+
+		if ($this->debug_sql) {
+			echo json_encode( array('sql' => $SQL ));
+			return;
+		}
 
 		$error = $this->exec($SQL);
 		$id = $this->lastInsertId( $this->table.'_'.$this->primary.'_seq' );
@@ -778,20 +792,13 @@ class Crudder extends DbProvider {
 		}
 
 		if (isset($array['__having'])) {
-			Log::debug($array['__having']);
 			$hparams = explode(Symbols::$fieldSep, $array['__having']);
 			$harr = array();
 			foreach($hparams as $param) {
 				$h = explode(Symbols::$fieldParamSep, $param);
-				Log::debug($h);
 				$harr[$h[0]] = $h[1];
 			}
 			$hparams = $this->getParams($harr); 
-			$wparams = $this->getParams($harr); 
-
-			Log::debug('getParams: '.$hparams);
-			Log::debug('whereParams: '.$wparams);
-
 			if ($hparams !== '') $having = ' having ('.$hparams.')';
 			unset($array['__having']);
 		}
@@ -860,7 +867,12 @@ class Crudder extends DbProvider {
 			$SQL .= $orderBy;
 			$SQL .= $limit.$offset;
 		}
-	
+
+		if ($this->debug_sql) {
+			echo json_encode( array('sql' => $SQL ));
+			return;
+		}
+
 		$result = $this->queryJSON($SQL);
 		if (is_array($result)) {
 			echo json_encode($result);

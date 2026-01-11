@@ -21,8 +21,11 @@ const Crudder = function(p) {
 	const _delete = p.delete || p.remove || false
 	const _reject_on_error = p.reject_on_error || false
 	const _plugins = p && p.plugins ? [] : false
+
 	const _console_raw_response = false || p.console_raw_response
 	const _console_get_data = false || p.console_get_data
+	const _console_sql = false || p.console_sql
+
 	const _self = this
 
 	const _headers = {
@@ -458,7 +461,6 @@ const Crudder = function(p) {
 			//having
 			if (selectParams.having) {
 				data.__having = ''
-				//const params = parseParams( { where: [selectParams.having] })
 				const params = parseParams( selectParams.having )
 				for (const [fieldDef, val] of Object.entries(params)) {
 					if (data.__having) data.__having += separator.field
@@ -549,6 +551,21 @@ const Crudder = function(p) {
 		})
 	}
 
+	const preProcess = function(data) {
+		return new Promise((resolve) => {
+			if (_console_sql) {
+				const debug = Object.assign({}, data)
+				debug.__debug_sql = true
+				return process(debug).then(function(res) {
+					console.log(res.sql ? res.sql : '<No SQL provided>')
+					resolve(process(data))
+				})
+			} else {
+				resolve(process(data))
+			}
+		})
+	}
+
 	const get_method = function(table, whereParams, selectParams, no_exec) {
 		let data = whereParams || {}
 		data = parseParams(data)
@@ -561,7 +578,7 @@ const Crudder = function(p) {
 		}
 		Object.assign({}, data, parseSelectParams(data, selectParams) )
 		if (_console_get_data) console.log(data)
-		return !no_exec ? process(data) : data
+		return !no_exec ? preProcess(data) : data
 	}
 
 	const getone_method = function(table, whereParams, selectParams) {
@@ -580,7 +597,7 @@ const Crudder = function(p) {
 			data.__action = 'count'
 			if (countParams && countParams.field)	data.__fields = countParams.field
 			if (countParams && countParams.distinct) data.__distinct = countParams.distinct	
-			process(data).then(res => resolve(res[0]) )
+			preProcess(data).then(res => resolve(res[0]) )
 		})
 	}
 
@@ -589,7 +606,7 @@ const Crudder = function(p) {
 		data = parseParams(data)
 		data.__action = 'delete'
 		data.__table = table
-		return process(data)
+		return preProcess(data)
 	}
 
 	const update_method = function(table, updateParams) {
@@ -604,20 +621,20 @@ const Crudder = function(p) {
 		let data = insertParams || {}
 		data.__action = 'insert'
 		data.__table = table
-		return process(data)
+		return preProcess(data)
 	}
 
 	const describe_method = function(table) {
 		const data = {}
 		data.__action = 'describe'
 		data.__table = table
-		return process(data)
+		return preProcess(data)
 	}
 
 	const tables_method = function() {
 		const data = {}
 		data.__action = 'tables'
-		return process(data)
+		return preProcess(data)
 	}
 
 	const prepared_method = function(fnName, params) {
@@ -625,7 +642,7 @@ const Crudder = function(p) {
 		sanitizeData(data)
 		data.__action = 'prepared'
 		data.__table = fnName
-		return process(data)
+		return preProcess(data)
 	}
 
 	//reveal essentials
@@ -642,6 +659,7 @@ const Crudder = function(p) {
 			reject_on_error: _reject_on_error,
 			console_get_data: _console_get_data,
 			console_raw_response: _console_raw_response,
+			console_sql: _console_sql,
 		},
 		funcMatcher: funcMatcher,
 		funcAliases: funcAliases,

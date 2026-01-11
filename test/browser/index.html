@@ -6,8 +6,11 @@
 <body>
 
 <h2>Test</h2>
+<pre id="output"></pre>
 
 <script>
+const pre = document.getElementById('output')
+
 const crud = new Crudder({
 	api_path: '../../server/',
 	encrypt: false,
@@ -17,8 +20,14 @@ const crud = new Crudder({
 	delete: true
 })
 
+const output = function(res) {
+	console.log(res)
+	pre.innerText += JSON.stringify(res)
+}
+
 crud.insert('rel_table', { table_id: 2, text_value: 'Browser' } ).then(function(r) {
-	console.log(r)
+	output(r)
+	
 })
 
 crud.update('rel_table', { id: 2, text_value: 'Browser UPDATE' } ).then(function(r) {
