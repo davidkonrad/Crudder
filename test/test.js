@@ -156,7 +156,8 @@ const Crudder = require('../client/Crudder')
 const crud = new Crudder({ 
 	host: process.host,
 	api_path: process.api_path,
-//	console_raw_response: true,
+	plugins: ['encrypt', 'pg_encrypt'],
+	console_raw_response: true,
 //	console_get_data: true,
 //	console_sql: true,
 	insert: true,

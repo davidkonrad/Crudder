@@ -13,6 +13,7 @@ const encrypt = (function() {
 	let counter = 0
 	let instance = undefined
 	let token = undefined
+	let is_enabled = true
 
 	const init = function(params, self) {
 		if (token || !params || !self || !self.instance) return
@@ -28,6 +29,10 @@ const encrypt = (function() {
 		})
 	}
 
+	const enable = function(val) {
+		is_enabled = val
+	}
+
 	const urlEncode = function(data) {
 		let r = ''
 		for (let arg in data) {
@@ -36,6 +41,7 @@ const encrypt = (function() {
 		return r
 	}
 
+/*
 	const decrypt = function(data) {
 		counter = counter + 1
 		if (!window.CryptoJS || !window.CryptoJS.enc) {
@@ -55,8 +61,29 @@ const encrypt = (function() {
 			return ''
 		}
 	}
+*/
+
+	async function decrypt(data) {
+		counter = counter + 1
+		const iv = new Uint8Array(data.iv.match(/.{1,2}/g).map(byte => parseInt(byte, 16)))
+
+		const ctStr = atob(data.data);
+		const ctArray = new Uint8Array(ctStr.split('').map(c => c.charCodeAt(0)))
+
+		const pwUtf8 = new TextEncoder().encode(counter + '-' + token)
+		const pwHash = await window.crypto.subtle.digest('SHA-256', pwUtf8)
+
+		const alg = { name: 'AES-CBC', iv: iv }
+		const key = await window.crypto.subtle.importKey('raw', pwHash, alg, false, ['decrypt'])
+
+		const ptBuffer = await window.crypto.subtle.decrypt(alg, key, ctArray)
+		const plainText = new TextDecoder().decode(ptBuffer)
+
+		return JSON.parse(plainText)
+	}
 
 	async function beforeFetch(data) {
+		if (!is_enabled) return data
 		const nd = {}
 		for (let d in data) {
 			switch (d) {
@@ -124,6 +151,9 @@ const encrypt = (function() {
 	return {
 		init,
 		beforeFetch,
+		export: {
+			enable: enable,
+		}
 	}
 
 })();

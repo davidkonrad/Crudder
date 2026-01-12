@@ -20,7 +20,8 @@ const Crudder = function(p) {
 	const _update = p.update || false
 	const _delete = p.delete || p.remove || false
 	const _reject_on_error = p.reject_on_error || false
-	const _plugins = p && p.plugins ? [] : false
+	const _plugins = p.plugins ? p.plugins : false
+	const _plugins_exports = {}
 
 	const _console_raw_response = false || p.console_raw_response
 	const _console_get_data = false || p.console_get_data
@@ -39,6 +40,7 @@ const Crudder = function(p) {
 			import('./plugins/' + name + '.js').then(function(module) {
 				_plugins[name] = module[name]
 				if (_plugins[name].init) _plugins[name].init(p, _self)
+				if (_plugins[name].export) _plugins_exports[name] = _plugins[name].export
 			})
 		}
 		const a = Array.isArray(p.plugins) ? p.plugins : p.plugins.split(',')
@@ -498,14 +500,19 @@ const Crudder = function(p) {
 				for (let name in _plugins) {
 					if (_plugins[name][action]) {
 						return _plugins[name][action](data, _self).then(function(pdata) {
+							return resolve(pdata)
+/*
+							console.log('pdata', pdata)
 							if (!pdata.__action) {
 								return resolve(pdata)
 							} else {
 								data = pdata
 							}
+*/
 						})
 					} else {
 						if (name === last) {
+							console.log('resolve', data)
 							return resolve(data)
 						}
 					}
@@ -681,7 +688,7 @@ const Crudder = function(p) {
 		prepared: prepared_method,
 		describe: describe_method,
 		tables: tables_method,
-		count: count_method
+		count: count_method,
 	}
 
 	//include a readonly settings object
@@ -696,12 +703,18 @@ const Crudder = function(p) {
 		create: insert_method,
 		insert: insert_method
 	})
+
 	if (_delete) Object.assign(_export, {
 		delete: delete_method,
 		remove: delete_method
 	})
+
 	if (_update) Object.assign(_export, {
 		update: update_method
+	})
+
+	if (_plugins) Object.assign(_export, {
+		plugins: _plugins_exports
 	})
 
 	return _export

@@ -32,7 +32,7 @@ module.exports = function(crud) {
 							'date_value', 
 						{ test: { sum: ':int_value' } }
 					],
-				  groupBy: 'int_value', //{ field: 'int_value' },
+				  groupBy: 'date_value', //{ field: 'int_value' },
 					having: { date_value: { not: null }, int_value: { gt: 15 }}
 				}
 				return crud.getOne('test_table', {}, selectParams ).then(function(res) {
