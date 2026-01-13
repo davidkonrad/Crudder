@@ -178,8 +178,8 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 //	string_tests,
 //	func_tests,
 //	json_tests,
-//	join_tests,
-	other_tests,
+	join_tests,
+//	other_tests,
 //	alias_tests,
 //	math_tests,
 

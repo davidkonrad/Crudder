@@ -384,6 +384,7 @@ const Crudder = function(p) {
 		const getFields = function(f) {
 			let fields = ''
 			if (f) {
+				if (f.constructor === Object) f = [f]
 				if (f.constructor === Array) {
 					fields = parseFields(f)
 					fields = fields === 'string' ? fields : fields.toString()

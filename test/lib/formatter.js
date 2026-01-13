@@ -73,6 +73,9 @@ module.exports = {
 	},
 	error: function(s) {
 		return chalk.red( indent + s )
+	},
+	warn: function(s) {
+		return chalk.yellow( indent + s )
 	}
 
 }
