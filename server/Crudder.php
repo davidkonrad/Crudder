@@ -263,8 +263,11 @@ class Crudder extends DbProvider {
 				$type = preg_replace('/\d+/', '', $class->id);
 				$j = Symbols::joinType($type);
 				$class->SQL = "\n".$j.' '.$class->table.' as '.$class->id;
-				$on = isset($fieldList[$class->on[1]]) ? $fieldList[$class->on[1]] : 'main.';
-				if (isset($class->on)) $class->SQL.= ' on '.$on.$class->on[1].' = '.$class->id.'.'.$class->on[0].' ';
+
+				if (isset($class->on)) {
+					$on = isset($fieldList[$class->on[1]]) ? $fieldList[$class->on[1]] : 'main.';
+					$class->SQL.= ' on '.$on. $class->on[1].' = '.$class->id.'.'.$class->on[0].' ';
+				}
 			}
 		}
 		return isset($class) ? $class : false;
@@ -272,8 +275,8 @@ class Crudder extends DbProvider {
 
 	private function getJoinParams() {
 		$joins = false;
-		$fieldList = array();
 		if ($this->join) {
+			$fieldList = array();
 			$joins = array();
 			$raw = explode(Symbols::$clauseSep, $this->join);
 			foreach($raw as $single) {
