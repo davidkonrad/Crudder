@@ -597,7 +597,7 @@ const Crudder = function(p) {
 		selectParams.limit = 1
 		return new Promise((resolve) => {
 			get_method(table, whereParams, selectParams ).then(data => {
-				resolve(data.error ? data : data[0])
+				resolve(data.error ? data : data[0] || {})
 			})
 		})
 	}
