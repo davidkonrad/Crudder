@@ -55,12 +55,30 @@ class DbProvider extends DbAbstract {
 							);
 							END IF;
 						END IF;
-					SET i = i + 1;
-				END WHILE;
+						SET i = i + 1;
+					END WHILE;
 				RETURN input;
 			END;
-			");			
+			");	
 
+//			$this->pdo->exec("CREATE OR REPLACE FUNCTION format_bytes (bytes TEXT)
+			$this->pdo->exec("CREATE FUNCTION IF NOT EXISTS format_bytes (bytes TEXT)
+		    RETURNS TEXT
+		    SQL SECURITY INVOKER
+		    DETERMINISTIC
+		    NO SQL
+				BEGIN
+				  IF bytes IS NULL THEN RETURN NULL;
+				  ELSEIF bytes >= 1125899906842624 THEN RETURN CONCAT(ROUND(bytes / 1125899906842624), ' PiB');
+				  ELSEIF bytes >= 1099511627776 THEN RETURN CONCAT(ROUND(bytes / 1099511627776), ' TiB');
+				  ELSEIF bytes >= 1073741824 THEN RETURN CONCAT(ROUND(bytes / 1073741824), ' GiB');
+				  ELSEIF bytes >= 1048576 THEN RETURN CONCAT(ROUND(bytes / 1048576), ' MiB');
+				  ELSEIF bytes >= 1024 THEN RETURN CONCAT(ROUND(bytes / 1024), ' KiB');
+				  ELSE RETURN CONCAT(ROUND(bytes, 0), ' bytes');
+				  END IF;
+				END;
+			");
+	
 		} catch(PDOException $e) {
 			if ($this->LOG_ERR) Log::err($e->getMessage());
 			return array('error' => $e->getMessage());

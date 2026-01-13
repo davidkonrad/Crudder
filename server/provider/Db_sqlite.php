@@ -48,6 +48,16 @@ class DbProvider extends DbAbstract {
 				return array_search($find, $set) + 1;
 			});
 
+			$this->pdo->sqliteCreateFunction('format_bytes', function($s = null) {
+				$precision = 2;
+				$units = ['B', 'KB', 'MB', 'GB', 'TB']; 
+				$bytes = max($s, 0); 
+				$pow = floor(($bytes ? log($bytes) : 0) / log(1024)); 
+				$pow = min($pow, count($units) - 1); 
+				$bytes /= pow(1024, $pow);
+		    return round($bytes, ) . $units[$pow]; 
+			});
+
 			$this->pdo->sqliteCreateFunction('initcap', function($s = null) {
 				return ucwords(strtolower($s));
 			});

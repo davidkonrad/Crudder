@@ -111,6 +111,7 @@ const func_tests = {
 	coalesce: require('./func/coalesce'),
 	find_in_set: require('./func/find_in_set'), 
 	md5: require('./func/md5'),
+	format_bytes: require('./func/format_bytes'),
 }
 
 const expr_tests = {
@@ -156,10 +157,9 @@ const Crudder = require('../client/Crudder')
 const crud = new Crudder({ 
 	host: process.host,
 	api_path: process.api_path,
-//	plugins: ['encrypt', 'pg_encrypt'],
 //	console_raw_response: true,
 //	console_get_data: true,
-//	console_sql: true,
+	console_sql: true,
 	insert: true,
 	delete: true,
 	update: true,
@@ -176,9 +176,9 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 //	andor_tests,
 //	datetime_tests,
 //	string_tests,
-//	func_tests,
+	func_tests,
 //	json_tests,
-	join_tests,
+//	join_tests,
 //	other_tests,
 //	alias_tests,
 //	math_tests,

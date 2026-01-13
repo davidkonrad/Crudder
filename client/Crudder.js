@@ -110,6 +110,7 @@ const Crudder = function(p) {
 		coalesce:['$', '%'],
 		count: ['$', '*'],
 		find_in_set: ['|', '='],
+		format_bytes: ['$', ':'],
 		md5: ['|', '['],
 
 		abs: ['{', ':'],

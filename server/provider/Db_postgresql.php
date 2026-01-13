@@ -235,6 +235,10 @@ SQL;
 					: false;
 				break;
 
+			case 'format_bytes' :
+				return 'pg_size_pretty('.$this->fieldOrStr($p[0]).'::bigint)';
+				break;
+
 			case 'json_extract':
 				return '('.$this->fieldOrStr($p[0]).'::json->>'.$this->s($p[1]).')';
 				break;

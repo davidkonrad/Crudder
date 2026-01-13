@@ -54,6 +54,7 @@ define('Func', serialize(array(
 	'coalesce' => array('$', '%'),
 	'count' => array('$', '*'),
 	'find_in_set' => array('|', '='),
+	'format_bytes' => array('$', ':'),
 	'md5' => array('|', '['),
 
 	'abs' => array('{', ':'),
