@@ -1,7 +1,7 @@
 /**
  * Crudder test
  *
- * 2024- David Konrad, <davidkonrad at gmail com>
+ * 2026- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -11,15 +11,9 @@ const f = require('../lib/formatter')
 
 module.exports = function(crud) {
 
-	describe( f.sectionOther('good, bad and ugly field definitions'), function() {
+	describe( f.sectionOther('good, bad and ugly field definitions (selectparams)'), function() {
 
 		describe( f.header('basic field alias, a as b'), function() {
-			const code = "crud.readOne('test_table', { id: 1 }, { fields: [ { test: ':first_name' }, last_name ]} )"
-			const sql = "select first_name as test, last_name from test_table where id = 1 limit 1" 
-			before(function() {
-				console.log( f.code( code ))
-				console.log( f.sql( sql ))
-			})
 			it( f.text('Should return object with test == Arthur'), function(){
 				const params = { fields: [ { test: ':first_name' }, 'last_name' ]} 
 				return crud.readOne('test_table',  { id: 1 }, params).then(function(res) {
@@ -30,17 +24,6 @@ module.exports = function(crud) {
 		})
 
 		describe( f.header('field aliases'), function() {
-			const code = `crud.get('test_table', { }, 
-     { fields: [
-       { firstName: ':first_name' },
-       { lastName: ':last_name' }, 
-       { fullName: concat[':first_name', ' ', ':last_name'] }
-    ]})`
-			const sql = "select first_name as firstName, last_name as lastName, concat(first_name, ' ', last_name) as fullName from test_table" 
-			before(function() {
-				console.log( f.code( code ))
-				console.log( f.sql( sql ))
-			})
 			it( f.text('Should return one object with firstName = Arthur, fullName = Arthur Dent ..'), function(){
 				const selectParams =  { fields: [ 
 					{ firstName: ':first_name' }, 
@@ -62,12 +45,6 @@ module.exports = function(crud) {
 //unicode test
 //アーサー, 字段名称
 		describe( f.header('field alias in unicode, i.e table.アーサー'), function() {
-			const code = "crud.readOne('test_table', {}, { fields: [ first_name, { 'アーサー': { sqrt: 4 }} ]} })"
-			const sql = 'select first_name, sqrt(4) as "アーサー" from test_table limit 1'
-			before(function() {
-				console.log( f.code( code ))
-				console.log( f.sql( sql ))
-			})
 			it( f.text('Should return object { error: message } '), function(){
 				const param = { fields: [
 					'first_name', 

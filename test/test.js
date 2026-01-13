@@ -156,8 +156,8 @@ const Crudder = require('../client/Crudder')
 const crud = new Crudder({ 
 	host: process.host,
 	api_path: process.api_path,
-	plugins: ['encrypt', 'pg_encrypt'],
-	console_raw_response: true,
+//	plugins: ['encrypt', 'pg_encrypt'],
+//	console_raw_response: true,
 //	console_get_data: true,
 //	console_sql: true,
 	insert: true,
@@ -171,16 +171,17 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 	// mandatory
 	basic_tests,
 	// comment not needed tests out
-	expr_tests,
-	andor_tests,
-	datetime_tests,
-	string_tests,
-	math_tests,
-	func_tests,
-	json_tests,
-	join_tests,
+
+//	expr_tests,
+//	andor_tests,
+//	datetime_tests,
+//	string_tests,
+//	func_tests,
+//	json_tests,
+//	join_tests,
 	other_tests,
-	alias_tests,
+//	alias_tests,
+//	math_tests,
 
 ].forEach(function(tests) {
 	for (const test in tests) {

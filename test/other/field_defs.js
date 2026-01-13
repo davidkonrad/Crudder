@@ -11,7 +11,7 @@ const f = require('../lib/formatter')
 
 module.exports = function(crud, process) {
 
-	describe( f.sectionOther('good, bad and ugly field definitions'), function() {
+	describe( f.sectionOther('field definitions (selectParams)'), function() {
 
 		describe( f.header('use imaginary "echo()" func in field def'), function() {
 			const code = "crud.readOne('test_table', {}, { fields: [ first_name, { test: { echo: null }} ]} })"

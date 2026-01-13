@@ -497,16 +497,18 @@ const Crudder = function(p) {
 			if (!_plugins) return resolve(data)
 			const process = function() {
 				const last = Object.keys(_plugins).pop()
-				for (let name in _plugins) {
+				for (let name of _plugins) {
+					//console.log('::: ', name, last)
 					if (_plugins[name][action]) {
 						return _plugins[name][action](data, _self).then(function(pdata) {
 							return resolve(pdata)
 /*
-							console.log('pdata', pdata)
+							console.log(name, pdata)
 							if (!pdata.__action) {
 								return resolve(pdata)
 							} else {
 								data = pdata
+								if (name === last) return resolve(data)
 							}
 */
 						})

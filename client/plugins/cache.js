@@ -8,11 +8,13 @@
 
 const cache = (function() {
 
+	const cache_prefix = 'crudder-cache-'
 	let cache_key = undefined
 	let cache_hits = 0
 	let cache_bytes = 0
-	const cache_prefix = 'crudder-cache-'
-
+	let cache_latest = false
+	let is_enabled = true
+	
 	const storage = function(key, value) {
 		if (!value) return localStorage.getItem(key)
 		try {
@@ -32,9 +34,12 @@ const cache = (function() {
 		return { test, get, set }
 	})()
 
-	const beforeFetch = function(data) {
+	//const beforeFetch = function(data) {
+	async function beforeFetch(data) {
+		if (!is_enabled) return data
 		cache_key = JSON.stringify(data)
-		if (local.test(cache_key)) {
+		cache_latest = local.test(cache_key)
+		if (cache_latest) {
 			data = local.get(cache_key)
 			cache_bytes += data.length
 			cache_hits += 1
@@ -44,14 +49,29 @@ const cache = (function() {
 		return data
 	}
 
-	const afterFetch = function(data) {
+	const enable = function(val) {
+		is_enabled = val
+	}
+
+	//const afterFetch = function(data) {
+	async function afterFetch(data) {
 		local.set(cache_key, data)
 		return data
 	}
 
+	const getLatest = function() {
+		return cache_latest
+	}
+
 	return {
 		beforeFetch,
-		afterFetch
+		afterFetch,
+		export: {
+			hits: cache_hits,
+			bytes: cache_bytes,
+			latest: getLatest,
+			enable: enable,
+		}
 	}
 
 })();

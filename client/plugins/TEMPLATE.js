@@ -1,21 +1,17 @@
 /**
  * crudder plugin
  *
- * (c) 2024- David Konrad, <davidkonrad at gmail com>
+ * (c) 2026- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
 'use strict';
 
-const template = (function() {
+const <template> = (function() {
+	let is_enabled = true
 
-/*
 	const init = function(params, self) {
-		console.log('template init()', params, self)
-	}
-*/
-	async function init(params, self) {
 		console.log('template init()', params, self)
 	}
 
@@ -29,13 +25,20 @@ const template = (function() {
 		return data
 	}
 
+	const getIsEnabled = () => { return s_enabled }
+	const enable = (val) => { is_enabled = val }
+
 	return {
 		init,
 		beforeFetch,
-		afterFetch
+		afterFetch,
+		export: {
+			isEnabled: getIsEnabled,
+			enable: getIsEnabled
+		}
 	}
 
 })();
 
-export { template } 
+export { <template> } 
 
