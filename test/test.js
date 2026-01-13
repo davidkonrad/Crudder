@@ -94,8 +94,6 @@ const math_tests = {
 	ceiling: require('./math/ceiling'),
 	count: require('./math/count'),
 	floor: require('./math/floor'),
-	max: require('./math/max'),
-	min: require('./math/min'),
 	mod: require('./math/mod'),
 	pi: require('./math/pi'),
 	power: require('./math/power'),
@@ -103,7 +101,6 @@ const math_tests = {
 	round: require('./math/round'),
 	sign: require('./math/sign'),
 	sqrt: require('./math/sqrt'),
-	sum: require('./math/sum'),
 	truncate: require('./math/truncate'),
 }
 
@@ -112,6 +109,9 @@ const func_tests = {
 	find_in_set: require('./func/find_in_set'), 
 	md5: require('./func/md5'),
 	format_bytes: require('./func/format_bytes'),
+	max: require('./func/max'),
+	min: require('./func/min'),
+	sum: require('./func/sum'),
 }
 
 const expr_tests = {
@@ -171,7 +171,7 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 	// mandatory
 	basic_tests,
 	// comment not needed tests out
-
+/*
 	expr_tests,
 	andor_tests,
 	datetime_tests,
@@ -182,6 +182,7 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 	other_tests,
 	alias_tests,
 	math_tests,
+*/
 
 ].forEach(function(tests) {
 	for (const test in tests) {

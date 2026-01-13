@@ -50,12 +50,12 @@ class DbProvider extends DbAbstract {
 
 			$this->pdo->sqliteCreateFunction('format_bytes', function($s = null) {
 				$precision = 2;
-				$units = ['B', 'KB', 'MB', 'GB', 'TB']; 
+				$units = [' bytes', ' kB', ' MB', ' GB', ' TB']; 
 				$bytes = max($s, 0); 
 				$pow = floor(($bytes ? log($bytes) : 0) / log(1024)); 
 				$pow = min($pow, count($units) - 1); 
 				$bytes /= pow(1024, $pow);
-		    return round($bytes, ) . $units[$pow]; 
+		    return round($bytes, 2).$units[$pow]; 
 			});
 
 			$this->pdo->sqliteCreateFunction('initcap', function($s = null) {

@@ -15,17 +15,13 @@ module.exports = function(crud) {
 
 		// sum() field
 		describe( f.header('sum() field'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { sum: ':int_value' } }} )") )
-				console.log( f.sql('select sum(int_value) as test from test_table limit 1' ) )
-			})
-			it( f.text('Should return 1 object with test == 160'), function() {
-				const param = { 
+			it( f.text('Should return 1 object with test == 42'), function() {
+				const selectParams = { 
 					fields: [
 						{ test: { sum: ':int_value' } }
 					]
 				}
-				return crud.getOne('test_table', {}, param).then(function(res) {
+				return crud.getOne('test_table', {}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res.test) ).to.equal(160)
 				})

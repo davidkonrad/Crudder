@@ -15,18 +15,14 @@ module.exports = function(crud) {
 
 		// sqrt() string
 		describe( f.header('sqrt() value'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: ['last_name', { test: { sqrt: 16 } }} )") )
-				console.log( f.sql('select last_name, sqrt(16) as test from test_table limit 1' ) )
-			})
 			it( f.text('Should return 1 object with test == 4'), function() {
-				const param = { 
+				const selectParams = { 
 					fields: [
 						'last_name', 
 						{ test: { sqrt: 16 } }
 					]
 				}
-				return crud.getOne('test_table', {}, param).then(function(res) {
+				return crud.getOne('test_table', {}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseFloat(res.test) ).to.equal(4)
 				})
@@ -35,19 +31,15 @@ module.exports = function(crud) {
 
 		// sqrt() field
 		describe( f.header('sqrt() field'), function() {
-			before(function() {
-				console.log( f.code("crud.readOne('test_table', { id: 3 }, { fields: [{ test: { sqrt: ':int_value' } }} )") )
-				console.log( f.sql('select sqrt(int_value) as test from test_table where id = 3' ) )
-			})
-			it( f.text('Should return 1 object with test ~~ 10'), function() {
-				const param = { 
+			it( f.text('Should return 1 object with test ~6'), function() {
+				const selectParams = { 
 					fields: [
 						{ test: { sqrt: ':int_value' } }
 					]
 				}
-				return crud.readOne('test_table', { id: 3 }, param).then(function(res) {
+				return crud.readOne('test_table', { id: 1 }, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( Math.round(res.test) ).to.equal(10)
+					expect( Math.round(res.test) ).to.equal(6)
 				})
 			})
 		})

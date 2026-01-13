@@ -15,7 +15,7 @@ module.exports = function(crud) {
 
 		// format_bytes value
 		describe( f.header('format_bytes, field and values'), function() {
-			it( f.text('Should return 1 object with test == 902fbdd2b1df0c4f70b4a5d23525e932'), function() {
+			it( f.text('Should return 1 object with kb == "12 kB"'), function() {
 				const selectParams = { 
 					fields: [
 						{ test: { format_bytes: ':int_value' }},
@@ -26,18 +26,10 @@ module.exports = function(crud) {
 					]
 				}
 				return crud.getOne('test_table', {}, selectParams).then(function(res) {
-					console.log(res)
-/*
-{
-  test: '13 bytes',
-  bytes: '123 bytes',
-  kb: '12 kB',
-  mb: '12 MB',
-  gb: '115 GB'
-}
-*/
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.test ).to.equal('902fbdd2b1df0c4f70b4a5d23525e932')
+					if (process.db_provider == 'postgresql') expect( res.kb ).to.equal('12 kB')
+					if (process.db_provider == 'mysql') expect( res.kb ).to.equal('12.06 KB')
+					if (process.db_provider == 'sqlite') expect( res.kb ).to.equal('12.06 KB')
 				})
 			})
 		})

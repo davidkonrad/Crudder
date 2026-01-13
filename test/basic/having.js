@@ -1,7 +1,7 @@
 /**
  * crudder test
  *
- * (c) 2024- David Konrad, <davidkonrad at gmail com>
+ * (c) 2026- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -13,27 +13,16 @@ module.exports = function(crud) {
 
 	describe( f.sectionBasic('having tests'), function() {
 
-// having on field equal string
-		describe( f.header('having on field not null'), function() {
-
-			const code = `crud.getOne('test_table', { }, {
-   fields: [ 'date_value', { test: { sum: ':int_value' } } ],
-   groupBy: 'int_value', //{ field: 'int_value' },
-   having: { date_value: { not: null }}
-}`
-
-			before(function() {
-				console.log( f.code(code) )
-				console.log( f.sql('select * from test_table order by int_value' ) )
-			})
-			it( f.text('Should return 3 rows with first row having int_value == 13'), function(){
+// having on field same as groupBy with condition
+		describe( f.header('having, condition on same field as groupBy'), function() {
+			it( f.text('Should return 2 rows with first row having int_value == 42'), function(){
 				const selectParams = { 
 					fields: [
-							'date_value', 
+							'int_value', 
 						{ test: { sum: ':int_value' } }
 					],
-				  groupBy: 'date_value', //{ field: 'int_value' },
-					having: { date_value: { not: null }, int_value: { gt: 15 }}
+				  groupBy: 'int_value',
+					having: { int_value: { gt: 15 }}
 				}
 				return crud.getOne('test_table', {}, selectParams ).then(function(res) {
 					if (res && res.failed || res.error || res.updateError) console.log( f.error( JSON.stringify(res) ) )
@@ -42,27 +31,17 @@ module.exports = function(crud) {
 			})
 		})
 
-// having on field equal string
-		describe( f.header('having on field not null'), function() {
-
-			const code = `crud.getOne('test_table', { }, {
-   fields: [ 'date_value', { test: { sum: ':int_value' } } ],
-   groupBy: 'int_value', //{ field: 'int_value' },
-   having: { date_value: { not: null }}
-}`
-
-			before(function() {
-				console.log( f.code(code) )
-				console.log( f.sql('select * from test_table order by int_value' ) )
-			})
-			it( f.text('Should return 3 rows with first row having int_value == 13'), function(){
+// having on different field than groupBy
+		describe( f.header('having, condition on other field than groupBy'), function() {
+			it( f.text('Should return 2 rows with first row having test == 13'), function(){
 				const selectParams = { 
 					fields: [
-							'int_value', 
+							'float_value', 
+							'date_value', 
 						{ test: { sum: ':int_value' } }
 					],
-				  groupBy: 'int_value',
-					having: { int_value: { lt: 15 }}
+				  groupBy: 'int_value', 
+					having: { float_value: { gt: 3 }}
 				}
 				return crud.getOne('test_table', {}, selectParams ).then(function(res) {
 					if (res && res.failed || res.error || res.updateError) console.log( f.error( JSON.stringify(res) ) )
