@@ -700,6 +700,7 @@ const Crudder = function(p) {
 		settings: {
 			host: _host,
 			serverPath:  _api_path + _api_file,
+			supported_functions: Object.keys(funcMatcher),
 		}
 	})
 

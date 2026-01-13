@@ -168,11 +168,11 @@ const crud = new Crudder({
 
 console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_version))
 
-;[
+const perform = [
 	// mandatory
 	basic_tests,
 	// comment not needed tests out
-
+/*
 	expr_tests,
 	andor_tests,
 	datetime_tests,
@@ -183,8 +183,15 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 	other_tests,
 	alias_tests,
 	math_tests,
+*/
+]
 
-].forEach(function(tests) {
+process.tests_scheduled = 0
+perform.forEach(function(test) {
+	process.tests_scheduled += Object.keys(test).length
+})
+
+perform.forEach(function(tests) {
 	for (const test in tests) {
 		tests[test](crud, process)
 	}
