@@ -51,6 +51,20 @@ module.exports = function(crud) {
 			})
 		})
 
+// get distinct 
+		describe( f.header('get distinct'), function() {
+			it( f.text('Should return 2 rows'), function(){
+				const selectParams = { 
+					distinct: true,
+					fields: [{ firstname: { trim: ':first_name' }}]
+				}
+				return crud.get('test_table', { }, selectParams ).then(function(res) {
+					if ( res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( res.length ).to.equal(2)
+				})
+			})
+		})
+
 	})
 
 }

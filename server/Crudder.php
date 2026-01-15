@@ -853,15 +853,16 @@ class Crudder extends DbProvider {
 			$params .= $where;
 		}
 
+		$SQL = $this->distinct == true ? 'select distinct ' : 'select ';
 		if (!$joins) {
 			if ($params != '') {
 				$params = ' where '.$params;
-				$SQL = 'select '.$fields.' from '.$this->table.$params;
+				$SQL .= $fields.' from '.$this->table.$params;
 			} else {
-				$SQL = 'select '.$fields.' from '.$this->table;
+				$SQL .= $fields.' from '.$this->table;
 			}
 		} else {
-			$SQL = 'select '.$fields;
+			$SQL .= $fields;
 			$SQL_join = '';
 			foreach($joins as $j) {
 				$SQL.= $j->fields;

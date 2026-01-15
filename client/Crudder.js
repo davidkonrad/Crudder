@@ -417,6 +417,10 @@ const Crudder = function(p) {
 		if (selectParams) {
 			if (selectParams.limit) data.__limit = selectParams.limit
 			if (selectParams.offset) data.__offset = selectParams.offset
+			//distinct
+			if (selectParams.distinct) {
+				data.__distinct = selectParams.distinct
+			}
 			//orderBy
 			if (selectParams.orderBy) {
 				data.__orderBy = ''
