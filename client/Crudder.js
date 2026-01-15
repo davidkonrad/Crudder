@@ -477,6 +477,7 @@ const Crudder = function(p) {
 			}
 			//fields
 			if (selectParams.fields) {
+				if (selectParams.fields.constructor === Object) selectParams.fields = [selectParams.fields]
 				if ( selectParams.fields.constructor === Array) {
 					const fields = parseFields(selectParams.fields)
 					data.__fields = typeof fields === 'string' ? fields : fields.toString()
