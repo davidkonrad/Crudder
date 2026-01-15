@@ -15,11 +15,6 @@ module.exports = function(crud) {
 
 		// find_in_set char against comma separated string
 		describe( f.header('find_in_set, char, comma separated list'), function() {
-      let code = `crud.getOne('test_table', {}, { fields: [ { test: { find_in_set: ['B', 'A,B,C'] } }] })`
-			before(function() {
-				console.log( f.code( code ))
-				console.log( f.sql('select find_in_set("B", "A,B,C") as test' ) )
-			})
 			it( f.text('Should return 1 object with test == 2'), function() {
 				const param = { 
 					fields: [
@@ -35,11 +30,6 @@ module.exports = function(crud) {
 
 		// find_in_set number against comma separated string
 		describe( f.header('find_in_set, number, comma separated list'), function() {
-      let code = `crud.getOne('test_table', {}, { fields: [ { test: { find_in_set: [3, '1,2,3,4,5,6,7,8,9'] } }] })`
-			before(function() {
-				console.log( f.code( code ))
-				console.log( f.sql('select find_in_set(3, "1,2,3,4,5,6,7,8,") as test' ) )
-			})
 			it( f.text('Should return 1 object with test == 3'), function() {
 				const param = { 
 					fields: [
@@ -55,11 +45,6 @@ module.exports = function(crud) {
 
 		// find_in_set field against comma separated string 
 		describe( f.header('find_in_set, field, comma separated list of numbers'), function() {
-      let code = `crud.getOne('test_table', {}, { fields: [ { test: { find_in_set: [':id', '1,2,3,4,5,6,7,8,9'] } }] })`
-			before(function() {
-				console.log( f.code( code ))
-				console.log( f.sql('select find_in_set(id, "1,2,3,4,5) as test limit 1' ) )
-			})
 			it( f.text('Should return 1 object with test == 1'), function() {
 				const selectParams = { 
 					fields: [
@@ -75,11 +60,6 @@ module.exports = function(crud) {
 
 		// find_in_set field against comma separated string of strings
 		describe( f.header('find_in_set, field, comma separated list'), function() {
-      let code = `crud.getOne('test_table', {}, { fields: [ { test: { find_in_set: [':first_name', 'Joe,Elvira,Pia,Xi,Adam,Arthur,John'] } }] })`
-			before(function() {
-				console.log( f.code( code ))
-				console.log( f.sql('select find_in_set(first_name, "Joe,Elvira,Pia,Xi,Adam,Arthur,John") as test limit 1' ) )
-			})
 			it( f.text('Should return 1 object with test == 7'), function() {
 				const selectParams = { 
 					fields: [

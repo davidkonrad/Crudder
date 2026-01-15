@@ -48,13 +48,13 @@ class DbProvider extends DbAbstract {
 				$$ LANGUAGE sql;
 			");
 
-			//$this->pdo->exec("DROP FUNCTION IF EXISTS find_in_set;");
+			$this->pdo->exec("DROP FUNCTION IF EXISTS find_in_set;");
 
 			$this->pdo->exec("CREATE OR REPLACE FUNCTION find_in_set(str text, strlist text)
 				RETURNS int AS $$
 				SELECT i
 					FROM generate_subscripts(string_to_array($2,','),1) g(i)
-					WHERE (string_to_array($2, ','))[i] = $1
+					WHERE (string_to_array($2,','))[i] = $1
 					UNION ALL
 					SELECT 0
 					LIMIT 1
@@ -134,7 +134,6 @@ SQL;
 			case 'unix_timestamp':
 				return Symbols::isNull($p[0])
 					//https://dba.stackexchange.com/questions/2796/how-do-i-get-the-current-unix-timestamp-from-postgresql
-					//? "(extract(epoch from now()::timestamptz::timestamp::timestamptz))"
 					? "(extract(epoch from now()::timestamptz))" 
 					: "(extract(epoch from ".$this->fieldOrStr($p[0])."::timestamp))";
 				break;
@@ -144,12 +143,6 @@ SQL;
 				break;
 
 			case 'char':
-/*
-				if (Symbols::isNull($p[0])) return "''";
-				if ($this->isField($p[0])) return 'chr('.$this->fieldOrstr($p[0]).')';
-				return 'chr('.implode(',', $p).')';
-				break;
-*/
 				if (Symbols::isNull($p[0])) return "''";
 				if ($this->isField($p[0])) return "crudder_char(".$this->fieldOrstr($p[0]).")";
 				return "crudder_char(".implode(',', $p).")";
@@ -166,6 +159,10 @@ SQL;
 				return "array_position(string_to_array(".$this->s($p[1]).", ','), ".$this->fieldOrStr($p[0]).")";
 				break;
 */
+			case 'find_in_set':
+				return 'find_in_set('.$this->fieldOrStr($p[0]).'::text,'.$this->s($p[1]).')';
+				break;
+
 			case 'date_format':
 				return 'to_char('.$this->fieldOrStr($p[0]).'::date,'.$this->s($p[1]).')::text';
 				break;

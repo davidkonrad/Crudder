@@ -177,14 +177,30 @@ const perform = [
 	andor_tests,
 	datetime_tests,
 	string_tests,
-	func_tests,
 	json_tests,
 	join_tests,
-	other_tests,
 	alias_tests,
 	math_tests,
 */
+	//other_tests,
+	func_tests,
 ]
+
+
+process.tests_total = 0
+;[basic_tests, 
+expr_tests,	
+andor_tests,	
+datetime_tests,	
+string_tests,	
+func_tests,	
+json_tests,	
+join_tests, 
+other_tests, 
+alias_tests, 
+math_tests].forEach(function(test) {
+	process.tests_total += Object.keys(test).length
+})
 
 process.tests_scheduled = 0
 perform.forEach(function(test) {

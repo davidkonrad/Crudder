@@ -21,12 +21,12 @@ module.exports = function(crud) {
 						console.log( f.error('Quit test ...') )
 						process.exit(1)
 					}
-					console.log(crud)
+					//console.log(process)
+					//console.log(crud)
 					console.log('    db_provider: ' + f.db_provider( res.db_provider ))
-					console.log('    tests total: ' + f.db_provider( process.scheduled_tests ))
 					console.log('    tests_scheduled: ' + f.db_provider( process.tests_scheduled ))
-					console.log('    functions total: ' + f.db_provider( process.scheduled_tests ))
-					console.log('    expr total: ' + f.db_provider( process.scheduled_tests ))
+					console.log('    tests total: ' + f.db_provider( process.tests_total ))
+					console.log('    functions total: ' + f.db_provider( crud.settings.supported_functions.length ))
 					process.db_provider = res.db_provider
 					expect( res.db_provider ).to.exist
 				})
