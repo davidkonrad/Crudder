@@ -64,8 +64,21 @@ module.exports = function(crud) {
 				const selectParams = { 
 					fields: [
 						{ test: { find_in_set: [':first_name', 'Joe,Elvira,Pia,Xi,Adam,Arthur,John'] } }
-						//we should support sets ['','',...]
-						//{ test: { find_in_set: [':first_name', ['Joe', ...,'John']] } }
+					]
+				}
+				return crud.getOne('test_table', { id: 2 }, selectParams).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( parseInt(res.test) ).to.equal(7)
+				})
+			})
+		})
+
+		// find_in_set, field, array of values
+		describe( f.header('find_in_set, field, array of values'), function() {
+			it( f.text('Should return 1 object with test == 7'), function() {
+				const selectParams = { 
+					fields: [
+						{ test: { find_in_set: [':first_name', ['Joe', 'Elvira', 'Pia', 'Xi', 'Adam', 'Arthur', 'John']] } }
 					]
 				}
 				return crud.getOne('test_table', { id: 2 }, selectParams).then(function(res) {
