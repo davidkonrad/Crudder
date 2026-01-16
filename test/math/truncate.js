@@ -11,19 +11,10 @@ const f = require('../lib/formatter')
 
 module.exports = function(crud) {
 
-	describe( f.section('truncate'), function() {
+	describe( f.sectionMath('truncate'), function() {
 
 		// truncate() value, dec
 		describe( f.header('truncate() value, decimal'), function() {
-      let code = `crud.getOne('test_table', {}, { 
-     fields: [
-       { test: { truncate: [3.141592653589793238413, 3] } }
-     ]
-   })`
-			before(function() {
-				console.log( f.code( code ))
-				console.log( f.sql('select last_name, truncate(3.141592653589793238413, 3) as test from test_table limit 1' ) )
-			})
 			it( f.text('Should return 1 object with test == 3.141'), function() {
 				const param = { 
 					fields: [
@@ -39,10 +30,6 @@ module.exports = function(crud) {
 
 		// truncate() null
 		describe( f.header('truncate() null'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { last_name, fields: [{ test: { truncate: null ]} )") )
-				console.log( f.sql('select last_name, truncate(null) as test from test_table limit 1' ) )
-			})
 			it( f.text('Should return 1 object with { error: message }'), function() {
 				const param = { 
 					fields: [

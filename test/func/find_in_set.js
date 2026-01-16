@@ -11,7 +11,7 @@ const f = require('../lib/formatter')
 
 module.exports = function(crud) {
 
-	describe( f.section('find_in_set'), function() {
+	describe( f.sectionFunc('find_in_set'), function() {
 
 		// find_in_set char against comma separated string
 		describe( f.header('find_in_set, char, comma separated list'), function() {

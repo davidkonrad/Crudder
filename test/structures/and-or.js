@@ -6,20 +6,15 @@
  *
 **/
 
-
 const expect = require('chai').expect
 const f = require('../lib/formatter')
 
 module.exports = function(crud) {
 
-	describe( f.sectionExpr('and'), function() {
+	describe( f.sectionStructures('and, or tests'), function() {
 
 		// and param
-		describe( f.header('simple and I'), function() {
-			before(function() {
-				console.log( f.code("crud.get('test_table', { first_name: 'Arthur' }, { not: 'John' } })") )
-				console.log( f.sql('select * from test_table where first_name <> "John"' ) )
-			})
+		describe( f.header('simple and'), function() {
 			it( f.text('Should return 0 row'), function() {
 				const param = { 
 					first_name: 'John', and: [{ 'last_name': 'Dent' }]
@@ -32,11 +27,7 @@ module.exports = function(crud) {
 		})
 
 		// or param
-		describe( f.header('simple or I'), function() {
-			before(function() {
-				console.log( f.code("crud.get('test_table', { first_name: 'John', or: [{ 'last_name': 'Dent' }]	})") )
-				console.log( f.sql('select * from test_table where first_name = "John" or last_name = "Dent" ' ) )
-			})
+		describe( f.header('simple or'), function() {
 			it( f.text('Should return 0 row'), function() {
 				const param = { 
 					first_name: 'John', or: [{ 'last_name': 'Dent' }]

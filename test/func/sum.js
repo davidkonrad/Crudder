@@ -11,7 +11,7 @@ const f = require('../lib/formatter')
 
 module.exports = function(crud) {
 
-	describe( f.sectionMath('sum'), function() {
+	describe( f.sectionFunc('sum'), function() {
 
 		// sum() field
 		describe( f.header('sum() field'), function() {

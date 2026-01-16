@@ -11,7 +11,7 @@ const f = require('../lib/formatter')
 
 module.exports = function(crud) {
 
-	describe( f.sectionBasic('get() tests'), function() {
+	describe( f.sectionStructures('get() tests'), function() {
 
 // get empty dataset (should always return at least an empty array)
 		describe( f.header('get, empty dataset should always return empty array'), function() {

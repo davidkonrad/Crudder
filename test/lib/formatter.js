@@ -49,6 +49,9 @@ module.exports = {
 	sectionBasic: function(s) {
 		return chalk.white.bgBlue.bold( b(s) )
 	},
+	sectionStructures: function(s) {
+		return chalk.black.blueBright.bold( b(s) )
+	},
 	sectionDateTime: function(s) {
 		return chalk.yellow.bgBlack.bold( b(s) )
 	},
@@ -66,6 +69,9 @@ module.exports = {
 	},
 	sectionOther: function(s) {
 		return chalk.blue.yellow.bold( b(s) )
+	},
+	sectionFunc: function(s) {
+		return chalk.cyan.bgBlackBright.bold( b(s) )
 	},
 	header: function(s) {
 		return chalk.white.bold(s)

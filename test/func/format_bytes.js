@@ -11,7 +11,7 @@ const f = require('../lib/formatter')
 
 module.exports = function(crud) {
 
-	describe( f.section('format_bytes'), function() {
+	describe( f.sectionFunc('format_bytes'), function() {
 
 		// format_bytes value
 		describe( f.header('format_bytes, field and values'), function() {

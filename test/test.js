@@ -15,24 +15,24 @@ process.api_path = '/server/'
 const basic_tests = {
 	begin: require('./basic/db_provider'), //set process.db_provider 
 	reset : require('./basic/reset'),
-	tables : require('./basic/tables'),
-	describe : require('./basic/describe'),
 	populate : require('./basic/populate'),
 	populate_rel : require('./basic/populate_rel'),
 	populate_json : require('./basic/populate_json'),
-	count : require('./basic/count'), 
 	delete : require('./basic/delete'),
 	update : require('./basic/update'),
-	orderby : require('./basic/orderby'),
-	groupby : require('./basic/groupby'),
-	limitOffset : require('./basic/limit-offset'),
-	prepared : require('./basic/prepared'), 
-	having : require('./basic/having'),
-	get: require('./basic/get'),
 }
 
-const andor_tests = {
-	eq: require('./basic/and-or'),
+const structures_tests = {
+	and_or: require('./structures/and-or'),
+	count : require('./structures/count'), 
+	describe : require('./structures/describe'),
+	get: require('./structures/get'),
+	groupby : require('./structures/groupby'),
+	having : require('./structures/having'),
+	limitOffset : require('./structures/limit-offset'),
+	orderby : require('./structures/orderby'),
+	prepared : require('./structures/prepared'), 
+	tables : require('./structures/tables'),
 }
 
 const join_tests = {
@@ -171,11 +171,11 @@ console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_vers
 const perform = [
 	// mandatory
 	basic_tests,
-	// comment not needed tests out
 
+	// comment not needed tests out
+	structures_tests,
 	func_tests,
 	expr_tests,
-	andor_tests,
 	datetime_tests,
 	string_tests,
 	json_tests,
@@ -188,8 +188,8 @@ const perform = [
 
 process.tests_total = 0
 ;[basic_tests, 
+structures_tests,
 expr_tests,	
-andor_tests,	
 datetime_tests,	
 string_tests,	
 func_tests,	

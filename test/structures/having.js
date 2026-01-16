@@ -11,7 +11,7 @@ const f = require('../lib/formatter')
 
 module.exports = function(crud) {
 
-	describe( f.sectionBasic('having tests'), function() {
+	describe( f.sectionStructures('having tests'), function() {
 
 // having on field same as groupBy with condition
 		describe( f.header('having, condition on same field as groupBy'), function() {
