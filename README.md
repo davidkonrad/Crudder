@@ -1,7 +1,7 @@
 # Crudder
 
 A full-stack framework that makes it very easy to do [CRUD](https://en.wikipedia.org/wiki/Create,_read,_update_and_delete) directly from javascript in the browser. Here is how it works:
-<img src="media/flowchart.draw.io.png">
+<img src=".media/flowchart.draw.io.png">
 
 #### No dependencies and universal use
 Crudder has no dependencies and no special prerequisities for neither server or DBMS. Or your tables. It runs on PHP from 5.3.x to 7.3.3 (latest version tested). You should be able to work with your legacy data right away.  
