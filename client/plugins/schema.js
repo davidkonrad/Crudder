@@ -1,7 +1,7 @@
 /**
  * crudder plugin
  *
- * (c) 2024- David Konrad, <davidkonrad at gmail com>
+ * (c) 2026- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -9,59 +9,42 @@
 'use strict';
 
 const schema = (function() {
+	let is_enabled = true
+	let tables = []
 
-	let schemas = undefined
-	let table = undefined
-
-	const init = function(params) {
-		schemas = params && params.schema ? params.schema : {}
+	const init = function(params, self) {
+		console.log('self', self)		
+		self.tables().then(function(res) {
+			res.forEach(function(table) {
+				self.describe(table.name).then(function(info) {
+					tables[table.name] = info
+				})
+			})
+		})
+		console.log(tables)
 	}
 
-	const beforeFetch = function(data) {
-		table = data.__table
+	async function beforeFetch(data) {
+		console.log('template beforeFetch()')
 		return data
 	}
 
-	const processTable = function(data) {
-		let ret = []
-		data.forEach(function(rec) {
-			for (let field in rec) {
-				const schema = schemas[table]
-				if (schema[field] !== undefined) {
-					if (typeof schema[field] === 'object') {
-						if (schema[field].type) {
-							switch (schema[field].type) {
-								case Number:
-									rec[field] = new Intl.NumberFormat(schema[field].locale, schema[field].options).format(rec[field])
-									break
-								case Date:
-									rec[field] = new Intl.DateTimeFormat(schema[field].locale, schema[field].options).format(new Date(rec[field]))
-									break
-								default:
-									rec[field] = schema[field].type(rec[field]).valueOf()
-									break
-							}
-						}
-					} else {
-						console.log(field, schema[field](rec[field]).valueOf())
-						rec[field] = schema[field](rec[field]).valueOf()
-					}
-				}
-			}
-			ret.push(rec)
-		})
-		return ret
+	async function afterFetch(data) {
+		console.log('template afterFetch()', data)
+		return data
 	}
-	
-	const afterFetch = function(data) {
-		console.log('sch afterFecth', schemas, table, schemas[table])
-		return schemas[table] ? processTable(data) : data
-	}
+
+	const getIsEnabled = () => { return s_enabled }
+	const enable = (val) => { is_enabled = val }
 
 	return {
 		init,
 		beforeFetch,
-		afterFetch
+		afterFetch,
+		export: {
+			isEnabled: getIsEnabled,
+			enable: getIsEnabled
+		}
 	}
 
 })();

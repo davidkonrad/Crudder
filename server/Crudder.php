@@ -381,6 +381,7 @@ class Crudder extends DbProvider {
 
 				switch ($func) {
 
+/*
 					case 'distinct':
 						Log::debug('distinct WHAT??');
 						$v = explode(Symbols::$fieldParamSep, $value[1]);
@@ -388,6 +389,7 @@ class Crudder extends DbProvider {
 						$fieldDef = $fieldMatch === false ? $this->fieldOrStr($v[0]) : $fieldMatch;
 						return $fieldMatch === false ? $func.'('.$fieldDef.') as '.$fieldName	: $fieldDef;
 						break;
+*/
 
 					case 'instr':
 					case 'strcmp':

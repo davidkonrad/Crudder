@@ -38,8 +38,14 @@ const Crudder = function(p) {
 	async function loadPlugins() {
 		const load = function(name) {
 			import('./plugins/' + name + '.js').then(function(module) {
+				const _refs = { 
+					describe: describe_method,
+					get: get_method,
+					prepared: prepared_method,
+					tables: tables_method, 
+				}
 				_plugins[name] = module[name]
-				if (_plugins[name].init) _plugins[name].init(p, _self)
+				if (_plugins[name].init) _plugins[name].init(p, Object.assign({}, _self, _refs))
 				if (_plugins[name].export) _plugins_exports[name] = _plugins[name].export
 			})
 		}
