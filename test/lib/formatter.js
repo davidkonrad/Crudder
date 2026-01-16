@@ -35,7 +35,7 @@ module.exports = {
 		return chalk.rgb(69, 191, 85).bold(s)
 	},
 	green: function(s) {
-		return chalk.rgb(1, 50, 32).bold(s)
+		return chalk.rgb(0,100,0).bold(s) //dark green
 	}, 
 	section: function(s) {
 		return chalk.white.bgBlue.bold( b(s) )

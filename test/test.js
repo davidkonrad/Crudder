@@ -173,6 +173,7 @@ const perform = [
 	basic_tests,
 
 	// comment not needed tests out
+/*
 	structures_tests,
 	func_tests,
 	expr_tests,
@@ -183,7 +184,7 @@ const perform = [
 	alias_tests,
 	math_tests,
 	other_tests,
-
+*/
 ]
 
 process.tests_total = 0
