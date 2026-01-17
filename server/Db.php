@@ -183,6 +183,8 @@ switch ($db_provider) {
 		$db_provider = 'postgresql';
 		include 'provider/Db_postgresql.php';
 		break;
+	//
+	//case 'mssql' :
 	default:
 		die( json_encode( array('error' => PROVIDER_ERR)) );
 		break;

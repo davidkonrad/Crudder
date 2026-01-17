@@ -154,13 +154,20 @@ const other_tests = {
 	delete_catch_all_positives: require('./other/delete-catch-all-positives'),
 }
 
+const DEBUG_TESTS = {
+//	year: require('./datetime/year'),
+	format_bytes: require('./func/format_bytes'),
+}
+
 const Crudder = require('../client/Crudder') 
 const crud = new Crudder({ 
 	host: process.host,
 	api_path: process.api_path,
-//	console_raw_response: true,
-//	console_get_data: true,
-//	console_sql: true,
+/*
+	console_raw_response: true,
+	console_get_data: true,
+	console_sql: true,
+*/
 	insert: true,
 	delete: true,
 	update: true,
@@ -173,17 +180,18 @@ const perform = [
 	basic_tests,
 
 	// comment not needed tests out
-//	structures_tests,
-//	func_tests,
-//	expr_tests,
-//	datetime_tests,
-//	string_tests,
-//	json_tests,
-	join_tests,
-//	alias_tests,
-//	math_tests,
-//	other_tests,
 
+	structures_tests,
+	func_tests,
+	expr_tests,
+	datetime_tests,
+	string_tests,
+	join_tests,
+	alias_tests,
+	math_tests,
+	other_tests,
+	json_tests,
+//	DEBUG_TESTS
 ]
 
 process.tests_total = 0

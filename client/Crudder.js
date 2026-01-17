@@ -315,6 +315,8 @@ const Crudder = function(p) {
 				if (!value) value = NULL
 				return { [op[0] + name + op[1]]: typeof value === 'string' ? value : value.toString() }
 			} else if (typeof param[name] === 'object') {
+				//this should actually never happen
+				//TODO: clean this mess
 				let test = parseField(param)
 				test = test.split(separator.field)
 				return { [test[0]] : test[1] }

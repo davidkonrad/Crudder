@@ -97,7 +97,7 @@ module.exports = function(crud) {
 			})
 		})
 
-		// substr() in where clause
+		// substr() in whereParams
 		describe( f.header('substr() in where clause'), function() {
       let code = `crud.getOne('test_table', 
      { where: [{ substr: [':first_name', 1, 2], not: 'Jo' }] },

@@ -14,21 +14,32 @@ module.exports = function(crud) {
 
 	describe( f.sectionDateTime('year'), function() {
 
-		// year()
-		describe( f.header('year()'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { year: null } }] )") )
-				console.log( f.sql('select year() as test from test_table limit 1' ) )
+		// year as whereParam
+		describe( f.header('year, whereParam'), function() {
+			const year = parseInt(moment().format('Y'))
+			it( f.text('Should return 1 row with id == 1'), function() {
+				const whereParams = { 
+					where: [{ year: ':date_value', eq: 1942 }]
+				}
+				return crud.get('test_table', whereParams).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( res.length ).to.equal(1)
+					expect( res[0].id ).to.equal(1)
+				})
 			})
+		})
+
+		// year as selectParam
+		describe( f.header('year()'), function() {
 			const year = parseInt(moment().format('Y'))
 			it( f.text('Should return 1 object with test == ' + year), function() {
-				const param = { 
+				const selectParams = { 
 					fields: [
 						'first_name',
 						{ test: { year: null } }
 					]
 				}
-				return crud.getOne('test_table', {}, param).then(function(res) {
+				return crud.getOne('test_table', {}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res.test) ).to.equal(year)
 				})
@@ -37,18 +48,14 @@ module.exports = function(crud) {
 
 		// year() value
 		describe( f.header('year() value'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { year: '2019-10-04 22:23:00' } }] )") )
-				console.log( f.sql('select year() as test from test_table limit 1' ) )
-			})
 			const year = parseInt(moment('2019-10-04 22:23:00').format('Y'))
 			it( f.text('Should return 1 object with test == '+year), function() {
-				const param = { 
+				const selectParams = { 
 					fields: [
 						{ test: { year: '2019-10-04 22:23:00' } }
 					]
 				}
-				return crud.getOne('test_table', {}, param).then(function(res) {
+				return crud.getOne('test_table', {}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res.test) ).to.equal(year)
 				})
@@ -62,12 +69,12 @@ module.exports = function(crud) {
 				console.log( f.sql('select year(date_value) as test from test_table where id = 1' ) )
 			})
 			it( f.text('Should return 1 object with test == 1942'), function() {
-				const param = { 
+				const selectParams = { 
 					fields: [
 						{ test: { year: ':date_value' } }
 					]
 				}
-				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
+				return crud.getOne('test_table', { id: 1 }, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( parseInt(res.test) ).to.equal(1942)
 				})
@@ -76,17 +83,13 @@ module.exports = function(crud) {
 
 		// year() illegal value
 		describe( f.header('year() illegal value'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { year: 'abc' } }] )") )
-				console.log( f.sql('select year("abc") as test from test_table limit 1' ) )
-			})
 			it( f.text('Should return 1 object with test == null'), function() {
-				const param = { 
+				const selectParams = { 
 					fields: [
 						{ test: { year: 'abc' } }
 					]
 				}
-				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
+				return crud.getOne('test_table', { id: 1 }, selectParams).then(function(res) {
 					//mysql return null as the only one
 					if (res && res.test === null && !res.error) res.error = 'something'
 					if (res && res.failed) console.log( f.error( JSON.stringify(res) ) )

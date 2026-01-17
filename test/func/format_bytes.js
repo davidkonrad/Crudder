@@ -13,6 +13,34 @@ module.exports = function(crud) {
 
 	describe( f.sectionFunc('format_bytes'), function() {
 
+		// format_bytes, whereParams
+		describe( f.header('format_bytes, whereParams'), function() {
+			it( f.text('Should return 1 row with id == 2'), function() {
+				const whereParams = { 
+					where: [{ format_bytes: ':float_value', eq: '3 Bytes' }]
+				}
+				return crud.get('test_table', whereParams).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( res.length ).to.equal(1)
+					expect( res[0].id ).to.equal(2)
+				})
+			})
+		})
+
+		// format_bytes, whereParams, no match
+		// primarily to test if an empty array [] is returned
+		describe( f.header('format_bytes, whereParams no match'), function() {
+			it( f.text('Should return 0 rows with id == 2'), function() {
+				const whereParams = { 
+					where: [{ format_bytes: ':float_value', eq: '47 Bytes' }]
+				}
+				return crud.get('test_table', whereParams).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( res.length ).to.equal(0)
+				})
+			})
+		})
+
 		// format_bytes value
 		describe( f.header('format_bytes, field and values'), function() {
 			it( f.text('Should return 1 object with kb == "12 kB"'), function() {
