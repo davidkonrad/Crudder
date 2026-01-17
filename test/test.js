@@ -154,6 +154,13 @@ const other_tests = {
 	delete_catch_all_positives: require('./other/delete-catch-all-positives'),
 }
 
+const error_tests = {
+	//table: require('./bad-input/table'),
+	expr: require('./bad-input/expr'),
+	join: require('./bad-input/join'),
+	func: require('./bad-input/func'),
+}
+
 const DEBUG_TESTS = {
 //	year: require('./datetime/year'),
 	format_bytes: require('./func/format_bytes'),
@@ -180,6 +187,7 @@ const perform = [
 	basic_tests,
 
 	// comment not needed tests out
+	error_tests,
 
 	structures_tests,
 	func_tests,
@@ -191,6 +199,7 @@ const perform = [
 	math_tests,
 	other_tests,
 	json_tests,
+
 //	DEBUG_TESTS
 ]
 

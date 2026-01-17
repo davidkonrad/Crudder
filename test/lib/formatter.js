@@ -73,6 +73,9 @@ module.exports = {
 	sectionFunc: function(s) {
 		return chalk.cyan.bgBlackBright.bold( b(s) )
 	},
+	sectionBadInput: function(s) {
+		return chalk.white.bgRed.bold( b(s) )
+	},
 	header: function(s) {
 		return chalk.white.bold(s)
 	},

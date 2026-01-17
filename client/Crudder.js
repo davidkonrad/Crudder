@@ -61,13 +61,13 @@ const Crudder = function(p) {
 		
 	const Err = {
 		ALREADY_INSTANTIATED: 'Crudder can only be instantiated once!',
-		BAD_FIELD_DEF: (e) => Err.lit('Bad field definition: {${s}} '+Err.SKIP, e),
-		BAD_JOIN_DEF: (e) => Err.lit('Bad join definition: {${s}} '+Err.SKIP, e),
-		BAD_PARAM_EXPR: (e) => Err.lit('Unknown expression or operator: {${s}} '+Err.SKIP, e),
+		BAD_FIELD_DEF: (e) => Err.lit('Bad field definition: { ${s} } ' + Err.SKIP, e),
+		BAD_OPERATOR_DEF: (e) => Err.lit('Bad operator definition: { ${s} } ' + Err.SKIP, e),
+		BAD_JOIN_DEF: (e) => Err.lit('join: ${s} ' + Err.SKIP, e),
+		BAD_PARAM_EXPR: (e) => Err.lit('Unknown expression or operator: { ${s} } ' + Err.SKIP, e),
 		SKIP: ' [..skip]',
-		arr: (a, b) => a + ' ► '+ b,
+		arr: (a, b) => a + ' -> '+ b,
 		lit: (e, s) => e.replace(/\$\{s\}/g, s),
-		warn: (e) => console.warn('%c ' + e)
 	}
 
 	//https://www.php.net/variables.external
@@ -280,18 +280,21 @@ const Crudder = function(p) {
 				value = sanitizeFieldValue(value)
 				return op[0] + name + op[1] + separator.field + value
 			} else {
-				//skip the field
 				const fieldInfo = Err.arr(name, getKey(fieldDef[name]))
-				Err.warn( Err.BAD_FIELD_DEF(fieldInfo) )
-				return fieldDef
+				return { parseError: Err.BAD_FIELD_DEF(fieldInfo) }
 			}
 		}
 	}
 
-	const parseFields = function(fieldDefs) {
+	const parseFields = function(fieldDefs, data) {
 		let parsedFields = []
-		for (let name in fieldDefs) {
-			parsedFields.push( parseField(fieldDefs[name]) )
+		for (const name in fieldDefs) {
+			const pf = parseField(fieldDefs[name])
+			if (pf && !pf.parseError) {
+				parsedFields.push( parseField(fieldDefs[name]) )
+			} else {
+				data.parseError = pf.parseError
+			}
 		}
 		return parsedFields
 	}
@@ -314,17 +317,10 @@ const Crudder = function(p) {
 				//null, undefined or an expr resulting in undefined
 				if (!value) value = NULL
 				return { [op[0] + name + op[1]]: typeof value === 'string' ? value : value.toString() }
-			} else if (typeof param[name] === 'object') {
-				//this should actually never happen
-				//TODO: clean this mess
-				let test = parseField(param)
-				test = test.split(separator.field)
-				return { [test[0]] : test[1] }
-			} else  {
-				//skip the param 
-				Err.warn( Err.BAD_PARAM_EXPR( getKey(param[name]) ))
-				return NULL //!?
-			}
+			} else { 
+				const fieldInfo = Err.arr(name, getKey(param[name])) 
+				return { parseError: Err.BAD_OPERATOR_DEF(fieldInfo) }
+			} 
 		} 
 		//"claused" expr
 		if (keys.length === 2 && !funcMatcher[name]) {
@@ -381,12 +377,14 @@ const Crudder = function(p) {
 	const parseJoin = function(join, prefix, data) {
 		const check = function(j) {
 			if (!j.table) {
-				Err.warn( Err.BAD_JOIN_DEF('Missing table definition') )
-				return false
+				return { parseError: Err.BAD_JOIN_DEF('a `table` is required') }
 			}
 			if ((j.on && !Array.isArray(j.on)) || (j.on && j.on.length !== 2)) {
-				Err.warn( Err.BAD_JOIN_DEF('Bad "on" definition') )
-				return false
+				return { parseError: Err.BAD_JOIN_DEF('`on` must be an array containing two field references') }
+			}
+			if (['j','cj'].indexOf(prefix) === -1 && !j.on && !j.using) {
+				const joinType = getKey(joinTypes.find(x => getValue(x) === prefix))
+				return { parseError: Err.BAD_JOIN_DEF('`on` or `using` required when using `' + joinType + '`') }
 			}
 			return true
 		}
@@ -409,14 +407,22 @@ const Crudder = function(p) {
 				let count = 1
 				for (let o in join) {
 					const j = join[o]
-					if (check(j)) {
+					const c = check(j)
+					if (c & !c.parseError) {
 						if (data.__join !== '')	data.__join += separator.clause
 						data.__join += joinParam( prefix+count, j.table, j.on ? j.on.join(',') : '', getFields(j.fields) ) 
+					} else {
+						return c
 					}
 					count++
 				}
 			} else {
-				if (check(join)) data.__join = joinParam( prefix+'1', join.table, join.on ? join.on.join(',') : '', getFields(join.fields) )
+				const c = check(join)
+				if (c.parseError) {
+					data.parseError = c.parseError
+				} else {
+					data.__join = joinParam( prefix+'1', join.table, join.on ? join.on.join(',') : '', getFields(join.fields) )
+				}
 			}
 		} 
 	}
@@ -487,7 +493,7 @@ const Crudder = function(p) {
 			if (selectParams.fields) {
 				if (selectParams.fields.constructor === Object) selectParams.fields = [selectParams.fields]
 				if ( selectParams.fields.constructor === Array) {
-					const fields = parseFields(selectParams.fields)
+					const fields = parseFields(selectParams.fields, data)
 					data.__fields = typeof fields === 'string' ? fields : fields.toString()
 				} else {
 					data.__fields = selectParams.fields.split(',').map(s => s.trim()).join(',')
@@ -548,6 +554,10 @@ const Crudder = function(p) {
 
 	const process = function(data, silent) {
 		return new Promise( (resolve, reject) => {
+			if (typeof data === 'object' && data.parseError) {
+				resolve({ parseError: data.parseError })
+				return
+			}
 			processPlugins('beforeFetch', data).then(function(bdata) {
 				if (!bdata.__action) {
 					return resolve( processPlugins('afterFetch', bdata) )
@@ -610,7 +620,7 @@ const Crudder = function(p) {
 		selectParams.limit = 1
 		return new Promise((resolve) => {
 			get_method(table, whereParams, selectParams ).then(data => {
-				resolve(data.error ? data : data[0] || {})
+				resolve(data.error || data.constructor === Object ? data : data[0] || {})
 			})
 		})
 	}
@@ -745,5 +755,4 @@ if (typeof module === 'object' && module && typeof module.exports === 'object') 
 }
 
 }(this));
-
 

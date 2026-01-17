@@ -17,14 +17,15 @@ module.exports = function(crud) {
 		return Math.round((compare - now) / (1000 * 60 * 60 * 24)) 
 	}
 
+	/*
+		notice the to.be.within(diff - 2, diff) expectation 
+		when many tests are runned in a row, the difference can be 1ms
+	*/
+
 	describe( f.sectionOther('use native functions as params'), function() {
 
 		// datediff(), curdate() on field on curdate()
 		describe( f.header('datediff, curdate() as param'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { datediff: [':date_value', 'curdate()'] } }} )") )
-				console.log( f.sql('select datediff( date_value, curdate() ) as test from test_table where id = 1' ) )
-			})
 			const diff = datediff('1942-12-12')
 			it( f.text('Should return 1 object with test == ' + diff), function() {
 				const param = { 
@@ -34,17 +35,13 @@ module.exports = function(crud) {
 				}
 				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( parseInt(res.test) ).to.equal(diff)
+					expect( parseInt(res.test) ).to.be.within(diff - 2, diff)
 				})
 			})
 		})
 
 		// datediff() on field on now()
 		describe( f.header('datediff, now() as param'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { datediff: [':date_value', 'now()'] } }} )") )
-				console.log( f.sql('select datediff( date_value, now() ) as test from test_table where id = 1' ) )
-			})
 			const diff = datediff('1942-12-12')
 			it( f.text('Should return 1 object with test == ' + diff), function() {
 				const param = { 
@@ -54,7 +51,7 @@ module.exports = function(crud) {
 				}
 				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( parseInt(res.test) ).to.equal(diff)
+					expect( parseInt(res.test) ).to.be.within(diff - 2, diff)
 				})
 			})
 		})

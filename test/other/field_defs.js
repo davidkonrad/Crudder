@@ -13,33 +13,8 @@ module.exports = function(crud, process) {
 
 	describe( f.sectionOther('field definitions (selectParams)'), function() {
 
-		describe( f.header('use imaginary "echo()" func in field def'), function() {
-			const code = "crud.readOne('test_table', {}, { fields: [ first_name, { test: { echo: null }} ]} })"
-			const sql = "select first_name, echo() as test from test_table limit 1" 
-			before(function() {
-				console.log( f.code( code ))
-				console.log( f.sql( sql ))
-			})
-			it( f.text('Should return object { error: message } '), function(){
-				const param = { fields: [
-					'first_name', 
-					{ test: { echo: null } }
-				]} 
-				return crud.readOne('test_table', {}, param).then(function(res) {
-					if (res && res.failed) console.log( f.error( JSON.stringify(res) ) )
-					expect( res.error ).to.be.exist
-				})
-			})
-		})
-
-//really odd alias name, treated different in different databases
+		// really odd alias name, treated different in different databases
 		describe( f.header('really odd alias name, treated different in different databases'), function() {
-			const code = "crud.readOne('test_table', {}, { fields: [ first_name, { '%¤! _ ': { sqrt: 4 }} ]} })"
-			const sql = 'select first_name, sqrt(4) as "%&! _ " from test_table limit 1'
-			before(function() {
-				console.log( f.code( code ))
-				console.log( f.sql( sql ))
-			})
 			it( f.text('Should return { error: message } or valid dataset'), function(){
 				const param = { fields: [
 					'first_name', 
@@ -60,14 +35,8 @@ module.exports = function(crud, process) {
 			})
 		})
 
-//number as field alias name
+		// number as field alias name
 		describe( f.header('legal field definition with number as alias name'), function() {
-			const code = "crud.readOne('test_table', {}, { fields: [ first_name, { 42: { sqrt: 4 }} ] })"
-			const sql = 'select first_name, sqrt(4) as 42 from test_table limit 1'
-			before(function() {
-				console.log( f.code( code ))
-				console.log( f.sql( sql ))
-			})
 			it( f.text('Should return { error: message } or valid dataset '), function(){
 				const param = { fields: [
 					'first_name', 
@@ -89,12 +58,6 @@ module.exports = function(crud, process) {
 		})
 
 		describe( f.header('legal field definition with typical reserved words as alias name'), function() {
-			const code = "crud.readOne('test_table', {}, { fields: [ first_name, { SELECT: { sqrt: 4 }} ]} })"
-			const sql = 'select first_name, sqrt(4) as SELECT from test_table limit 1'
-			before(function() {
-				console.log( f.code( code ))
-				console.log( f.sql( sql ))
-			})
 			it( f.text('Should return { error: message } or valid dataset'), function(){
 				const param = { fields: [
 					'first_name', 
