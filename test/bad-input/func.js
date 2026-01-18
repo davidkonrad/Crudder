@@ -14,13 +14,12 @@ module.exports = function(crud) {
 	describe( f.sectionBadInput('Bad function definitions'), function() {
 
 		describe( f.header('use imaginary "echo()" func in field def'), function() {
-			it( f.text('Should return { parseError: "Bad field definition ..." } '), function(){
+			it( f.text('Should return { parseError: "Bad field definition .." } '), function(){
 				const param = { fields: [
 					'first_name', 
 					{ test: { echo: null } }
 				]} 
 				return crud.readOne('test_table', {}, param).then(function(res) {
-					console.log(res)
 					if (res && res.failed) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.parseError ).to.be.exist
 				})

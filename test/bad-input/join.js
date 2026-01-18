@@ -15,12 +15,11 @@ module.exports = function(crud) {
 
 		// missing table
 		describe( f.header('missing table definition'), function() {
-			it( f.text('Should return { parseError: "Bad join definition ..." }'), function(){
+			it( f.text('Should return { parseError: "join: a `table` is required .." }'), function(){
 				const selectParams = {
-					rightJoin: { xtable: 'rel_table', on: 'foo, bar' }
+					rightJoin: { on: ['foo', 'bar'] }
 				}
 				return crud.get('test_table', {}, selectParams).then(function(res) {
-					console.log(res)
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.parseError ).to.exist
 				})
@@ -28,13 +27,12 @@ module.exports = function(crud) {
 		})
 
 		// on is string (or other type than array)
-		describe( f.header('bad join definition, on is "foo, bar" string'), function() {
-			it( f.text('Should return { parseError: "Bad join definition ..." }'), function(){
+		describe( f.header('bad join definition, on is not an array with two items'), function() {
+			it( f.text('Should return { parseError: "join: `on` must be an array .." }'), function(){
 				const selectParams = {
 					join: { table: 'rel_table', on: 'foo, bar' }
 				}
 				return crud.get('test_table', {}, selectParams).then(function(res) {
-					console.log(res)
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.parseError ).to.exist
 				})
@@ -43,12 +41,11 @@ module.exports = function(crud) {
 
 		// neither on or using are defined 
 		describe( f.header('bad join definition, neither on or using are defined '), function() {
-			it( f.text('Should return { parseError: "Bad join definition ..." }'), function(){
+			it( f.text('Should return { parseError: "join: `on` or `using` required .." }'), function(){
 				const selectParams = {
-					leftJoin: { table: 'rel_table', Xon: 'foo, bar' }
+					leftJoin: { table: 'rel_table' }
 				}
 				return crud.get('test_table', {}, selectParams).then(function(res) {
-					console.log(res)
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.parseError ).to.exist
 				})

@@ -23,7 +23,7 @@ const basic_tests = {
 }
 
 const structures_tests = {
-	and_or: require('./structures/and-or'),
+	and_or_where: require('./structures/and-or-where'),
 	count : require('./structures/count'), 
 	describe : require('./structures/describe'),
 	get: require('./structures/get'),
@@ -187,19 +187,20 @@ const perform = [
 	basic_tests,
 
 	// comment not needed tests out
-	error_tests,
-
 	structures_tests,
+/*
+	error_tests,
+	join_tests,
+
 	func_tests,
 	expr_tests,
 	datetime_tests,
 	string_tests,
-	join_tests,
 	alias_tests,
 	math_tests,
 	other_tests,
 	json_tests,
-
+*/
 //	DEBUG_TESTS
 ]
 

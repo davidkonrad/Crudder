@@ -27,9 +27,8 @@ module.exports = function(crud) {
 */
 		// bad operator alias
 		describe( f.header('bad (none-existing) operator alias { xyz: 2 }'), function() {
-			it( f.text('Should return { parseError: "Bad operator definition ..." }'), function(){
+			it( f.text('Should return { parseError: "Bad operator definition .." }'), function(){
 				return crud.get('rel_table', { table_id: { xyz: 2 }}).then(function(res) {
-					console.log(res)
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.parseError ).to.exist
 				})
@@ -38,9 +37,8 @@ module.exports = function(crud) {
 
 		// bad operator alias (legal uppercase)
 		describe( f.header('bad (uppercase) operator alias { EQ: 2 } '), function() {
-			it( f.text('Should return { parseError: "Bad operator definition ..." }'), function(){
+			it( f.text('Should return { parseError: "Bad operator definition .." }'), function(){
 				return crud.get('rel_table', { table_id: { EQ: 2 }}).then(function(res) { //would go trough with eq
-					console.log(res)
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 					expect( res.parseError ).to.exist
 				})

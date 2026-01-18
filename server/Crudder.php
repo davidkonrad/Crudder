@@ -5,10 +5,10 @@
  * Licensed under the MIT License; see LICENSE
 **/
 
-/** Uncomment if you need it */
+/* Uncomment if you need it */
 //header('Access-Control-Allow-Origin: *');
 
-/** Comment out if you not need it */
+/* Comment out if you not need it */
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 
@@ -19,7 +19,7 @@ include dirname(__FILE__).'/Prepared.php';
 class Crudder extends DbProvider {
 	use Prepared;
 
-	//dynamic properties deprecated from PHP 8.2
+	/* dynamic properties deprecated from PHP 8.2 */
 	protected $table;
 	private $action;
 	private $primary;
@@ -31,7 +31,6 @@ class Crudder extends DbProvider {
 	private $params;
 	//
 	private $debug_sql;
-	//
 
 	public function __construct($array) {
 		$err = parent::__construct();
@@ -133,8 +132,7 @@ class Crudder extends DbProvider {
 		return $a;
 	}
 
-	// https://www.php.net/variables.external
-	// [ (open square bracket) and ASCII 128-159 are avoided in symbol tables
+	/* https://www.php.net/variables.external, [open square bracket and ASCII 128-159 are avoided in symbol tables */
 	private function sanitizeKey($key) {
 		if (strpos($key, '&dot;') != false) {
 			$key = str_replace('&dot;', '.', $key);
@@ -295,7 +293,7 @@ class Crudder extends DbProvider {
 			if (substr($key, 0, 1) === $this->where) {
 				$alias = substr($key, 1);
 				$test = explode(Symbols::$clauseSep, $value);
-				// is it a func expr?
+				/* is it a func expr? */
 				if (count($test) === 3) {
 					$func = $this->matchField($test[0]);
 					$func = str_replace(' as '.$this->quote_char($alias), '', $func);
@@ -304,7 +302,7 @@ class Crudder extends DbProvider {
 					if ($r !='') $r.= ' and '; 
 					$r .= $func.$expr;
 				} else {
-					//it is a key=value pair
+					/* it is a key=value pair */
 					if ($r !='') $r.=' and '; 
 					$key = substr($key, 1);
 					$match = $this->operator($key, $value);
@@ -380,17 +378,6 @@ class Crudder extends DbProvider {
 				$value = explode(Symbols::$fieldSep, $value);	
 
 				switch ($func) {
-
-/*
-					case 'distinct':
-						Log::debug('distinct WHAT??');
-						$v = explode(Symbols::$fieldParamSep, $value[1]);
-						$fieldMatch = $this->matchField($v[0]);
-						$fieldDef = $fieldMatch === false ? $this->fieldOrStr($v[0]) : $fieldMatch;
-						return $fieldMatch === false ? $func.'('.$fieldDef.') as '.$fieldName	: $fieldDef;
-						break;
-*/
-
 					case 'instr':
 					case 'strcmp':
 						$v = explode(Symbols::$fieldParamSep, $value[1]);
@@ -611,7 +598,7 @@ class Crudder extends DbProvider {
 		$this->params = $this->getParams($array);
 		$return = call_user_func(array($this, $func));
 
-		//$return can be undefined, boolean, SQL statement, array or JSON encoded resultset
+		/* $return can be undefined, boolean, SQL statement, array or JSON encoded resultset */
 		if ($return === false || $return === true) {
 			$res = json_encode(array($func => $return));
 		} elseif (is_string($return)) {
