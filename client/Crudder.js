@@ -476,6 +476,9 @@ const Crudder = function(p) {
 					case 'string':
 						data.__groupBy += selectParams.groupBy
 						break
+					case 'array' :
+						data.__groupBy += selectParams.groupBy.toString()
+						break
 					default:
 						break
 				}
