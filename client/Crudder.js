@@ -183,7 +183,7 @@ const Crudder = function(p) {
 		ucase: 'upper',
 	}
 
-	for (let alias in funcAliases) {
+	for (const alias in funcAliases) {
 		funcMatcher[alias] = funcMatcher[funcAliases[alias]]
 	}
 
@@ -389,7 +389,7 @@ const Crudder = function(p) {
 			return true
 		}
 		const getFields = function(f) {
-			let fields = ''
+			let fields = '' //let ok
 			if (f) {
 				if (f.constructor === Object) f = [f]
 				if (f.constructor === Array) {
@@ -404,7 +404,7 @@ const Crudder = function(p) {
 		}
 		if (typeof join === 'object') {
 			if (Array.isArray(join)) {
-				let count = 1
+				let count = 1 //let ok
 				for (let o in join) {
 					const j = join[o]
 					const c = check(j)
@@ -518,7 +518,7 @@ const Crudder = function(p) {
 			if (!_plugins) return resolve(data)
 			const process = function() {
 				const last = Object.keys(_plugins).pop()
-				for (let name of _plugins) {
+				for (const name of _plugins) {
 					//console.log('::: ', name, last)
 					if (_plugins[name][action]) {
 						return _plugins[name][action](data, _self).then(function(pdata) {
@@ -569,7 +569,7 @@ const Crudder = function(p) {
 					}).then(r => r.text()).then(text => {
 						try {	
 							if (_console_raw_response && !silent) console.log( JSON.parse(text) )
-							let json = JSON.parse(text)
+							let json = JSON.parse(text) //let ok
 							if (json.error && _reject_on_error)	return reject( processPlugins('afterFetch', json) )
 							resolve( processPlugins('afterFetch', json) )
 						} catch(e) {
@@ -601,7 +601,7 @@ const Crudder = function(p) {
 	}
 
 	const get_method = function(table, whereParams, selectParams, no_exec) {
-		let data = whereParams || {}
+		let data = whereParams || {} //let ok
 		data = parseParams(data)
 		data.__action = 'get'
 		if (typeof table === 'string') {

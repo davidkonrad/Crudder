@@ -117,7 +117,8 @@ class DbProvider extends DbAbstract {
 				'name' => $r->Field,
 				'type' => $r->Type,
 				'null' => $r->Null,
-				'default' => $r->Default
+				'default' => $r->Default,
+				'extra' => $r->Extra
 			);
 		}
 		return json_encode($ret);

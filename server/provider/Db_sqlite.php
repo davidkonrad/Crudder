@@ -362,10 +362,12 @@ class DbProvider extends DbAbstract {
 		$ret = array();
 		foreach($res as $r) {
 			$ret[] = array(
+				'cid' => $r->cid,
 				'name' => $r->name,
 				'type' => $r->type,
 				'null' => $r->notnull == 1 ? 'NO' : 'YES',
-				'default' => $r->dflt_value
+				'default' => $r->dflt_value,
+				'pk' => $r->pk
 			);
 		}
 		return json_encode($ret);

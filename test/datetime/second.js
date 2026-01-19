@@ -15,10 +15,6 @@ module.exports = function(crud) {
 
 		// second()
 		describe( f.header('second()'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { second: null } }] )") )
-				console.log( f.sql('select second() as test from test_table limit 1' ) )
-			})
 			const second = new Date().getSeconds()
 			it( f.text('Should return 1 object with test == ' + second), function() {
 				const param = { 
@@ -38,10 +34,6 @@ module.exports = function(crud) {
 
 		// second() value
 		describe( f.header('second() value'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { second: '2019-10-04 22:23:42' } }] )") )
-				console.log( f.sql('select second("2019-10-04 22:23:42") as test from test_table limit 1' ) )
-			})
 			it( f.text('Should return 1 object with test == 42'), function() {
 				const param = { 
 					fields: [
@@ -57,10 +49,6 @@ module.exports = function(crud) {
 
 		// second() field
 		describe( f.header('second() field'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { second: ':date_value' } }] )") )
-				console.log( f.sql('select second(date_value) as test from test_table limit 1' ) )
-			})
 			it( f.text('Should return 1 object with test == 42'), function() {
 				const param = { 
 					fields: [
