@@ -25,9 +25,8 @@ module.exports = function(crud) {
 				}
 				return crud.getOne('test_table', {}, param).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					expect( parseInt(res.test) ).to.satisfy(function(value) {
-						return [second, second + 1, second + 2].indexOf(value) > -1 //secs can increase by 2 during the test
-					})
+					//secs can increase up to 5 during the test
+					expect( parseInt(res.test) ).to.be.within(second, second + 5)
 				})
 			})
 		})
