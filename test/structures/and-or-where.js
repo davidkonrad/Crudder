@@ -41,7 +41,7 @@ module.exports = function(crud) {
 			})
 		})
 
-		// wherer param
+		// where param
 		describe( f.header('simple where'), function() {
 			it( f.text('Should return 1 row'), function() {
 				const whereParams = { 

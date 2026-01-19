@@ -170,11 +170,11 @@ const Crudder = require('../client/Crudder')
 const crud = new Crudder({ 
 	host: process.host,
 	api_path: process.api_path,
-
+/*
 	console_raw_response: true,
 	console_get_data: true,
 	console_sql: true,
-
+*/
 	insert: true,
 	delete: true,
 	update: true,
@@ -188,7 +188,6 @@ const perform = [
 
 	// comment not needed tests out
 	structures_tests,
-/*
 	error_tests,
 	join_tests,
 
@@ -200,7 +199,7 @@ const perform = [
 	math_tests,
 	other_tests,
 	json_tests,
-*/
+
 //	DEBUG_TESTS
 ]
 

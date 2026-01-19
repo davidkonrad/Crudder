@@ -39,8 +39,15 @@ class DbProvider extends DbAbstract {
 			});
 
 			$this->pdo->sqliteCreateFunction('dayname', function($s = null) {
+				if (!isset($s)) $s='now';
 				$s = strtotime($s);
 				return $s !== false ? date('l', $s) : 'null';
+			});
+
+			$this->pdo->sqliteCreateFunction('monthname', function($s = null) {
+				if (!isset($s)) $s='now';
+				$s = strtotime($s);
+				return $s !== false ? date('F', $s) : 'null';
 			});
 
 			$this->pdo->sqliteCreateFunction('find_in_set', function($find = null, $set = null) {
@@ -68,11 +75,6 @@ class DbProvider extends DbAbstract {
 
 			$this->pdo->sqliteCreateFunction('mod', function($a = null, $b = null) {
 				return $a % $b; //!
-			});
-
-			$this->pdo->sqliteCreateFunction('monthname', function($s = null) {
-				$s = strtotime($s);
-				return $s !== false ? date('F', $s) : 'null';
 			});
 
 			$this->pdo->sqliteCreateFunction('pi', function() {
