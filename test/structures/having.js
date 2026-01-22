@@ -1,5 +1,5 @@
 /**
- * crudder test
+ * Crudder test
  *
  * (c) 2026- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
@@ -21,7 +21,7 @@ module.exports = function(crud) {
 							'int_value', 
 						{ test: { sum: ':int_value' } }
 					],
-				  groupBy: 'int_value',
+					groupBy: 'int_value',
 					having: { int_value: { gt: 15 }}
 				}
 				return crud.getOne('test_table', {}, selectParams ).then(function(res) {
@@ -40,20 +40,16 @@ module.exports = function(crud) {
 							'date_value', 
 						{ test: { sum: ':int_value' } }
 					],
-				  groupBy: 'int_value', 
+					groupBy: 'int_value', 
 					having: { float_value: { gt: 3 }}
 				}
 				return crud.getOne('test_table', {}, selectParams ).then(function(res) {
 					if (res && res.failed || res.error || res.updateError) console.log( f.error( JSON.stringify(res) ) )
-						console.log(res)
 					/*
 						this crashes in postgresql with error
 							column "test_table.float_value" must appear in the GROUP BY clause or be used in an aggregate function
 					*/
-
 					expect( parseInt(res.test) ).to.equal(13)
-
-
 				})
 			})
 		})
@@ -67,7 +63,7 @@ module.exports = function(crud) {
 							'date_value', 
 						{ test: { sum: ':int_value' } }
 					],
-				  groupBy: ['int_value', 'float_value', 'date_value'], 
+					groupBy: ['int_value', 'float_value', 'date_value'], 
 					having: { float_value: { gt: 3 }}
 				}
 				return crud.getOne('test_table', {}, selectParams ).then(function(res) {

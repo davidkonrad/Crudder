@@ -1,14 +1,13 @@
 /**
- * crudder test
+ * Crudder test
  *
- * (c) 2026- David Konrad, <davidkonrad at gmail com>
+ * (c) 2026 - David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
-
 const expect = require('chai').expect
-const moment = require('moment')
+const dt = require('../lib/dateTime')
 const f = require('../lib/formatter')
 
 module.exports = function(crud, process) {
@@ -18,8 +17,8 @@ module.exports = function(crud, process) {
 		// weekday
 		describe( f.header('weekday()'), function() {
 
-			const iso_weekday = moment().isoWeekday() //monday=1, sunday=7
-			const weekday = new Date().getDay()	//sunday 0, saturday 6
+			const iso_weekday = dt.today_D() 
+			const weekday = dt.today_D() 
 
 			it( f.text('Should return 1 object with test == ' + weekday), function() {
 				const param = { 
@@ -31,16 +30,16 @@ module.exports = function(crud, process) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
 		
 					//expect different results
-					if (process.db_provider == 'sqlite') expect( parseInt(res.test) ).to.equal(weekday)
-					if (process.db_provider == 'postgresql') expect( parseInt(res.test) ).to.equal(iso_weekday)
-					if (process.db_provider == 'mysql') expect( parseInt(res.test) ).to.equal(iso_weekday)
+					if (process.db_provider === 'sqlite') expect( parseInt(res.test) ).to.equal(weekday)
+					if (process.db_provider === 'postgresql') expect( parseInt(res.test) ).to.equal(iso_weekday)
+					if (process.db_provider === 'mysql') expect( parseInt(res.test) ).to.equal(iso_weekday)
 				})
 			})
 		})
 
 		// weekday with value
 		describe( f.header('weekday() value'), function() {
-			const weekday = new Date('2019-10-04 22:23:00').getDay() // moment('2019-10-04 22:23:00').isoWeekday()
+			const weekday = dt.today_D('2019-10-04 22:23:00') 
 			it( f.text('Should return 1 object with test == ' + weekday), function() {
 				const param = { 
 					fields: [
@@ -56,7 +55,7 @@ module.exports = function(crud, process) {
 
 		// weekday on field
 		describe( f.header('weekday() field'), function() {
-			const weekday = new Date('1942-12-12').getDay() // moment('1942-12-12').isoWeekday()
+			const weekday = dt.today_D('1942-12-12')
 			it( f.text('Should return 1 object with test == ' + weekday), function() {
 				const param = { 
 					fields: [

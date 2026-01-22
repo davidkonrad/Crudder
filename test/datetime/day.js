@@ -1,14 +1,13 @@
 /**
- * crudder test
+ * Crudder test
  *
- * (c) 2019- David Konrad, <davidkonrad at gmail com>
+ * (c) 2026- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
-
 const expect = require('chai').expect
-const moment = require('moment')
+const dt = require('../lib/dateTime')
 const f = require('../lib/formatter')
 
 module.exports = function(crud) {
@@ -17,12 +16,8 @@ module.exports = function(crud) {
 
 		// day()
 		describe( f.header('day()'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { day: null } }] )") )
-				console.log( f.sql('select day() as test from test_table limit 1' ) )
-			})
-			const day = moment().format('D')
-			it( f.text('Should return 1 object with test == '+day), function() {
+			const day = dt.dayPart()
+			it( f.text('Should return 1 object with test == ' + day), function() {
 				const param = { 
 					fields: [
 						{ test: { day: null } }
@@ -37,12 +32,8 @@ module.exports = function(crud) {
 
 		// day() value
 		describe( f.header('dayname() value'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { day: '2019-10-04 22:23:00' } }] )") )
-				console.log( f.sql('select day("2019-10-04 22:23:00") as test from test_table limit 1' ) )
-			})
-			const day = moment('2019-10-04 22:23:00').date()
-			it( f.text('Should return 1 object with test == '+day), function() {
+			const day = dt.dayPart('2019-10-04 22:23:00')
+			it( f.text('Should return 1 object with test == ' + day), function() {
 				const param = { 
 					fields: [
 						{ test: { day: '2019-10-04 22:23:00' } }
@@ -57,12 +48,8 @@ module.exports = function(crud) {
 
 		// day() field
 		describe( f.header('day() field'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { day: ':date_value' } }] )") )
-				console.log( f.sql('select day(date_value) as test from test_table where id = 1 ' ) )
-			})
-			const day = moment('1942-12-12').date()
-			it( f.text('Should return 1 object with test == '+day), function() {
+			const day = dt.dayPart('1942-12-12')
+			it( f.text('Should return 1 object with test == ' + day), function() {
 				const param = { 
 					fields: [
 						{ test: { day: ':date_value' } }
@@ -77,10 +64,6 @@ module.exports = function(crud) {
 
 		// day() invalid date
 		describe( f.header('day() invalid date'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { day: 'abc' } }] )") )
-				console.log( f.sql('select day("abc") as test from test_table limit 1' ) )
-			})
 			it( f.text('Should return res.error'), function() {
 				const param = { 
 					fields: [

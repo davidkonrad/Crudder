@@ -1,13 +1,13 @@
 /**
- * crudder test
+ * Crudder test
  *
- * (c) 2019- David Konrad, <davidkonrad at gmail com>
+ * (c) 2026 - David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
 const expect = require('chai').expect
-const moment = require('moment')
+const dt = require('../lib/dateTime')
 const f = require('../lib/formatter')
 
 module.exports = function(crud) {
@@ -16,8 +16,8 @@ module.exports = function(crud) {
 
 		// minute()
 		describe( f.header('minute()'), function() {
-			const minute = moment().minute()
-			it( f.text('Should return 1 object with test == '+minute), function() {
+			const minute = dt.minute()
+			it( f.text('Should return 1 object with test == ' + minute), function() {
 				const param = { 
 					fields: [
 						'first_name',
@@ -33,8 +33,8 @@ module.exports = function(crud) {
 
 		// minute() value
 		describe( f.header('minute() value'), function() {
-			const minute = moment('2019-10-04 22:23:00').minute()
-			it( f.text('Should return 1 object with test == '+minute), function() {
+			const minute = dt.minute('2019-10-04 22:23:00') 
+			it( f.text('Should return 1 object with test == ' + minute), function() {
 				const param = { 
 					fields: [
 						{ test: { minute: '2019-10-04 22:23:00' } }

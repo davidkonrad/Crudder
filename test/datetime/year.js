@@ -1,13 +1,13 @@
 /**
- * crudder test
+ * Crudder test
  *
- * (c) 2019- David Konrad, <davidkonrad at gmail com>
+ * (c) 2026- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
 const expect = require('chai').expect
-const moment = require('moment')
+const dt = require('../lib/dateTime')
 const f = require('../lib/formatter')
 
 module.exports = function(crud) {
@@ -16,7 +16,6 @@ module.exports = function(crud) {
 
 		// year as whereParam
 		describe( f.header('year, whereParam'), function() {
-			const year = parseInt(moment().format('Y'))
 			it( f.text('Should return 1 row with id == 1'), function() {
 				const whereParams = { 
 					where: [{ year: ':date_value', eq: 1942 }]
@@ -31,7 +30,7 @@ module.exports = function(crud) {
 
 		// year as selectParam
 		describe( f.header('year()'), function() {
-			const year = parseInt(moment().format('Y'))
+			const year = dt.year() 
 			it( f.text('Should return 1 object with test == ' + year), function() {
 				const selectParams = { 
 					fields: [
@@ -48,7 +47,7 @@ module.exports = function(crud) {
 
 		// year() value
 		describe( f.header('year() value'), function() {
-			const year = parseInt(moment('2019-10-04 22:23:00').format('Y'))
+			const year = dt.year('2019-10-04 22:23:00') 
 			it( f.text('Should return 1 object with test == '+year), function() {
 				const selectParams = { 
 					fields: [
@@ -64,10 +63,6 @@ module.exports = function(crud) {
 
 		// year() field
 		describe( f.header('year() field'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', { id: 1 }, { fields: [{ test: { year: ':date_value' } }] )") )
-				console.log( f.sql('select year(date_value) as test from test_table where id = 1' ) )
-			})
 			it( f.text('Should return 1 object with test == 1942'), function() {
 				const selectParams = { 
 					fields: [

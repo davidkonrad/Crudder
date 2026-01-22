@@ -1,13 +1,13 @@
 /**
- * crudder test
+ * Crudder test
  *
- * (c) 2019- David Konrad, <davidkonrad at gmail com>
+ * (c) 2026 - David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
 const expect = require('chai').expect
-const moment = require('moment')
+const dt = require('../lib/dateTime')
 const f = require('../lib/formatter')
 
 module.exports = function(crud) {
@@ -16,11 +16,7 @@ module.exports = function(crud) {
 
 		// hour()
 		describe( f.header('hour()'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { hour: null } }] )") )
-				console.log( f.sql('select hour() as test from test_table limit 1' ) )
-			})
-			const hour = parseInt(moment().hour())
+			const hour = dt.hour()
 			it( f.text('Should return 1 object with test == '+hour), function() {
 				const param = { 
 					fields: [
@@ -37,12 +33,8 @@ module.exports = function(crud) {
 
 		// hour() value
 		describe( f.header('hour() value'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { hour: '2019-10-04 22:23:00' } }] )") )
-				console.log( f.sql('select hour() as test from test_table limit 1' ) )
-			})
-			const hour = parseInt(moment('2019-10-04 22:23:00').format('HH'))
-			it( f.text('Should return 1 object with test == '+hour), function() {
+			const hour = dt.hour('2019-10-04 22:23:00')
+			it( f.text('Should return 1 object with test == ' + hour), function() {
 				const param = { 
 					fields: [
 						{ test: { hour: '2019-10-04 22:23:00' } }

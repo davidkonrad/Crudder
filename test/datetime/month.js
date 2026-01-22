@@ -1,13 +1,13 @@
 /**
- * crudder test
+ * Crudder test
  *
- * (c) 2019- David Konrad, <davidkonrad at gmail com>
+ * (c) 2026 - David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
 const expect = require('chai').expect
-const moment = require('moment')
+const dt = require('../lib/dateTime')
 const f = require('../lib/formatter')
 
 module.exports = function(crud) {
@@ -16,12 +16,8 @@ module.exports = function(crud) {
 
 		// month()
 		describe( f.header('month()'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { month: null } }] )") )
-				console.log( f.sql('select month() as test from test_table limit 1' ) )
-			})
-			const month = moment().month()+1 
-			it( f.text('Should return 1 object with test == '+month), function() {
+			const month = dt.month() 
+			it( f.text('Should return 1 object with test == ' + month), function() {
 				const param = { 
 					fields: [
 						{ test: { month: null } }
@@ -36,12 +32,8 @@ module.exports = function(crud) {
 
 		// month() value
 		describe( f.header('month() value'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: [{ test: { month: '2019-10-04 22:23:00' } }] )") )
-				console.log( f.sql('select month() as test from test_table limit 1' ) )
-			})
-			const month = moment('2019-10-04 22:23:00').month()+1 
-			it( f.text('Should return 1 object with test == '+month), function() {
+			const month = dt.month('2019-10-04 22:23:00') 
+			it( f.text('Should return 1 object with test == ' + month), function() {
 				const param = { 
 					fields: [
 						{ test: { month: '2019-10-04 22:23:00' } }

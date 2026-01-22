@@ -1,5 +1,5 @@
 /**
- * crudder test
+ * Crudder test
  *
  * 2026- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
@@ -20,9 +20,9 @@ module.exports = function(crud) {
 					fields: [
 							'float_value', 
 							'first_name', 
-						{ test: { sum: ':int_value' } }
+							{ test: { sum: ':int_value' } }
 					],
-				  groupBy: 'int_value', 
+					groupBy: 'int_value',
 					having: { float_value: { gt: 300 }}
 				}
 				return crud.get('test_table', {}, selectParams ).then(function(res) {
@@ -41,7 +41,7 @@ module.exports = function(crud) {
 							'first_name', 
 						{ test: { sum: ':int_value' } }
 					],
-				  groupBy: 'int_value', 
+					groupBy: 'int_value', 
 					having: { float_value: { gt: 300 }}
 				}
 				return crud.getOne('test_table', {}, selectParams ).then(function(res) {

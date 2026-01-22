@@ -1,5 +1,5 @@
 /**
- * crudder test
+ * Crudder test
  *
  * (c) 2026- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
@@ -15,7 +15,7 @@ module.exports = function(crud) {
 
 		describe( f.header('group by on field'), function() {
 			it( f.text('Should return 2 rows'), function() {
-				selectParams = { 
+				const selectParams = { 
 					groupBy: { field: 'date_value' }, 
 					fields: ['date_value', { sum_int_value: { sum: ':int_value' }} ] 
 				}

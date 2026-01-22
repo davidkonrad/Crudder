@@ -1,5 +1,5 @@
 /**
- * crudder test
+ * Crudder test
  *
  * (c) 2026- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
@@ -55,9 +55,9 @@ module.exports = function(crud) {
 				}
 				return crud.getOne('test_table', {}, selectParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
-					if (process.db_provider == 'postgresql') expect( res.kb ).to.equal('12 kB')
-					if (process.db_provider == 'mysql') expect( res.kb ).to.equal('12.06 KB')
-					if (process.db_provider == 'sqlite') expect( res.kb ).to.equal('12.06 kB')
+					if (process.db_provider === 'postgresql') expect( res.kb ).to.equal('12 kB')
+					if (process.db_provider === 'mysql') expect( res.kb ).to.equal('12.06 KB')
+					if (process.db_provider === 'sqlite') expect( res.kb ).to.equal('12.06 kB')
 				})
 			})
 		})

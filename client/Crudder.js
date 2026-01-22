@@ -754,7 +754,7 @@ const Crudder = function(p) {
 if (typeof module === 'object' && module && typeof module.exports === 'object') {
 	module.exports = Crudder
 } else {
-	window.Crudder = Crudder
+	if (window) window.Crudder = Crudder
 }
 
 }(this));

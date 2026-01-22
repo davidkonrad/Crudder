@@ -1,13 +1,13 @@
 /**
- * crudder test
+ * Crudder test
  *
- * (c) 2019- David Konrad, <davidkonrad at gmail com>
+ * (c) 2026 - David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
 const expect = require('chai').expect
-const moment = require('moment')
+const dt = require('../lib/dateTime')
 const f = require('../lib/formatter')
 
 module.exports = function(crud) {
@@ -30,8 +30,8 @@ module.exports = function(crud) {
 
 		// dayname()
 		describe( f.header('dayname()'), function() {
-			const day = moment().format('dddd')
-			it( f.text('Should return 1 object with test == '+day), function() {
+			const day = dt.dayName() // moment().format('dddd')
+			it( f.text('Should return 1 object with test == ' + day), function() {
 				const selectParams = { 
 					fields: [
 						{ test: { dayname: null } }
