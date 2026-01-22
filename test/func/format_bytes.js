@@ -17,7 +17,7 @@ module.exports = function(crud) {
 		describe( f.header('format_bytes, whereParams'), function() {
 			it( f.text('Should return 1 row with id == 2'), function() {
 				const whereParams = { 
-					where: [{ format_bytes: ':float_value', eq: '3 Bytes' }]
+					where: [{ format_bytes: ':float_value', eq: '3 bytes' }]
 				}
 				return crud.get('test_table', whereParams).then(function(res) {
 					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )

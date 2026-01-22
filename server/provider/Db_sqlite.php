@@ -59,7 +59,7 @@ class DbProvider extends DbAbstract {
 				//round if $d is less than 1024, we cannot have 3.14 Bytes anyway
 				if (is_numeric($s) && $s < 1024) $s = round($s); 
 				$precision = 2;
-				$units = [' Bytes', ' kB', ' MB', ' GB', ' TB']; 
+				$units = [' bytes', ' kB', ' MB', ' GB', ' TB']; 
 				$bytes = max($s, 0); 
 				$pow = floor(($bytes ? log($bytes) : 0) / log(1024)); 
 				$pow = min($pow, count($units) - 1); 
