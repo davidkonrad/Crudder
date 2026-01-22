@@ -56,12 +56,15 @@ class DbProvider extends DbAbstract {
 			});
 
 			$this->pdo->sqliteCreateFunction('format_bytes', function($s = null) {
+				//round if $d is less than 1024, we cannot have 3.14 Bytes anyway
+				if (is_numeric($s) && $s < 1024) $s = round($s); 
 				$precision = 2;
-				$units = [' bytes', ' kB', ' MB', ' GB', ' TB']; 
+				$units = [' Bytes', ' kB', ' MB', ' GB', ' TB']; 
 				$bytes = max($s, 0); 
 				$pow = floor(($bytes ? log($bytes) : 0) / log(1024)); 
 				$pow = min($pow, count($units) - 1); 
 				$bytes /= pow(1024, $pow);
+				Log::debug('format_bytes: '.$bytes);
 		    return round($bytes, 2).$units[$pow]; 
 			});
 
