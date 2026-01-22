@@ -175,6 +175,7 @@ const Crudder = function(p) {
 		mid: 'substr',
 		month_name: 'monthname',
 		position: 'instr',
+		char_index: 'instr',
 		pow: 'power',
 		random: 'rand',
 		substring: 'substr',

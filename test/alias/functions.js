@@ -206,6 +206,21 @@ module.exports = function(crud) {
 			})
 		})
 
+		// char_index
+		describe( f.header('char_index (for instr)'), function() {
+			it( f.text('Should return 1 object with test == 4'), function() {
+				const selectParams = { 
+					fields: [
+						{ test: { char_index: [':first_name', 'hur'] } }
+					]
+				}
+				return crud.readOne('test_table', { id: 1 }, selectParams).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( parseInt(res.test) ).to.equal(4)
+				})
+			})
+		})
+
 		// random
 		describe( f.header('random (for rand)'), function() {
 			before(function() {
