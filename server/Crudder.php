@@ -537,8 +537,13 @@ class Crudder extends DbProvider {
 						$alias = $this->fnAlias($func, $v);
 						if ($alias !== false) return $alias.' as '.$fieldName;
 						if (Symbols::isEmpty($v[0])) return $func.'() as '.$fieldName;
-						//if ($this->isField($v[0])) return $func.'('.$this->fieldOrStr($v[0]).') as '.$fieldName;
 						$param = '';
+
+						//allow comma separated string
+						if (count($v) === 1 && count(explode(',', $v[0])) > 1) {
+							$v = explode(',', $v[0]);
+						}
+
 						foreach($v as $p) {
 							if ($param !== '') $param .= ',';
 							if (Symbols::isNull($p)) {

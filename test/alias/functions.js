@@ -90,7 +90,6 @@ module.exports = function(crud) {
 					const t = res.test.split(':')
 					const ct = curTime.split(':')
 					const ms = parseInt(ct[2])
-					console.log(t, ct)
 					expect( t[0] ).to.equal( ct[0] )
 					expect( t[1] ).to.equal( ct[1] )
 					//accept 10 ms delay
@@ -223,10 +222,6 @@ module.exports = function(crud) {
 
 		// random
 		describe( f.header('random (for rand)'), function() {
-			before(function() {
-				console.log( f.code("crud.getOne('test_table', {}, { fields: ['last_name', { test: { random: 0.5 } }] })") )
-				console.log( f.sql('select last_name, random(0.5) as test from test_table limit 1' ) )
-			})
 			it( f.text('Should return 1 object with test == float > 0'), function() {
 				const selectParams = { 
 					fields: [

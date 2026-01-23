@@ -188,8 +188,9 @@ const perform = [
 	basic_tests,
 
 	// comment not needed tests out
-/*
+
 	func_tests,
+
 	structures_tests,
 	error_tests,
 	join_tests,
@@ -199,7 +200,6 @@ const perform = [
 	other_tests,
 	json_tests,
 	alias_tests,
-*/
 	datetime_tests,
 
 //	DEBUG_TESTS

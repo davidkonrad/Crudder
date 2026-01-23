@@ -1,5 +1,5 @@
 /**
- * crudder test
+ * Crudder test
  *
  * (c) 2019-  David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
@@ -15,10 +15,6 @@ module.exports = function(crud) {
 
 		// char() number
 		describe( f.header('char() number'), function() {
-			before(function() {
-				console.log( f.code("crud.readOne('test_table', {}, { fields: [{ test: { char: 65 }} ]} )") )
-				console.log( f.sql('select char(65) as test from test_table limit 1' ) )
-			})
 			it( f.text('Should return 1 object with test == A'), function() {
 				const param = { 
 					fields: [
@@ -32,12 +28,8 @@ module.exports = function(crud) {
 			})
 		})
 
-		// char() list of numbers
-		describe( f.header('char() list of numbers'), function() {
-			before(function() {
-				console.log( f.code("crud.readOne('test_table', {}, { fields: [{ test: { char: [67, 82, 85, 68, 68, 69, 82] }} ]} )") )
-				console.log( f.sql('select char(67, 82, 85, 68, 68, 69, 82) as test from test_table limit 1' ) )
-			})
+		// char() array of numbers
+		describe( f.header('char() array of numbers'), function() {
 			it( f.text('Should return 1 object with test == "CRUDDER"'), function() {
 				const param = { 
 					fields: [
@@ -53,10 +45,6 @@ module.exports = function(crud) {
 
 		// char() field
 		describe( f.header('char() field'), function() {
-			before(function() {
-				console.log( f.code("crud.readOne('test_table', { id: 2 }, { fields: [{ test: { char: ':int_value' }} ]} )") )
-				console.log( f.sql('select char(int_value) as test from test_table where id = 2' ) )
-			})
 			it( f.text('Should return 1 object with test == *'), function() {
 				const param = { 
 					fields: [
@@ -72,10 +60,6 @@ module.exports = function(crud) {
 
 		// char() null
 		describe( f.header('char() null'), function() {
-			before(function() {
-				console.log( f.code("crud.readOne('test_table', { id: 1 }, { fields: [{ test: { char: null }} ]} )") )
-				console.log( f.sql('select char(null) as test from test_table limit 1' ) )
-			})
 			it( f.text('Should return 1 object with test == ""'), function() {
 				const param = { 
 					fields: [

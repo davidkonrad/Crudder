@@ -1,5 +1,5 @@
 /**
- * crudder test
+ * Crudder test
  *
  * (c) 2024- David Konrad, <davidkonrad at gmail dot com>
  * @license MIT (https://opensource.org/licenses/MIT)
@@ -34,6 +34,21 @@ module.exports = function(crud) {
 				const param = { 
 					fields: [
 						{ test: { coalesce: [null, ':int_value', 47] }}
+					]
+				}
+				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
+					if (res && res.failed || res.error) console.log( f.error( JSON.stringify(res) ) )
+					expect( parseInt(res.test) ).to.equal(42)
+				})
+			})
+		})
+
+		// coalesce comma separated string
+		describe( f.header('coalesce() comma separated string'), function() {
+			it( f.text('Should return 1 object with test == "42"'), function() {
+				const param = { 
+					fields: [
+						{ test: { coalesce: 'null,null,:int_value,47' }}
 					]
 				}
 				return crud.getOne('test_table', { id: 1 }, param).then(function(res) {
