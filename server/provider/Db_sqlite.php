@@ -251,6 +251,12 @@ class DbProvider extends DbAbstract {
 					: "strftime('%d', ".$this->fieldOrStr($p[0]).")";
 				break;
 
+			case 'dayofyear' :
+				return Symbols::isNull($p[0])
+					? "strftime('%j', date('now', 'localtime'))"
+					: "strftime('%j', ".$this->fieldOrStr($p[0]).")";
+				break;
+
 			case 'date':
 				return isset($p[0]) && $p[0] === 'now'
 					? "date('now', 'localtime')"

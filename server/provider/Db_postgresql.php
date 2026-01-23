@@ -193,6 +193,12 @@ SQL;
 					: "extract(".$fn." from ".$this->fieldOrStr($p[0])."::date)";
 				break;
 
+			case 'dayofyear':
+				return Symbols::isNull($p[0])
+					? "extract(doy from current_date)"
+					: "extract(doy from ".$this->fieldOrStr($p[0])."::date)";
+				break;
+
 			case 'weekday':
 				return Symbols::isNull($p[0])
 					? "extract(isodow from current_date)"

@@ -234,6 +234,7 @@ class DbProvider extends DbAbstract {
 			case 'minute':
 			case 'hour':
 			case 'day':
+			case 'dayofyear' :
 			case 'dayname':
 			case 'month':
 			case 'monthname':

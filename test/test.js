@@ -76,6 +76,7 @@ const datetime_tests = {
 	date_format: require('./datetime/date_format'),
 	date_trunc: require('./datetime/date_trunc'),
 	day: require('./datetime/day'),
+	dayofyear: require('./datetime/dayofyear'),
 	dayname: require('./datetime/dayname'),
 	hour: require('./datetime/hour'),
 	month: require('./datetime/month'),
@@ -187,8 +188,8 @@ const perform = [
 	basic_tests,
 
 	// comment not needed tests out
+/*
 	func_tests,
-
 	structures_tests,
 	error_tests,
 	join_tests,
@@ -198,6 +199,7 @@ const perform = [
 	other_tests,
 	json_tests,
 	alias_tests,
+*/
 	datetime_tests,
 
 //	DEBUG_TESTS

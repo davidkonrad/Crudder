@@ -44,6 +44,12 @@ module.exports = {
 		return new Date().toLocaleDateString('en-US', { weekday: 'long' })
 	},
 
+	//day number of year
+	dayOfYear: function(d) {
+		const date = d ? new Date(d) : new Date()
+		return (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 0)) / 24 / 60 / 60 / 1000
+	},
+
 	//current hour
 	hour: function(d) {
 		return d ? new Date(d).getHours() : new Date().getHours()

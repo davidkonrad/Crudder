@@ -492,6 +492,7 @@ class Crudder extends DbProvider {
 					case 'curtime':
 					case 'dayname':
 					case 'day':
+					case 'dayofyear' :
 					case 'floor':
 					case 'format_bytes':
 					case 'group_concat':

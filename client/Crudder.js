@@ -143,6 +143,7 @@ const Crudder = function(p) {
 		date_trunc: [']', ']'],
 		day: [']', '~'],
 		dayname: [']', '*'],
+		dayofyear: [']', '\\'],
 		hour: [']', '&'],
 		minute: [']', '#'],
 		month: [']', '='],

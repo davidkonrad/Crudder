@@ -81,6 +81,7 @@ define('Func', serialize(array(
 	'date_trunc' => array(']', ']'),
 	'day' => array(']', '~'),
 	'dayname' => array(']', '*'),
+	'dayofyear' => array(']', '\\'),
 	'hour' => array(']', '&'),
 	'minute' => array(']', '#'),
 	'month' => array(']', '='),
