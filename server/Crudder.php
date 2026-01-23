@@ -541,7 +541,7 @@ class Crudder extends DbProvider {
 
 						//allow comma separated string
 						if (count($v) === 1 && count(explode(',', $v[0])) > 1) {
-							$v = explode(',', $v[0]);
+							$v = array_map('trim', explode(',', $v[0]));
 						}
 
 						foreach($v as $p) {
