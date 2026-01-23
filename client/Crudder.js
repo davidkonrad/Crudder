@@ -596,7 +596,12 @@ const Crudder = function(p) {
 				const debug = Object.assign({}, data)
 				debug.__debug_sql = true
 				return process(debug, true).then(function(res) {
-					console.log(res.sql ? res.sql : '<No SQL provided>')
+					const sql = res.sql ? res.sql : '<No SQL provided>'
+					if (typeof _console_sql === 'function') {
+						_console_sql(sql)
+					} else {
+						console.log(sql)
+					}
 					resolve(process(data))
 				})
 			} else {
