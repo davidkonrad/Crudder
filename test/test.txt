@@ -1,0 +1,1149 @@
+
+> crudder-test@0.2.0 test
+> mocha -
+
+ Crudder test 0.2.0
+
+
+  connect
+    ...
+<No SQL provided>
+    db_provider: mysql
+    scheduled tests: 110
+    tests total: 107
+    functions total: 83
+      ✔  (130ms)
+
+   reset test tables 
+    Truncate tables and restart autoincrement
+<No SQL provided>
+      ✔ Should return { success: true, ... } (47ms)
+
+   populate test data 
+    insert() #1
+insert into `test_table` (`first_name`,`last_name`,`date_value`) values ("Arthur", "Dent", "1942-12-12 12:42:42")
+      ✔ Should return 1 object with insertRecord == 1
+    insert() #2
+insert into `test_table` (`first_name`,`last_name`,`int_value`,`float_value`) values ("John", "Doe", "13", "3.14")
+      ✔ Should return 1 object with insertRecord == 2
+    insert() #3
+insert into `test_table` (`first_name`,`last_name`,`int_value`,`float_value`) values ("Arthur     ", "     Dent", "105", NULL)
+      ✔ Should return 1 object with insertRecord == 3
+    update()
+      ✔ Should return recordsUpdated == 1
+    get() without params
+select * from `test_table`
+      ✔ Should return 3 rows
+    get() with expression
+select * from `test_table` where id > "2"
+      ✔ Should return 1 row
+    getOne() with no param
+select * from `test_table` limit 1
+      ✔ Should return 1 object with last_name present
+    getOne() with param
+select * from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with last_name == Dent
+
+   populate rel_table 
+    insert #1
+insert into `rel_table` (`table_id`,`text_value`) values ("1", "Related to test_table id #1")
+      ✔ Should return object with insertRecord == 1
+    insert #2-4
+insert into `rel_table` (`table_id`,`text_value`) values ("2", "Related to test_table id #2")
+insert into `rel_table` (`table_id`,`text_value`) values ("2", "2th to relate to test_table id #2")
+insert into `rel_table` (`table_id`,`text_value`) values (NULL, "#4, answers to no one ...")
+      ✔ Insert 3 records,- last one should return insertRecord == 4 (90ms)
+
+   populate json_table 
+    insert #1 object
+insert into `json_table` (`table_id`,`json`) values ("1", "{\"qwerty\":\"Test\"}")
+      ✔ Should return object with insertRecord == 1
+    insert #2 array
+insert into `json_table` (`table_id`,`json`) values ("1", "{\"name\":\"second record\",\"values\":[{\"key1\":\"value 1\"},{\"key2\":\"value 2\"},{\"key3\":\"value 3\"}]}")
+      ✔ Should return object with insertRecord == 2
+
+   delete 
+    delete()
+insert into `test_table` (`first_name`,`last_name`) values ("delete", "me")
+delete from `test_table` where `id`="4"
+      ✔ Should return 1 object with recordsDeleted == 1
+    delete using illegal { key: value }
+insert into `test_table` (`first_name`,`last_name`) values ("delete", "me")
+<No SQL provided>
+      ✔ Should return 1 object with { failed: "deleteError"}
+    delete using where clause
+delete from `test_table` where `id`="5"
+insert into `test_table` (`first_name`,`last_name`) values ("delete", "me")
+delete from `test_table` where first_name="delete"
+      ✔ Should return 1 object with recordsDeleted == 1
+
+   update tests 
+    update() with missing id or where clause
+      ✔ Should return { failed : "updateError", message: ... }
+    update() with where 1=1
+      ✔ Should return either { failed: "updateError"..} or { recordsUpdated: 0 }
+
+   coalesce 
+    coalesce() fixed array
+select coalesce(NULL,NULL,"47") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == "47"
+    coalesce() field
+select coalesce(NULL,`int_value`,"47") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == "42"
+    coalesce() comma separated string
+select coalesce(NULL,NULL,`int_value`,"47") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == "42"
+
+   find_in_set 
+    find_in_set, char, comma separated list
+select find_in_set("B", "A,B,C") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 2
+    find_in_set, number, comma separated list
+select find_in_set("3", "1,2,3,4,5,6,7,8,9") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 3
+    find_in_set, field, comma separated list of numbers
+select find_in_set(`id`, "1,2,3,4,5,6,7,8,9") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 1
+    find_in_set, field, comma separated list
+select find_in_set(`first_name`, "Joe,Elvira,Pia,Xi,Adam,Arthur,John") as `test` from `test_table` where `id`="2" limit 1
+      ✔ Should return 1 object with test == 7
+    find_in_set, field, array of values
+select find_in_set(`first_name`, "Joe,Elvira,Pia,Xi,Adam,Arthur,John") as `test` from `test_table` where `id`="2" limit 1
+      ✔ Should return 1 object with test == 7
+
+   md5 
+    md5() string
+select `last_name`,md5("ABC") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 902fbdd2b1df0c4f70b4a5d23525e932
+    md5() field
+select `first_name`,md5(`last_name`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 1e6b6bee897669371aace9d2c81fad3a
+
+   format_bytes 
+    format_bytes, whereParams
+select * from `test_table` where format_bytes(`float_value`) = "3 bytes"
+      ✔ Should return 1 row with id == 2
+    format_bytes, whereParams no match
+select * from `test_table` where format_bytes(`float_value`) = "47 Bytes"
+      ✔ Should return 0 rows with id == 2
+    format_bytes, field and values
+select format_bytes(`int_value`) as `test`,format_bytes("123") as `bytes`,format_bytes("12345") as `kb`,format_bytes("12345678") as `mb`,format_bytes("123456789123") as `gb` from `test_table` limit 1
+      ✔ Should return 1 object with kb == "12 kB"
+
+   max 
+    max() field
+select max(`int_value`) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 105
+
+   min 
+    min() field
+select min(`int_value`) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 13
+    min() null
+select min() as `test` from `test_table` limit 1
+      ✔ Should return 1 object with { error: msg }
+
+   sum 
+    sum() field
+select sum(`int_value`) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 42
+
+   and, or tests 
+    simple and
+select * from `test_table` where `first_name`="John" and `last_name`="Dent"
+      ✔ Should return 0 rows
+    simple or
+select * from `test_table` where `first_name`="John" or `last_name`="Dent"
+      ✔ Should return 2 rows
+    simple where
+select * from `test_table` where monthname(`date_value`) = "December"
+      ✔ Should return 1 row
+
+   count() tests 
+    count() on table
+select count(*) as `count` from `test_table`
+      ✔ Should return 1 object with count == 3
+    count() on table with criterias
+select count(*) as `count` from `test_table` where last_name like "%Dent%"
+      ✔ Should return 1 object with count == 2
+    count() on table with bad criterias
+select count(*) as `count` from `test_table` where no_field like "%Dent%"
+      ✔ Should return 1 object with error message
+    count() on specific field
+select count(first_name) as `count` from `test_table`
+      ✔ Should return 1 object with count == 3
+    count() on specific field with distinct
+select distinct count(distinct date_value) as `count` from `test_table`
+      ✔ Should return 1 object with count == 1
+
+   describe 
+    describe() `test_table` 
+describe `test_table`
+      ✔ Should return 6 rows
+    describe() none existing table
+describe `imaginary_table`
+      ✔ Should return object with describeError == message
+
+   get() tests 
+    get, empty dataset should always return empty array
+select `float_value`,`first_name`,sum(`int_value`) as `test` from `test_table` group by int_value having (float_value > "300")
+      ✔ Should return empty array (41ms)
+    getOne, empty dataset should always return empty object
+select `float_value`,`first_name`,sum(`int_value`) as `test` from `test_table` group by int_value having (float_value > "300") limit 1
+      ✔ Should return empty object
+    get distinct
+select distinct trim(`first_name`) as `firstname` from `test_table`
+      ✔ Should return 2 rows
+
+   groupBy tests 
+    group by on field
+select `date_value`,sum(`int_value`) as `sum_int_value` from `test_table` group by date_value
+      ✔ Should return 2 rows (39ms)
+
+   having tests 
+    having, condition on same field as groupBy
+select `int_value`,sum(`int_value`) as `test` from `test_table` group by int_value having (int_value > "15") limit 1
+      ✔ Should return 2 rows with first row having int_value == 42
+    having, condition on other field than groupBy
+select `float_value`,`date_value`,sum(`int_value`) as `test` from `test_table` group by int_value having (float_value > "3") limit 1
+      ✔ Should return 2 rows with first row having test == 13
+    having, condition on other field than multiple groupBy
+select `float_value`,`date_value`,sum(`int_value`) as `test` from `test_table` group by int_value,float_value,date_value having (float_value > "3") limit 1
+      ✔ Should return 2 rows with first row having test == 13
+
+   limit, offset tests 
+    limit 2
+select * from `test_table` order by id limit 2
+      ✔ Should return 2 rows with first row having last_name == "Dent" (40ms)
+    limit 1, offset 1
+select * from `test_table` order by id limit 1 offset 1
+      ✔ Should return 1 row with last_name == "Doe"
+
+   order by tests 
+    order by on field string
+select * from `test_table` order by int_value
+      ✔ Should return 3 rows with first row having int_value == 13
+    order by literal { field: "field", order: "order" }
+select * from `test_table` order by int_value desc
+      ✔ Should return 3 rows with first row having int_value == 105
+    order by literal simple { field: order }
+select * from `test_table` order by first_name desc
+      ✔ Should return 3 rows with first row having first_name == "John"
+    order by, multiple fields
+select * from `test_table` order by int_value ASC,first_name DESC
+      ✔ Should return 3 records with first row having first_name == "John"
+
+   prepared 
+    prepared() TestHello()
+<No SQL provided>
+      ✔ Should return object { "hello": "world" } 
+    prepared() TestBool()
+<No SQL provided>
+      ✔ Should return object { "TestBool": true }  (38ms)
+    prepared() none existing function
+<No SQL provided>
+      ✔ Should return object { failed: prepared } 
+    prepared() TestParam()
+<No SQL provided>
+      ✔ Should return object { "id": "42" } 
+    prepared() TestParam() with missing / bad param
+<No SQL provided>
+      ✔ Should return object with id = false 
+    prepared() TestAPIa(), return SQL statement
+<No SQL provided>
+      ✔ Should return row with { "first_name": "Arthur", "last_name": "Dent" }
+    prepared() TestAPIb(), return SQL API result
+<No SQL provided>
+      ✔ Should return row with { "first_name": "Arthur", "last_name": "Dent" }
+    prepared() TestNoOutputOrReturn
+<No SQL provided>
+      ✔ Should return row with { TestNoOutputOrReturn: 'Not set' }
+
+   tables 
+    get tables info from database 
+select * from information_schema.tables where table_schema = "crudder_test"
+      ✔ Should return 3 rows
+
+   Missing or wrong expr (operators) 
+    bad (none-existing) operator alias { xyz: 2 }
+<No SQL provided>
+      ✔ Should return { parseError: "Bad operator definition .." }
+    bad (uppercase) operator alias { EQ: 2 } 
+<No SQL provided>
+      ✔ Should return { parseError: "Bad operator definition .." }
+
+   Bad join definitions 
+    missing table definition
+<No SQL provided>
+      ✔ Should return { parseError: "join: a `table` is required .." }
+    bad join definition, on is not an array with two items
+<No SQL provided>
+      ✔ Should return { parseError: "join: `on` must be an array .." }
+    bad join definition, neither on or using are defined 
+<No SQL provided>
+      ✔ Should return { parseError: "join: `on` or `using` required .." }
+
+   Bad function definitions 
+    use imaginary "echo()" func in field def
+<No SQL provided>
+      ✔ Should return { parseError: "Bad field definition .." } 
+
+   join 
+    basic join 
+select main.*, j1.* from `test_table` as main 
+join rel_table as j1 on main.id = j1.table_id 
+      ✔ Should return 3 rows
+    join with field alias
+select substr(`first_name`,"1","3") as `test`, main.`last_name`, j1.* from `test_table` as main 
+join rel_table as j1 on main.id = j1.table_id 
+      ✔ Should return 3 rows
+    multiple join
+select substr(`first_name`,"1","3") as `test`, main.`last_name`, j1.`text_value`, j2.`json` from `test_table` as main 
+join rel_table as j1 on main.id = j1.table_id 
+join json_table as j2 on main.id = j2.table_id 
+      ✔ Should return 2 rows with forst row having json == {"qwerty":"Test"}
+
+   cross join 
+    Basic cross join 
+select main.*, cj1.* from `test_table` as main 
+cross join rel_table as cj1
+      ✔ Should return 12 rows
+
+   left join 
+    Basic left join 
+select main.*, lj1.* from `test_table` as main 
+left join rel_table as lj1 on main.id = lj1.table_id 
+      ✔ Should return 4 rows
+    Multiple left joins 
+select main.*, lj1.`text_value`, lj2.`table_id` from `test_table` as main 
+left join rel_table as lj1 on main.id = lj1.table_id 
+left join rel_table as lj2 on main.id = lj2.table_id 
+      ✔ Should return 6 rows
+    left join with field definitions
+select main.`first_name`, main.`last_name`, lj1.`table_id`, lj1.`text_value` from `test_table` as main 
+left join rel_table as lj1 on main.id = lj1.table_id 
+      ✔ Should return 4 rows
+    left join with where clause and field definitions
+select main.`first_name`, main.`last_name`, lj1.`table_id`, lj1.`text_value` from `test_table` as main 
+left join rel_table as lj1 on main.id = lj1.table_id  where main.`last_name`="Doe"
+      ✔ Should return 2 row
+    left outer join with where clause
+select main.`first_name`, main.`last_name`, loj1.`table_id`, loj1.`text_value` from `test_table` as main 
+left outer join rel_table as loj1 on main.id = loj1.table_id  where main.last_name like "D%"
+      ✔ Should return 3 rows
+    left join with where clause and order by
+select main.`first_name`, main.`last_name`, lj1.`table_id`, lj1.`text_value` from `test_table` as main 
+left join rel_table as lj1 on main.id = lj1.table_id  where main.last_name like "D%" order by first_name desc
+      ✔ Should return 3 rows and first row first_name should start with "J"
+
+   right join 
+    generic right join 
+select main.*, rj1.* from `test_table` as main 
+right join rel_table as rj1 on main.id = rj1.table_id 
+      ✔ Should return 4 rows
+    right join with where clause
+select main.*, rj1.* from `test_table` as main 
+right join rel_table as rj1 on main.id = rj1.table_id  where main.`last_name`="Doe"
+      ✔ Should return 2 row
+
+   inner join 
+    inner join 
+select main.*, ij1.* from `test_table` as main 
+inner join rel_table as ij1 on main.id = ij1.table_id 
+      ✔ Should return 3 rows
+    inner join with fields def (array)
+select main.*, ij1.`text_value` from `test_table` as main 
+inner join rel_table as ij1 on main.id = ij1.table_id 
+      ✔ Should return 3 rows with first row having text_value == "Related to test_table id #1"
+    inner join with fields def (array, alias)
+select main.*, ij1.`text_value` as `alias_value` from `test_table` as main 
+inner join rel_table as ij1 on main.id = ij1.table_id 
+      ✔ Should return 3 rows with first row having alias_value == "Related to test_table id #1"
+    inner join with fields def (object, alias)
+select main.*, ij1.`text_value` as `alias_value` from `test_table` as main 
+inner join rel_table as ij1 on main.id = ij1.table_id 
+      ✔ Should return 3 rows with first row having alias_value == "Related to test_table id #1"
+
+   eq 
+    eq =
+select * from `test_table` where first_name = "John"
+      ✔ Should return 1 row
+
+   not 
+    not <> value
+select * from `test_table` where first_name <> "John"
+      ✔ Should return 1 row
+    not <> null
+select * from `test_table` where float_value is not null
+      ✔ Should return 2 rows
+
+   like 
+    like value
+select * from `test_table` where first_name like "J%"
+      ✔ Should return 1 row
+
+   not like 
+    not like
+select * from `test_table` where float_value not like "j%"
+      ✔ Should return 2 rows
+
+   gte 
+    gte >=
+select * from `test_table` where float_value >= "-42.42"
+      ✔ Should return 2 rows
+
+   gt 
+    gt >
+select * from `test_table` where float_value > "3"
+      ✔ Should return 1 row
+
+   lte 
+    lte <=
+select * from `test_table` where float_value <= "-1"
+      ✔ Should return 1 row
+
+   lt 
+    lt <
+select * from `test_table` where float_value < "10"
+      ✔ Should return 2 rows
+
+   between 
+    between and
+select * from `test_table` where float_value between "-100" and "0"
+      ✔ Should return 1 row
+    between and (bad reverse)
+select * from `test_table` where float_value between "0" and "-100"
+      ✔ Should return 0 rows
+    between in where clause
+select * from `test_table` where year(`date_value`) between "1941" and "1943"
+      ✔ Should return 1 row
+
+   in 
+    in
+select * from `test_table` where last_name in ("Dent","Doe")
+      ✔ Should return 2 rows
+
+   not in 
+    not in
+select * from `test_table` where first_name not in ("John","David")
+      ✔ Should return 2 rows
+
+   is 
+    is
+select * from `test_table` where date_value is null
+      ✔ Should return 2 rows
+
+   is not 
+    is not
+select * from `test_table` where date_value is not null
+      ✔ Should return 1 row
+
+   regexp 
+    regexp pattern
+select * from `test_table` where last_name regexp "e$"
+      ✔ Should return 1 row
+
+   multiple exprs 
+    like, gt
+select * from `test_table` where first_name like "%Arthur%" and int_value > "50"
+      ✔ Should return 1 row
+
+   ascii 
+    ascii() value
+select ascii("abc") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 97
+    ascii() field
+select ascii(`first_name`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 65
+    ascii() null
+select ascii("") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 0
+
+   char 
+    char() number
+select char("65") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == A
+    char() array of numbers
+select char("67","82","85","68","68","69","82") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == "CRUDDER"
+    char() field
+select char(`int_value`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == *
+    char() null
+select "" as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == ""
+
+   char_length 
+    char_length() string
+select `last_name`,char_length("abcdefghi") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 9
+    char_length() field
+select char_length(`last_name`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 4
+
+   concat 
+    concat() strings
+select `last_name`,concat("a","b","c") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == abc
+    concat() field and string
+select `last_name`,concat("Mr. ",`first_name`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == Mr. Arthur
+    concat() illegal field and string
+select `last_name`,concat("Mr. ",`illegal_field`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with { error: msg }
+    concat() multiple fields and strings
+select concat("Mr. ",`first_name`," ",`last_name`," is ","a"," ","hitchhiker") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == Mr. Arthur Dent is a hitchhiker
+
+   group_concat 
+    group_concat() on field
+select group_concat(`id`) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == "1,2,3"
+    group_concat() separator
+select group_concat(`id` SEPARATOR "---") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == "1---2---3"
+    group_concat() without value / null
+select force_error() as `test` from `test_table` limit 1
+      ✔ Should return error message
+
+   initcap 
+    initcap() string
+select initcap("the quick brown fox jumps over the lazy dog") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == "The Quick Brown Fox Jumps Over The Lazy Dog"
+    initcap() field
+select initcap(`text_value`) as `test` from `rel_table` where `id`="4" limit 1
+      ✔ Should return 1 object with test == "#4, Answers To No One ..."
+
+   instr 
+    instr() string, search
+select instr("crudder", "der") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 5
+    instr() field, search
+select instr(`first_name`, "hur") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 4
+
+   left 
+    left() string
+select `last_name`,left("abcdefghij", "3") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == abc
+
+   length 
+    length() string
+select `last_name`,length("abcdefghi") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 9
+    length() field
+select `last_name`,length(`first_name`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 6 
+
+   lower 
+    lower() string
+select `last_name`,lower("ABC") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == "abc"
+    lower() on field
+select `first_name`,lower(`last_name`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == dent
+
+   lpad 
+    lpad() string
+select `first_name`,lpad("ABC", 10, ".") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == .......ABC
+    lpad() field
+select `first_name`,lpad(`last_name`, 10, ".") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == ......Dent
+    lpad() null
+select `first_name`,`|test\:=NULL` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with { failed : msg }
+
+   ltrim 
+    ltrim() string
+select `last_name`,ltrim("   abc  ") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == abc
+    ltrim() with pattern
+select `last_name`,trim(leading "@" from "@@@abc") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == abc
+
+   replace 
+    replace() string
+select `last_name`,replace("replace", "replace", "done") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == done
+    replace() on field
+select `last_name`,replace(`first_name`, "Arthur", "𝐀𝐫𝐭𝐡𝐮𝐫") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 𝐀𝐫𝐭𝐡𝐮𝐫
+
+   reverse 
+    reverse() string
+select reverse("abc") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == cba
+    reverse() field
+select reverse(`first_name`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == ruhtrA
+    reverse() null value
+select reverse("") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == ""
+
+   right 
+    right() string
+select `last_name`,right("abcdefghij", "3") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == hij
+
+   rpad 
+    rpad() field
+select `first_name`,rpad(`last_name`, 10, ".") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == Dent......
+
+   rtrim 
+    rtrim() string
+select `last_name`,rtrim("abc  ") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == abc
+    rtrim() with pattern
+select `last_name`,trim(trailing "@" from "abc@@@") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == abc
+
+   strcmp 
+    strcmp() two identical static strings
+select strcmp("test", "test") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 0
+    strcmp() two different static strings
+select strcmp("test", "crudder") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 1
+    strcmp() compare field and static string
+select strcmp(`first_name`, "Arthur") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 0
+    strcmp() compare two fields
+select strcmp(`first_name`, `last_name`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == -1
+
+   substr 
+    substr() string
+select `first_name`,substr("abcdefghi","1","5") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == abcde
+    substr() field
+select `last_name`,substr(`first_name`,"2","4") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == Art
+    substr() field 1 param
+select `last_name`,substr(`first_name`,"2") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == Art
+    substr() alias substring() on field
+select substr(`first_name`,"1","3") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == Art
+    substr() in where clause
+select `first_name`,`last_name` from `test_table` where substr(`first_name`,"1","2") <> "Jo"
+      ✔ Should return 2 rows
+
+   trim 
+    trim() string
+select `last_name`,trim("   abc   ") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == abc
+    trim() with pattern
+select `last_name`,trim(both "@" from "@@@abc@@@") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == abc
+    trim() field
+select trim(`last_name`) as `test` from `test_table` where `id`="3" limit 1
+      ✔ Should return 1 object with test == Dent
+
+   upper 
+    upper() string
+select `last_name`,upper("abc") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == "ABC"
+    upper() on field
+select `last_name`,upper(`last_name`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == DENT
+
+   abs 
+    abs() value
+select `last_name`,abs("-42") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 42
+    abs() field
+select abs(`float_value`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 42.42 
+    abs() function
+select abs(-pi()) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test ~~ 3.1415 
+
+   avg 
+    avg() on field
+select `first_name`,avg(`int_value`) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test > 53.3 and < 53.4
+
+   ceiling 
+    ceiling() number
+select ceiling("42.42") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 43
+    ceiling() illegal string
+select ceiling("abc") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == { error: msg } 
+    ceiling() field
+select ceiling(`float_value`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == -42
+    ceiling() illegal field
+select ceiling(`illegal_field`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return object with { error: msg }
+    ceiling() null value
+select ceiling() as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return object with { error: msg }
+
+   count 
+    count() field
+select `first_name`,count(`float_value`) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 2
+    count() *
+select `first_name`,count("*") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 3
+
+   floor 
+    floor() number
+select floor("42.42") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 42
+    floor() illegal string
+select floor("abc") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 0
+    floor() field
+select floor(`float_value`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == -43
+
+   mod 
+    mod() value, divisor
+select `first_name`,mod("100", "42") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 16
+    mod() field, divisor
+select `first_name`,mod(`int_value`, "5") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 2
+
+   pi 
+    pi()
+select pi() as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test.substring(0,6) == 3.1415
+
+   power 
+    power() value, exponent
+select `last_name`,power("3", "3") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 27
+    power() field, exponent
+select power(`int_value`, "3") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 74088
+    power() "field", no exponent
+select power(`int_value`) as `test` from `test_table` where `id`="2" limit 1
+      ✔ Should return 1 object with { error: msg }
+    power() [field], no exponent
+select power(`int_value`) as `test` from `test_table` where `id`="2" limit 1
+      ✔ Should return 1 object with { error: msg }
+    power() null
+select power("NULL") as `test` from `test_table` where `id`="2" limit 1
+      ✔ Should return 1 object with { error: msg }
+
+   rand 
+    rand()
+select `last_name`,rand() as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test = float > 0
+    rand() with seed
+select `last_name`,rand("0.5") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test = float > 0
+
+   round 
+    round() value
+select `last_name`,round("42.42") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 42
+    round() with precision
+select `last_name`,round("42.42424242", "3") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 42.424
+    round() a field with precision
+select round(`float_value`, "1") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == -42.4
+    round() null
+select round("NULL") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 0
+    round() string value
+select round("abc") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 0
+
+   sign 
+    sign() value
+select sign("42.42") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 1
+    sign() illegal value
+select forcerror() as `test` from `test_table` limit 1
+      ✔ Should return 1 object with { error: msg }
+    sign() field
+select sign(`float_value`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == -1
+
+   sqrt 
+    sqrt() value
+select `last_name`,sqrt("16") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 4
+    sqrt() field
+select sqrt(`int_value`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test ~6
+
+   truncate 
+    truncate() value, decimal
+select truncate("3.141592653589793", "3") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 3.141
+    truncate() null
+select truncate("NULL") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with { error: message }
+
+   Various NULL updates 
+    update field to null (using 'null' string)
+select * from `test_table` where `id`="3" limit 1
+      ✔ Should update the field to NULL
+    update field to null (using javascript type null)
+select * from `test_table` where `id`="2" limit 1
+      ✔ Should update the field to NULL
+
+   use native functions as params 
+    datediff, curdate() as param
+select datediff(`date_value`, curdate()) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == -30358
+    datediff, now() as param
+select datediff(`date_value`, now()) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == -30358
+
+   field definitions (selectParams) 
+    really odd alias name, treated different in different databases
+select `first_name`,sqrt("4") as `%¤! _ ` from `test_table` limit 1
+      ✔ Should return { error: message } or valid dataset
+    legal field definition with number as alias name
+select `first_name`,sqrt("4") as `42` from `test_table` limit 1
+      ✔ Should return { error: message } or valid dataset 
+    legal field definition with typical reserved words as alias name
+select `first_name`,sqrt("4") as `SELECT` from `test_table` limit 1
+      ✔ Should return { error: message } or valid dataset
+
+   good, bad and ugly field definitions (selectparams) 
+    basic field alias, a as b
+select `first_name` as `test`,`last_name` from `test_table` where `id`="1" limit 1
+      ✔ Should return object with test == Arthur
+    field aliases
+select `first_name` as `firstName`,`last_name` as `lastName`,concat(`first_name`," ",`last_name`) as `fullName` from `test_table` where `id`="1" limit 1
+      ✔ Should return one object with firstName = Arthur, fullName = Arthur Dent ..
+    field alias in unicode, i.e table.アーサー
+select `first_name`,sqrt("4") as `アーサー` from `test_table` limit 1
+      ✔ Should return object { error: message } 
+
+   Structured meaninglessness 
+    celing, floor, abs, substr, field, reverse
+select ceiling("42.42") as `a`,floor("42.42") as `b`,abs("-99.99") as `c`,substr("abcdefghij","1","3") as `d`,`first_name`,reverse(`last_name`) as `e` from `test_table` where `id`="1" limit 1
+      ✔ Should return object as {a:"43", b:"42", c:"99.99", d:"abc", first_name:"Arthur", e:"tneD" }
+
+   try test some SQL injection attempts 
+    drop table in where
+select * from `test_table` where `id`="1; DROP TABLE test_table; --;" limit 1
+select * from `test_table` where `id`="1"
+      ✔ Should return 1 row
+    drop table in where
+select * from `test_table` where `id`=";DROP TABLE test_table;" limit 1
+select * from `test_table` where `id`="1"
+      ✔ Should return 1 row
+    drop table in where
+select * from `test_table` where `id`="\'; DROP TABLE test_table; --;" limit 1
+select * from `test_table` where `id`="1"
+      ✔ Should return 1 row
+
+   delete, catch all positive 
+    delete() no params
+<No SQL provided>
+      ✔ Should return 1 object with { failed: "deleteError"} 
+    delete() 1 = 1
+delete from `test_table` where 1="1"
+      ✔ Should return 1 object { failed: "deleteError"} or { recordsDeleted: 0 } 
+    delete() 1 = 2
+delete from `test_table` where 1="2"
+      ✔ Should return 1 object { recordsDeleted: 0 } 
+    delete() a = true
+delete from `test_table` where a="true"
+      ✔ Should return 1 object with { failed: "deleteError"} 
+    delete() 1 = true
+delete from `test_table` where 1="true"
+      ✔ Should return 1 object with { recordsDeleted: 0 } 
+    delete() false = false
+delete from `test_table` where false="false"
+      ✔ Should return 1 object with { failed: "deleteError"} 
+    delete() null = null
+delete from `test_table` where null="null"
+      ✔ Should return 1 object { failed: "deleteError"} 
+
+   json_extract 
+    json_extract, whereParams
+select `json` as `test` from `json_table` where json_unquote(json_extract(`json`, '$.qwerty')) = "Test" limit 1
+      ✔ Should return 1 object with test == "{"qwerty":"Test"}"
+    json_extract value from object
+select json_unquote(json_extract(`json`, '$.qwerty')) as `test` from `json_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == "Test"
+
+   function aliases 
+    average (for avg)
+select `first_name`,avg(`int_value`) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test > 53.3 and < 53.4
+    ceil (for ceiling)
+select ceiling(`float_value`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == -42
+    character_length (for char_length)
+select char_length(`last_name`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 4
+    current_date (for curdate)
+select curdate() as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 2026-01-23
+    current_time (for curtime)
+select curtime() as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 21:19:23
+    current_timestamp (for now)
+select now() as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == a timestamp
+    day_name (for dayname)
+select dayname(localtimestamp()) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == Friday
+    extract (for datediff)
+select datediff(`date_value`, "1942-12-12") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 0
+    lcase (for lower)
+select lower(`last_name`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == dent
+    mid (for substr)
+select substr(`first_name`,"1","3") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == Art
+    month_name (for monthname)
+select monthname(`date_value`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object test == December
+    position (for instr)
+select instr(`first_name`, "hur") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 4
+    char_index (for instr)
+select instr(`first_name`, "hur") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 4
+    random (for rand)
+select `last_name`,rand("0.5") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == float > 0
+    string_agg (for group_concat)
+select group_concat(`id`) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == "1,2,3"
+    substring (for substr)
+select substr(`first_name`,"1","3") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == Art
+    trunc (for truncate)
+select truncate("1.23456789", "1") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 1.2
+    ucase (for upper)
+select upper(`last_name`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == DENT
+
+   method aliases 
+    select (for get)
+select * from `test_table` where first_name like "%A%" and last_name like "%D%"
+      ✔ Should return array with length == 2
+
+   curdate 
+    curdate()
+select `first_name`,curdate() as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 2026-01-23
+
+   curtime 
+    curtime()
+select `first_name`,curtime() as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 21:19:23
+
+   date 
+    date() value
+select `first_name`,date("1913-03-13 03:03:03") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 1913-03-13
+    date("now")
+select `first_name`,curdate() as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 2026-01-23
+    date() field
+select `first_name`,date(`date_value`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 1942-12-12
+
+   datediff 
+    datediff() field, same date
+select datediff(`date_value`, "1942-12-12") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 0
+    datediff() field, same date
+select datediff(`date_value`, "1942-12-11") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 1
+    datediff() field, same date
+select datediff(`date_value`, "1942-12-13") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == -1
+    datediff() field, before date
+select datediff(`date_value`, "1941-12-12") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 365
+    datediff() field, after date
+select datediff(`date_value`, "1943-12-12") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == -365
+    datediff() field as second param, before date
+select datediff("1941-12-12", `date_value`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == -365
+    datediff() from, to
+select datediff("2017-01-01", "2016-12-24") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 8
+
+   date_format 
+    date_format() string
+select `last_name`,date_format("2019-10-04 22:23:00", "%Y/%m/%d") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 2019/10/04
+    date_format() field
+select `last_name`,date_format(`date_value`, "%d %c %Y") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 12 12 1942
+
+   date_trunc 
+    date_trunc year on string
+select date_format("2020-10-04 22:23:00", "%Y-01-01 00:00:00") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 2020-01-01 00:00:00
+    date_trunc hour on string
+select date_format("2020-10-04 22:23:00", "%Y-%m-%d %H:00:00") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 2020-10-04 22:00:00
+    date_trunc second on string
+select date_format("2020-10-04 22:23:42", "%Y-%m-%d %H:%i:%s") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 2020-10-04 22:23:42
+    date_trunc year on date field
+select date_format(`date_value`, "%Y-01-01 00:00:00") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 1942-01-01 00:00:00
+    date_trunc minute on date field
+select date_format(`date_value`, "%Y-%m-%d %H:%i:00") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 1942-12-12 12:42:00
+
+   day 
+    day()
+select day(localtimestamp()) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 23
+    dayname() value
+select day("2019-10-04 22:23:00") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 4 (48ms)
+    day() field
+select day(`date_value`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 12
+    day() invalid date
+select day("abc") as `test` from `test_table` limit 1
+      ✔ Should return res.error
+
+   dayofyear 
+    dayofyear()
+select dayofyear(localtimestamp()) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 23
+    dayofyear() value
+select dayofyear("2019-10-04 22:23:00") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 277
+    dayofyear() field
+select dayofyear(`date_value`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 346
+    dayofyear() invalid date
+select dayofyear("abc") as `test` from `test_table` limit 1
+      ✔ Should return res.error
+
+   dayname 
+    dayname() in whereselectParamss
+select * from `test_table` where dayname(`date_value`) = "Saturday"
+      ✔ Should return 1 row with id == 1
+    dayname()
+select dayname(localtimestamp()) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == Friday
+    dayname() field
+select dayname(`date_value`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == Saturday
+    dayname() invalid date
+select dayname("abc") as `test` from `test_table` limit 1
+      ✔ Should return res.error
+
+   hour 
+    hour()
+select `first_name`,hour(localtimestamp()) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 21
+    hour() value
+select hour("2019-10-04 22:23:00") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 22
+
+   month 
+    month()
+select month(localtimestamp()) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 1
+    month() value
+select month("2019-10-04 22:23:00") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 10
+
+   monthname 
+    monthname()
+select monthname(localtimestamp()) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == January
+    monthname() value
+select monthname("2019-10-04 22:23:00") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == October
+    monthname() illegal value
+select monthname("abc") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with { error: msg }
+    monthname() field
+select monthname(`date_value`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object test == December
+
+   now 
+    now()
+select `first_name`,now() as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == a timestamp
+
+   minute 
+    minute()
+select `first_name`,minute(localtimestamp()) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 19
+    minute() value
+select minute("2019-10-04 22:23:00") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 23
+
+   second 
+    second()
+select `first_name`,second(localtimestamp()) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 23
+    second() value
+select second("2019-10-04 22:23:42") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 42
+    second() field
+select second(`date_value`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 42
+
+   unix_timestamp 
+    unix_timestamp()
+select unix_timestamp() as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test ~~ 2026-01-23
+
+   week 
+    week()
+select week(localtimestamp(), 1) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 4
+    week() value
+select week("2019-10-04 22:23:00", 1) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 40
+    week() value
+select week(`date_value`, 1) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 50
+
+   weekday 
+    weekday()
+select weekday(localtimestamp()) +1 as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 5
+    weekday() value
+select weekday("2019-10-04 22:23:00") +1 as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 5
+    weekday() field
+select weekday(`date_value`) +1 as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 6
+    weekday() illegal value
+select weekday("abc") +1 as `test` from `test_table` limit 1
+      ✔ Should return object with { error: msg }
+
+   year 
+    year, whereParam
+select * from `test_table` where year(`date_value`) = "1942"
+      ✔ Should return 1 row with id == 1
+    year()
+select `first_name`,year(localtimestamp()) as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 2026
+    year() value
+select year("2019-10-04 22:23:00") as `test` from `test_table` limit 1
+      ✔ Should return 1 object with test == 2019
+    year() field
+select year(`date_value`) as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == 1942
+    year() illegal value
+select year("abc") as `test` from `test_table` where `id`="1" limit 1
+      ✔ Should return 1 object with test == null
+
+
+  297 passing (7s)
+

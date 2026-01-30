@@ -7,7 +7,12 @@
  *
  */
 
-include dirname(__FILE__).'/settings.php';
+$settings = realpath( dirname(__FILE__).'/settings.php');
+if ($settings !== false) {
+	include $settings;
+} else {
+	die( json_encode( array('error' => 'Cannot find settings.php')) );
+}
 
 abstract class DbAbstract {
 	protected $database;
@@ -15,14 +20,14 @@ abstract class DbAbstract {
 	protected $port;
 	protected $username;
 	protected $password;
+	protected $pdo = null;
 	protected $charset = 'utf8';
 	protected $quote_char = '`';
 	protected $db_quote_char = '';
 	protected $insert_return_records = false;
+	protected $last_affected = null;
 	protected $LOG_QUERY = false;
 	protected $LOG_ERR = false;
-	protected $pdo = null;
-	protected $last_affected = null;
 
 	//dynamic properties deprecated from PHP 8.2
 	protected $token;
@@ -129,10 +134,10 @@ abstract class DbAbstract {
 }
 
 /**
- * A small log
- *
- */
- 
+  small Log 
+	use Log::debug('foo') nywhere in Db_*, Prepared or Crudder.php to output developer info
+*/
+
 class Log {
 	static private function ts() {
 		return date('y:m:d h:i:s', time())."\t";
@@ -147,16 +152,13 @@ class Log {
 	static public function err($s) {
 		file_put_contents( dirname(__FILE__).'/log/error.log', self::ts().$s."\n", FILE_APPEND | LOCK_EX);		
 	}
-	//use $this->debug('foo') in Db_*, Prepared or crudder to output developer info
 	static public function debug($s) {
 		file_put_contents( dirname(__FILE__).'/log/debug.txt', self::f($s)."\n", FILE_APPEND | LOCK_EX);		
 	}
 
 }
 
-/**
- * Include DbProvider
- */
+/* include DbProvider */
 
 define('PROVIDER_ERR', '$db_provider not set or not set properly');
 
@@ -183,7 +185,6 @@ switch ($db_provider) {
 		$db_provider = 'postgresql';
 		include 'provider/Db_postgresql.php';
 		break;
-	//
 	//case 'mssql' :
 	default:
 		die( json_encode( array('error' => PROVIDER_ERR)) );

@@ -175,7 +175,7 @@ const crud = new Crudder({
 	console_raw_response: true,
 	console_get_data: true,
 */
-	console_sql: true, //or (sql) => console.log('---', sql),
+//	console_sql: true, //or (sql) => console.log('---', sql),
 
 	insert: true,
 	delete: true,
