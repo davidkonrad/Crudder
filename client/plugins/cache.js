@@ -1,19 +1,18 @@
 /**
- * crudder plugin
+ * Crudder plugin
  *
- * (c) 2024- David Konrad, <davidkonrad at gmail com>
+ * (c) 2026- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
 const cache = (function() {
-
 	const cache_prefix = 'crudder-cache-'
+	let is_enabled = true
 	let cache_key = undefined
 	let cache_hits = 0
 	let cache_bytes = 0
 	let cache_latest = false
-	let is_enabled = true
 	
 	const storage = function(key, value) {
 		if (!value) return localStorage.getItem(key)
@@ -34,8 +33,8 @@ const cache = (function() {
 		return { test, get, set }
 	})()
 
-	//const beforeFetch = function(data) {
 	async function beforeFetch(data) {
+		console.log('cache beforeFwtch', is_enabled)
 		if (!is_enabled) return data
 		cache_key = JSON.stringify(data)
 		cache_latest = local.test(cache_key)
@@ -49,32 +48,25 @@ const cache = (function() {
 		return data
 	}
 
-	const enable = function(val) {
-		is_enabled = val
-	}
-
-	//const afterFetch = function(data) {
 	async function afterFetch(data) {
+		if (!is_enabled) return data
 		local.set(cache_key, data)
 		return data
 	}
 
-	const getLatest = function() {
-		return cache_latest
-	}
-
 	return {
+		name: 'cache',
 		beforeFetch,
 		afterFetch,
 		export: {
-			hits: cache_hits,
-			bytes: cache_bytes,
-			latest: getLatest,
-			enable: enable,
+			get hits() { return cache_hits },
+			get bytes() { return cache_bytes },
+			get latest() { return cache_latest },
+			get enabled() { return is_enabled },
+			set enabled(val) { is_enabled = val }
 		}
 	}
 
 })();
 
-export { cache } 
 

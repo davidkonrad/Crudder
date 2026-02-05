@@ -1,5 +1,5 @@
 /**
- * crudder plugin
+ * Crudder plugin
  *
  * (c) 2026- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
@@ -8,16 +8,18 @@
 
 'use strict';
 
-const encrypt = (function() {
-	let is_enabled = true
-	let counter = 0
+const encrypt = (function() {	// eslint-disable-line no-unused-vars
 	let instance = undefined
+	let is_enabled = true
+	let rawCallback = undefined
+	let path = undefined
 	let token = undefined
+	let counter = 0
 
 	const init = function(params, self) {
-		if (token || !params || !self || !self.instance) return
-		instance = self.instance
-		fetch(instance.settings.host + instance.settings.api_path + instance.settings.api_file, { 
+		instance = self
+		path = instance.settings.host + instance.settings.api_path + instance.settings.api_file
+		fetch(path, { 
 			method: 'POST',
 			headers: instance.settings.headers,
 			body: '__action=prepared&__table=Encrypt_GetToken'
@@ -51,6 +53,7 @@ const encrypt = (function() {
 	}
 
 	async function beforeFetch(data) {
+		console.log('encrypt beforeFetch', is_enabled)
 		if (!is_enabled) return data
 		const nd = {}
 		for (let d in data) {
@@ -69,12 +72,13 @@ const encrypt = (function() {
 		nd.__action = 'prepared'
 		nd.__table = 'Encrypt_Encrypt'
 		let result = undefined
-		await fetch( instance.settings.host + instance.settings.api_path + instance.settings.api_file, { 
+
+		await fetch( path, { 
 			method: 'POST',
 			headers: instance.settings.headers,
 			body: urlEncode(nd)
 		}).then(r => r.text()).then(text => {
-			instance.processPlugins('afterFetch', text)
+			if (typeof rawCallback === 'function') rawCallback(text)
 			result = decrypt(JSON.parse(text))
 		}).catch( (error) => {
 			console.log(error)
@@ -83,19 +87,17 @@ const encrypt = (function() {
 		return result
 	}
 
-	const getIsEnabled = () => { return s_enabled }
-	const enable = (val) => { is_enabled = val }
-
 	return {
+		name: 'encrypt',
 		init,
 		beforeFetch,
 		export: {
-			isEnabled: getIsEnabled,
-			enable: enable
+			get enabled() { return is_enabled },
+			set enabled(val) { is_enabled = val },
+			set rawCallback(f) { rawCallback = f }
 		}
 	}
 
 })();
 
-export { encrypt } 
 

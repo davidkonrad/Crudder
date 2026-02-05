@@ -4,6 +4,8 @@
  * (c) 2019- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
+ * Crudder.js is es6/es2015 compatible
+ * plugins 
 **/
 
 (function(window) {
@@ -25,7 +27,6 @@ const Crudder = function(p) {
 
 	const _console_raw_response = false || p.console_raw_response
 	const _console_get_data = false || p.console_get_data
-	const _console_sql = false || p.console_sql
 
 	const _self = this
 
@@ -34,31 +35,6 @@ const Crudder = function(p) {
 		'Content-Type': 'application/x-www-form-urlencoded'
 	}
 
-	//plugins
-	async function loadPlugins() {
-		const load = function(name) {
-			import('./plugins/' + name + '.js').then(function(module) {
-				const _refs = { 
-					describe: describe_method,
-					get: get_method,
-					prepared: prepared_method,
-					tables: tables_method, 
-				}
-				_plugins[name] = module[name]
-				if (_plugins[name].init) _plugins[name].init(p, Object.assign({}, _self, _refs))
-				if (_plugins[name].export) _plugins_exports[name] = _plugins[name].export
-			})
-		}
-		const a = Array.isArray(p.plugins) ? p.plugins : p.plugins.split(',')
-		for (const i in a) {
-			await load(a[i]) 
-			if (i === a.length - 1) {
-				return true
-			}
-		}
-	}
-	if (_plugins) this._plugins_ready = loadPlugins()
-		
 	const Err = {
 		ALREADY_INSTANTIATED: 'Crudder can only be instantiated once!',
 		BAD_FIELD_DEF: (e) => Err.lit('Bad field definition: { ${s} } ' + Err.SKIP, e),
@@ -69,6 +45,35 @@ const Crudder = function(p) {
 		arr: (a, b) => a + ' -> '+ b,
 		lit: (e, s) => e.replace(/\$\{s\}/g, s),
 	}
+
+	const initPlugins = function() {
+		const _settings = { 
+			describe() { return describe_method },
+			get() { return get_method },
+			prepared() { return prepared_method },
+			process() { return process },
+			processPlugins() { return processPlugins },
+			tables() { return tables_method }, 
+			settings: {
+				headers: _headers,
+				host: _host,
+				api_path: _api_path,
+				api_file: _api_file,
+			}
+		}
+		return new Promise(resolve => {
+			for (const [i, plugin] of _plugins.entries()) {
+				if (plugin.init) plugin.init(p, Object.assign({}, _settings))
+				_plugins_exports[plugin.name] = plugin.export
+				if (i === _plugins.length - 1) {
+					resolve(true) 
+				}
+			}
+		})
+	}
+	if (_plugins) initPlugins().then(function() {
+		_self._plugins_ready = true
+	})
 
 	//https://www.php.net/variables.external
 	const sanitizeData = function(data) {
@@ -276,12 +281,14 @@ const Crudder = function(p) {
 			}
 			return fieldDef //raise error here?
 		} else {
+			//perhaps function
 			const op = funcMatcher[getKey(fieldDef[name])]
 			if (op) {
 				let value = getValue(fieldDef[name])
 				value = sanitizeFieldValue(value)
 				return op[0] + name + op[1] + separator.field + value
 			} else {
+				//case when here
 				const fieldInfo = Err.arr(name, getKey(fieldDef[name]))
 				return { parseError: Err.BAD_FIELD_DEF(fieldInfo) }
 			}
@@ -512,7 +519,6 @@ const Crudder = function(p) {
 					parseJoin(selectParams[key], getValue(j), data)
 				}
 			})
-
 			if (selectParams.primaryKey) data.__primary = selectParams.primaryKey
 		}
 		return data
@@ -522,11 +528,11 @@ const Crudder = function(p) {
 		return new Promise(resolve => {
 			if (!_plugins) return resolve(data)
 			const process = function() {
-				const last = Object.keys(_plugins).pop()
-				for (const name of _plugins) {
-					//console.log('::: ', name, last)
-					if (_plugins[name][action]) {
-						return _plugins[name][action](data, _self).then(function(pdata) {
+				const tp = action === 'afterFetch' ? _plugins.slice().reverse() : _plugins.slice()
+				for (const [i, plugin] of tp.entries()) { //_plugins.entries()) {
+					if (plugin[action]) {
+						//return plugin[action](data, _self).then(function(pdata) {
+						plugin[action](data, _self).then(function(pdata) {
 							return resolve(pdata)
 /*
 							console.log(name, pdata)
@@ -539,8 +545,7 @@ const Crudder = function(p) {
 */
 						})
 					} else {
-						if (name === last) {
-							console.log('resolve', data)
+						if (i === tp.length -1) {
 							return resolve(data)
 						}
 					}
@@ -548,7 +553,7 @@ const Crudder = function(p) {
 			}
 			const test = function() {
 				if (!_self._plugins_ready) {
-					setTimeout(() => test(), 1)
+					setTimeout(() => test(), 2)
 				} else {
 					process()
 				}
@@ -591,22 +596,12 @@ const Crudder = function(p) {
 	}
 
 	const preProcess = function(data) {
-		return new Promise((resolve) => {
-			if (_console_sql) {
-				const debug = Object.assign({}, data)
-				debug.__debug_sql = true
-				return process(debug, true).then(function(res) {
-					const sql = res.sql ? res.sql : '<No SQL provided>'
-					if (typeof _console_sql === 'function') {
-						_console_sql(sql)
-					} else {
-						console.log(sql)
-					}
-					resolve(process(data))
+		return new Promise( (resolve) => {
+			processPlugins('beforeParse', data).then(function(bdata) {
+				processPlugins('afterParse', bdata).then(function(adata) {
+					resolve( process(adata) )
 				})
-			} else {
-				resolve(process(data))
-			}
+			})
 		})
 	}
 
@@ -703,7 +698,6 @@ const Crudder = function(p) {
 			reject_on_error: _reject_on_error,
 			console_get_data: _console_get_data,
 			console_raw_response: _console_raw_response,
-			console_sql: _console_sql,
 		},
 		funcMatcher: funcMatcher,
 		funcAliases: funcAliases,

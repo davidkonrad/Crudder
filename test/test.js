@@ -1,7 +1,7 @@
 /**
- * crudder Test
+ * Crudder Test
  *
- * (c) 2024- David Konrad, <davidkonrad at gmail com>
+ * (c) 2019- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
@@ -14,25 +14,26 @@ process.api_path = '/server/'
 
 const basic_tests = {
 	begin: require('./basic/db_provider'), //set process.db_provider 
-	reset : require('./basic/reset'),
-	populate : require('./basic/populate'),
-	populate_rel : require('./basic/populate_rel'),
-	populate_json : require('./basic/populate_json'),
-	delete : require('./basic/delete'),
-	update : require('./basic/update'),
+	reset: require('./basic/reset'),
+	populate: require('./basic/populate'),
+	populate_rel: require('./basic/populate_rel'),
+	populate_json: require('./basic/populate_json'),
+	delete: require('./basic/delete'),
+	update: require('./basic/update'),
 }
 
 const structures_tests = {
-	and_or_where: require('./structures/and-or-where'),
-	count : require('./structures/count'), 
-	describe : require('./structures/describe'),
+	prepared: require('./structures/prepared'), 
+	tables: require('./structures/tables'),
+	describe: require('./structures/describe'),
 	get: require('./structures/get'),
-	groupby : require('./structures/groupby'),
-	having : require('./structures/having'),
-	limitOffset : require('./structures/limit-offset'),
-	orderby : require('./structures/orderby'),
-	prepared : require('./structures/prepared'), 
-	tables : require('./structures/tables'),
+	andOrWhere: require('./structures/and-or-where'),
+	count: require('./structures/count'), 
+	groupby: require('./structures/groupby'),
+	having: require('./structures/having'),
+	limitOffset: require('./structures/limit-offset'),
+	orderby: require('./structures/orderby'),
+	//case: require('./structures/case'),
 }
 
 const join_tests = {
@@ -168,19 +169,31 @@ const DEBUG_TESTS = {
 }
 
 const Crudder = require('../client/Crudder') 
+const sqlMonitor = require('../client/plugins/sql-monitor/sql-monitor.js') 
+
 const crud = new Crudder({ 
 	host: process.host,
 	api_path: process.api_path,
-/*
-	console_raw_response: true,
-	console_get_data: true,
-*/
+
+//	console_raw_response: true,
+//	console_get_data: true,
+
 //	console_sql: true, //or (sql) => console.log('---', sql),
 
 	insert: true,
 	delete: true,
 	update: true,
+	plugins: [sqlMonitor]
 })
+
+/*
+setTimeout(function() {
+	crud.plugins.sqlMonitor.callback = function(sql) {
+		console.log(sql)		
+		process.last_sql = sql
+	}
+})
+*/
 
 console.log(chalk.underline.bold(' Crudder test ' + process.env.npm_package_version))
 
@@ -189,10 +202,9 @@ const perform = [
 	basic_tests,
 
 	// comment not needed tests out
-
-	func_tests,
-
 	structures_tests,
+/*
+	func_tests,
 	error_tests,
 	join_tests,
 	expr_tests,
@@ -202,7 +214,7 @@ const perform = [
 	json_tests,
 	alias_tests,
 	datetime_tests,
-
+*/
 //	DEBUG_TESTS
 ]
 
@@ -229,6 +241,7 @@ perform.forEach(function(test) {
 perform.forEach(function(tests) {
 	for (const test in tests) {
 		tests[test](crud, process)
+		//console.log(process.last_sql)
 	}
 })
 

@@ -1,44 +1,53 @@
 /**
- * crudder plugin
+ * Crudder plugin template
  *
- * (c) 2026- David Konrad, <davidkonrad at gmail com>
  * @license MIT (https://opensource.org/licenses/MIT)
  *
 **/
 
 'use strict';
 
-const <template> = (function() {
+const <pluginFunctionName> = (function() {
+	const name = '<pluginName>'
 	let is_enabled = true
 
 	const init = function(params, self) {
-		console.log('template init()', params, self)
+		console.log(`${name} plugin init`, params, self)
+	}
+
+	async function beforeParse(data) {
+		console.log(`${name} plugin beforeParse`)
+		return data
+	}
+
+	async function afterParse(data) {
+		console.log(`${name} plugin afterParse`)
+		return data
 	}
 
 	async function beforeFetch(data) {
-		console.log('template beforeFetch()')
+		console.log(`${name} plugin beforeFetch`)
 		return data
 	}
 
 	async function afterFetch(data) {
-		console.log('template afterFetch()', data)
+		console.log(`${name} plugin afterFetch`, data)
 		return data
 	}
 
-	const getIsEnabled = () => { return s_enabled }
-	const enable = (val) => { is_enabled = val }
-
 	return {
+		name: name,
 		init,
+		beforeParse,
+		afterParse,
 		beforeFetch,
 		afterFetch,
 		export: {
-			isEnabled: getIsEnabled,
-			enable: getIsEnabled
+			get enabled() { return is_enabled },
+			set enabled(val) { is_enabled = val }
 		}
 	}
 
 })();
 
-export { <template> } 
 

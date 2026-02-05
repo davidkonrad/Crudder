@@ -134,6 +134,7 @@ class DbProvider extends DbAbstract {
 	protected function s($s) {
 		//return $this->pdo->quote($s);
 		//this could be used as a fallback?
+		if (is_null($s)) $s = '';
 		$search = array("\\",  "\x00", "\n",  "\r",  "'",  '"', "\x1a");
 		$replace = array("\\\\","\\0","\\n", "\\r", "\'", '\"', "\\Z");
 		return '"'.str_replace($search, $replace, $s).'"';
