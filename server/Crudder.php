@@ -236,6 +236,15 @@ class Crudder extends DbProvider {
 					$kv = explode(Symbols::$fieldParamSep, $p);
 					if ($kv[0] === 't') $class->table = $kv[1];
 					if ($kv[0] === 'o') $class->on = explode(',', $kv[1]);
+					if ($kv[0] === 'u') {
+						$class->using = array();
+						foreach (explode(',', isset($kv[1]) ? $kv[1] : '') as $column) {
+							if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/D', $column)) {
+								throw new InvalidArgumentException('Invalid USING column name');
+							}
+							$class->using[] = $this->quote_char($column);
+						}
+					}
 					if ($kv[0] === 'f') {
 						$fields = str_replace(Symbols::$joinFieldParamSep, '=', $kv[1]); //!!
 						$this->TABLE_PREFIX = $class->id.'.';
@@ -262,7 +271,12 @@ class Crudder extends DbProvider {
 				$j = Symbols::joinType($type);
 				$class->SQL = "\n".$j.' '.$class->table.' as '.$class->id;
 
-				if (isset($class->on)) {
+				if (isset($class->using)) {
+					if (isset($class->on) || $type === 'cj') {
+						throw new InvalidArgumentException('USING cannot be combined with ON or CROSS JOIN');
+					}
+					$class->SQL.= ' using ('.implode(', ', $class->using).') ';
+				} elseif (isset($class->on)) {
 					$on = isset($fieldList[$class->on[1]]) ? $fieldList[$class->on[1]] : 'main.';
 					$class->SQL.= ' on '.$on. $class->on[1].' = '.$class->id.'.'.$class->on[0].' ';
 				}
@@ -784,7 +798,12 @@ class Crudder extends DbProvider {
 		$offset = '';
 		$orderBy = '';
 		$having = '';
-		$joins = $this->getJoinParams();
+		try {
+			$joins = $this->getJoinParams();
+		} catch (InvalidArgumentException $e) {
+			$this->err('joinError', $e->getMessage());
+			return;
+		}
 
 		if (isset($array['__limit'])) {
 			$limit = ' limit '.$array['__limit'];
