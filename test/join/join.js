@@ -13,6 +13,57 @@ module.exports = function(crud) {
 
 	describe( f.sectionJoin('join'), function() {
 
+		describe( f.header('join using shared columns'), function() {
+			it( f.text('matches rows on a single shared column'), function() {
+				return crud.get('test_table', {}, {
+					join: { table: 'rel_table', using: 'id' }
+				}).then(function(res) {
+					expect(res).to.have.length(3)
+				})
+			})
+
+			it( f.text('requires all shared columns to match in a join array'), function() {
+				return crud.get('rel_table', {}, {
+					innerJoin: [{ table: 'json_table', using: ['id', 'table_id'] }]
+				}).then(function(res) {
+					expect(res).to.have.length(1)
+					expect(res[0].json).to.equal('{"qwerty":"Test"}')
+				})
+			})
+
+			it( f.text('rejects conflicting join conditions'), function() {
+				return crud.get('test_table', {}, {
+					join: { table: 'rel_table', using: 'id', on: ['table_id', 'id'] }
+				}).then(function(res) {
+					expect(res.parseError).to.exist
+				})
+			})
+
+			it( f.text('rejects qualified names in a USING list'), function() {
+				return crud.get('test_table', {}, {
+					join: { table: 'rel_table', using: ['id', 'main.table_id'] }
+				}).then(function(res) {
+					expect(res.parseError).to.exist
+				})
+			})
+
+			it( f.text('rejects USING with a cross join'), function() {
+				return crud.get('test_table', {}, {
+					crossJoin: { table: 'rel_table', using: 'id' }
+				}).then(function(res) {
+					expect(res.parseError).to.exist
+				})
+			})
+
+			it( f.text('rejects an empty column list in a join array'), function() {
+				return crud.get('test_table', {}, {
+					join: [{ table: 'rel_table', using: [] }]
+				}).then(function(res) {
+					expect(res.parseError).to.exist
+				})
+			})
+		})
+
 		// basic 
 		describe( f.header('basic join '), function() {
 			it( f.text('Should return 3 rows'), function(){
@@ -44,6 +95,7 @@ module.exports = function(crud) {
 		describe( f.header('multiple join'), function() {
 			it( f.text('Should return 2 rows with forst row having json == {"qwerty":"Test"}'), function(){
 				const selectParams = {
+					orderBy: 'j2.id',
 					fields: [ { test: { substr: [':first_name', 1, 3] }}, 'last_name' ],
 					join: [
 						{ table: 'rel_table', on: ['table_id', 'id'], fields: ['text_value'] },
