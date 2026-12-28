@@ -373,23 +373,33 @@ const Crudder = function(p) {
 	}
 
 	//joins
-	const joinParam = function(id, table, on, fields) {
+	const joinParam = function(id, join, fields) {
 		const f = fields ? separator.field + 'f' + separator.param + fields : '' 
-		const o = on ? separator.field + 'o' + separator.param + on : ''
+		const o = join.on ? separator.field + 'o' + separator.param + join.on.join(',') : ''
+		const u = join.using ? separator.field + 'u' + separator.param + join.using.toString() : ''
 		return separator.join + id
 			+ separator.field + 't'  
-			+ separator.param + table 
-			+ o 
+			+ separator.param + join.table
+			+ o + u
 			+ f
 	}
 
 	const parseJoin = function(join, prefix, data) {
 		const check = function(j) {
-			if (!j.table) {
+			if (!j || !j.table) {
 				return { parseError: Err.BAD_JOIN_DEF('a `table` is required') }
 			}
 			if ((j.on && !Array.isArray(j.on)) || (j.on && j.on.length !== 2)) {
 				return { parseError: Err.BAD_JOIN_DEF('`on` must be an array containing two field references') }
+			}
+			if (j.using !== undefined) {
+				if (j.on || prefix === 'cj') {
+					return { parseError: Err.BAD_JOIN_DEF('`using` cannot be combined with `on` or `crossJoin`') }
+				}
+				const columns = Array.isArray(j.using) ? j.using : [j.using]
+				if (!columns.length || !columns.every(c => typeof c === 'string' && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(c))) {
+					return { parseError: Err.BAD_JOIN_DEF('`using` requires one or more column names') }
+				}
 			}
 			if (['j','cj'].indexOf(prefix) === -1 && !j.on && !j.using) {
 				const joinType = getKey(joinTypes.find(x => getValue(x) === prefix))
@@ -412,26 +422,16 @@ const Crudder = function(p) {
 			return fields
 		}
 		if (typeof join === 'object') {
-			if (Array.isArray(join)) {
-				let count = 1 //let ok
-				for (let o in join) {
-					const j = join[o]
-					const c = check(j)
-					if (c & !c.parseError) {
-						if (data.__join !== '')	data.__join += separator.clause
-						data.__join += joinParam( prefix+count, j.table, j.on ? j.on.join(',') : '', getFields(j.fields) ) 
-					} else {
-						return c
-					}
-					count++
-				}
-			} else {
-				const c = check(join)
+			const joins = Array.isArray(join) ? join : [join]
+			for (let i = 0; i < joins.length; i++) {
+				const j = joins[i]
+				const c = check(j)
 				if (c.parseError) {
 					data.parseError = c.parseError
-				} else {
-					data.__join = joinParam( prefix+'1', join.table, join.on ? join.on.join(',') : '', getFields(join.fields) )
+					return
 				}
+				if (data.__join !== '') data.__join += separator.clause
+				data.__join += joinParam(prefix + (i + 1), j, getFields(j.fields))
 			}
 		} 
 	}
